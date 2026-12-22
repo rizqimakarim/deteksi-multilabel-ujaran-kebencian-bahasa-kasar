@@ -2,9 +2,9 @@
 
 Sistem klasifikasi **multi-label** tweet Indonesia informal (4 label biner: `HS`, `Abusive`, `HS_Individual`, `HS_Group`) dengan rationale span teks, abstain, retrieval pedoman label + contoh train, LoRA, agentic tool use, dan evaluation harness lengkap (B0–B6, ablation A1–A7, red-team, repeatability, OOD).
 
-🧭 **Baru ikut proyek? Mulai dari [ALUR_END_TO_END.md](ALUR_END_TO_END.md)** (urutan kerja dari unduh dataset sampai dashboard), lalu [RINGKASAN_PROYEK.md](RINGKASAN_PROYEK.md).
+**Baru ikut proyek? Mulai dari [ALUR_END_TO_END.md](ALUR_END_TO_END.md)** (urutan kerja dari unduh dataset sampai dashboard), lalu [RINGKASAN_PROYEK.md](RINGKASAN_PROYEK.md).
 
-📄 **Laporan lengkap:** [LAPORAN.md](LAPORAN.md) · **ADR:** [docs/ADR.md](docs/ADR.md) · **Tabel hasil:** [results/report_tables.md](results/report_tables.md)
+**Laporan lengkap:** [LAPORAN.md](LAPORAN.md) · **ADR:** [docs/ADR.md](docs/ADR.md) · **Tabel hasil:** [results/report_tables.md](results/report_tables.md)
 
 ## Struktur
 ```
@@ -48,9 +48,8 @@ curl -X POST http://127.0.0.1:8000/classify -H "Content-Type: application/json" 
 
 ## Menjalankan di Kaggle (GPU T4) — cara utama untuk tim
 Semua eksperimen resmi dijalankan di Kaggle agar anggota tim tanpa GPU bisa memakai proyek ini. Isi di akun `rizqimakarim` (private):
-- Dataset **Case B: Multi-label Hate Speech Indonesian Twitter** — kode + data.
-- Notebook **Case B: Multilabel Hate Speech Indonesian Twitter** — menjalankan seluruh eksperimen (±2–3 jam).
-- Notebook **Streamlit - Case B: Hate Speech Indonesian Twitter** — demo aplikasi dengan link publik sementara.
+- Dataset **Case B: Multi-label Hate Speech Indonesian Twitter** — kode, data, dan hasil run resmi GPU T4.
+- Notebook **Case B: Multilabel Hate Speech Indonesian Twitter** — satu-satunya notebook: seluruh eksperimen (mode *hasil resmi* ±10 menit atau *jalankan ulang* ±80 menit) dan demo Streamlit dengan link publik di bagian akhir.
 
 Langkah lengkap: **[KAGGLE_PANDUAN.md](KAGGLE_PANDUAN.md)**. Paket diunggah ulang dengan `python tools/make_kaggle_package.py <username>`.
 

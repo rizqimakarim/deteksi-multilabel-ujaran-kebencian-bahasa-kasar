@@ -1,4 +1,4 @@
-"""UI Streamlit: Tab 1 klasifikasi (B0-B6 berdampingan), Tab 2 hasil eksperimen, Tab 3 laporan.
+"""UI Streamlit dengan 4 tab: Klasifikasi (B0-B6 berdampingan), Hasil Eksperimen B0-B6, Analisis Lain, Laporan.
 Backend = FastAPI (tbp/serve.py) di http://127.0.0.1:8000.
 Jalankan:  start_demo.bat   (atau: uvicorn tbp.serve:app --port 8000  lalu  streamlit run app_streamlit.py)
 """
@@ -24,7 +24,7 @@ DESC = {"B0": "AI polos (zero-shot)", "B1": "+ definisi & contoh (prompt)", "B2"
 BLUE, ORANGE, AQUA, YELLOW = "#2a78d6", "#eb6834", "#1baf7a", "#eda100"
 MUTED = "#8a8984"
 
-st.set_page_config(page_title="Deteksi Ujaran Kebencian", page_icon="🛡️", layout="wide")
+st.set_page_config(page_title="Deteksi Ujaran Kebencian", layout="wide")
 
 
 @st.cache_data
@@ -59,10 +59,10 @@ def bar_base(df, x, y, **kw):
 
 
 R = load_json("results/results.json") or {}
-st.title("🛡️ Deteksi Multi-label Ujaran Kebencian & Bahasa Kasar")
+st.title("Deteksi Multi-label Ujaran Kebencian & Bahasa Kasar")
 st.caption("Tweet Bahasa Indonesia · 4 label (HS, Abusive, HS_Individual, HS_Group) · bukti span teks · abstain · "
            "Qwen2.5-0.5B-Instruct (sama untuk B0–B6) — TBP Kelompok Rizqi, Case B")
-st.caption("📚 Dataset: Ibrohim & Budi (2019), *Multi-label Hate Speech and Abusive Language Detection in Indonesian Twitter*, "
+st.caption("Dataset: Ibrohim & Budi (2019), *Multi-label Hate Speech and Abusive Language Detection in Indonesian Twitter*, "
            "ALW3 @ ACL — [paper](https://aclanthology.org/W19-3506/) · "
            "[data GitHub](https://github.com/okkyibrohim/id-multi-label-hate-speech-and-abusive-language-detection) · "
            "[HuggingFace](https://huggingface.co/datasets/SEACrowd/id_multilabel_hs) · 13.169 tweet · CC BY-NC-SA 4.0")
@@ -79,7 +79,7 @@ SOURCES_MD = """
 | **Lisensi** | CC BY-NC-SA 4.0 | Bebas dengan sitasi, dilarang redistribusi |
 """
 
-tab1, tab2, tab_more, tab3 = st.tabs(["🔎 Klasifikasi", "🧪 Hasil Eksperimen B0–B6", "📈 Analisis Lain", "📄 Laporan"])
+tab1, tab2, tab_more, tab3 = st.tabs(["Klasifikasi", "Hasil Eksperimen B0–B6", "Analisis Lain", "Laporan"])
 
 # =====================================================================================  TAB 1
 with tab1:
@@ -297,7 +297,7 @@ with tab2:
                      f"yang berbeda hanya adapter. Adapter tersimpan di `adapters/lora_b5` "
                      f"({tl['resources'].get('adapter_bytes', 0)/1e6:.0f} MB) dan log training di `adapters/lora_b5_training_log.json` "
                      f"({tl['resources'].get('train_seconds', 0)/60:.0f} menit). Hasil: {dtxt('B5-B4')}.")
-        st.dataframe(pd.DataFrame([{"Komponen": n_, "B4": x, "B5": y, "Sama?": "✅" if x == y else ("— (yang diuji)" if n_ == "Adapter" else "❌")}
+        st.dataframe(pd.DataFrame([{"Komponen": n_, "B4": x, "B5": y, "Sama?": "Ya" if x == y else ("(yang diuji)" if n_ == "Adapter" else "Tidak")}
                                    for n_, x, y in chk]), hide_index=True, width="stretch")
         if tl.get("eval"):
             curve = pd.DataFrame(tl["eval"]).melt("step", var_name="Loss", value_name="nilai")
@@ -512,7 +512,7 @@ with tab2:
 # =====================================================================================  TAB 3
 with tab3:
     lap = load_text("LAPORAN.md")
-    with st.expander("📚 Sumber data & sitasi", expanded=True):
+    with st.expander("Sumber data & sitasi", expanded=True):
         st.markdown(SOURCES_MD)
         reg = load_json("data/source_register.json") or []
         if reg:
@@ -520,5 +520,5 @@ with tab3:
             st.dataframe(pd.DataFrame([{"ID": r["source_id"], "Nama": r["name"], "Lisensi": r["license"],
                                         "SHA-256": r["sha256"][:16] + "…", "Dipakai untuk": r["use"]} for r in reg]),
                          hide_index=True, width="stretch")
-    st.download_button("⬇️ Unduh LAPORAN.md", lap, file_name="LAPORAN.md", mime="text/markdown")
+    st.download_button("Unduh LAPORAN.md", lap, file_name="LAPORAN.md", mime="text/markdown")
     st.markdown(lap)

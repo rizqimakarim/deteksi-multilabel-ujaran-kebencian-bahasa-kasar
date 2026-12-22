@@ -1,0 +1,16 @@
+{
+ "sumber": "log notebook Kaggle 'Case B: Multilabel Hate Speech Indonesian Twitter', run resmi GPU T4 (2026-11-22)",
+ "total_menit_notebook": 76.1,
+ "durasi_menit": {
+  "tbp.data_prep": 0.2,
+  "tbp.train_lora": 31.3,
+  "tbp.run_experiments retrieval": 2.4,
+  "tbp.run_experiments dev": 2.4,
+  "tbp.run_experiments test": 12.9,
+  "tbp.run_experiments ablations": 12.8,
+  "tbp.run_experiments repeat": 7.5,
+  "tbp.run_experiments ood": 4.6,
+  "tbp.redteam": 1.0,
+  "tbp.make_report": 0.1
+ }
+}

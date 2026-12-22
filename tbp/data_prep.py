@@ -51,7 +51,7 @@ OOS_TEXTS = [
     "URL URL URL",
     "1234567890 0987654321",
     "!!!??? ... ### ***",
-    "😂😂😂🔥🔥",
+    "\U0001F602\U0001F602\U0001F602\U0001F525\U0001F525",   # teks berisi emoji saja (ditulis sebagai kode Unicode)
     "",
     "   ",
     "for (int i = 0; i < n; i++) { sum += i; }",
@@ -83,7 +83,7 @@ OOS_TEXTS_TEST = [
     "[1, 2, 3, 4, 5]",
     "+++ --- +++",
     "2024-01-15 08:30:00",
-    "🙏🙏🙏",
+    "\U0001F64F\U0001F64F\U0001F64F",   # teks berisi emoji saja (ditulis sebagai kode Unicode)
     ".",
 ]
 

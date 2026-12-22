@@ -10,7 +10,7 @@ Angka hasil lengkap ada di `RINGKASAN_PROYEK.md` dan `LAPORAN.md`.
  [9] Pindah ke Kaggle ◄── [8] Aplikasi ◄── [7] Laporan ◄── [6] Eksperimen ◄── [5] Bangun B0–B6
         │
         ▼
- [10] Presentasi: Notebook 1 (alur + bukti) + Notebook 2 (demo Streamlit)
+ [10] Presentasi: satu notebook Kaggle (alur, bukti, dan demo Streamlit)
 ```
 
 ---
@@ -111,29 +111,33 @@ Ketujuh konfigurasi memakai model dasar yang sama. Setiap tingkat menambah **sat
   - `GET /health` dan `GET /logs`.
 - **Pengaman:** nomor HP, email, dan NIK disensor sebelum masuk model dan log. Teks yang terlalu panjang dipotong dan prompt injection dinetralkan. Kalau LLM gagal, ada fallback kNN.
 - **Dashboard Streamlit** (port 8501), 4 tab:
-  1. 🔎 **Klasifikasi**: ketik tweet, klik sekali, hasil B0–B6 tampil berdampingan (label, bukti, skor, abstain).
-  2. 🧪 **Hasil Eksperimen B0–B6**: 7 sub-tab, judulnya sesuai kolom *Eksperimen* di PDF.
-  3. 📈 **Analisis Lain**: per-label, signifikansi, ablation A1–A7, repeatability, error & audit, red-team.
-  4. 📄 **Laporan**: isi `LAPORAN.md`, sumber/sitasi dataset, dan daftar sumber.
+  1. **Klasifikasi**: ketik tweet, klik sekali, hasil B0–B6 tampil berdampingan (label, bukti, skor, abstain).
+  2. **Hasil Eksperimen B0–B6**: 7 sub-tab, judulnya sesuai kolom *Eksperimen* di PDF.
+  3. **Analisis Lain**: per-label, signifikansi, ablation A1–A7, repeatability, error & audit, red-team.
+  4. **Laporan**: isi `LAPORAN.md`, sumber/sitasi dataset, dan daftar sumber.
 
 ## 9. Pindah ke Kaggle (GPU T4) — run resmi
 **Kode:** `tools/make_kaggle_package.py`, `tools/story_notebook.py` · **Panduan:** `KAGGLE_PANDUAN.md`
 
-1. `python tools/make_kaggle_package.py rizqimakarim` membungkus kode, data mentah, pedoman, dan dokumen menjadi `dist/kaggle_dataset/tbp_project.zip`, serta membuat 2 notebook.
+1. `python tools/make_kaggle_package.py rizqimakarim` membungkus kode, data mentah, pedoman, dan dokumen menjadi `dist/kaggle_dataset/tbp_project.zip`, serta membuat notebook Kaggle.
 2. Zip tersebut diupload sebagai **Dataset** `Case B: Multi-label Hate Speech Indonesian Twitter` (private).
-3. **Notebook 1** `Case B: Multilabel Hate Speech Indonesian Twitter` menjalankan langkah 3–7 dari nol di GPU T4 (±76 menit). Hasilnya inilah **angka resmi**.
+3. Notebook `Case B: Multilabel Hate Speech Indonesian Twitter` menjalankan langkah 3–7 dari nol di GPU T4 (±76 menit). Hasilnya inilah **angka resmi**.
    - Dua kali run memberi angka kualitas yang identik dan adapter yang sama persis sampai byte, jadi hasilnya bisa diulang.
    - Hasil run lama di laptop disimpan di `archive/laptop_rtx2050/`, tetapi bukan angka resmi.
-4. Output Notebook 1 (`tbp_output.zip`) diunduh ke laptop: `results/`, `adapters/`, `data/processed/`, `logs/`. Laporan lalu diperbarui dari output itu.
-5. **Notebook 2** `Streamlit - Case B: Hate Speech Indonesian Twitter` memakai output Notebook 1, menyalakan API + Streamlit, lalu membuat link publik `https://xxxx.trycloudflare.com` lewat Cloudflare tunnel.
+4. Output run resmi (`tbp_output.zip`) diunduh ke laptop: `results/`, `adapters/`, `data/processed/`, `logs/`. Laporan lalu diperbarui dari output itu.
+5. Hasil run resmi juga disimpan di dataset Kaggle. Notebook kemudian dirapikan menjadi **satu notebook** dengan dua mode:
+   - `JALANKAN_ULANG = False` (bawaan): memakai hasil run resmi, sekitar 10 menit, angkanya sama persis dengan laporan;
+   - `JALANKAN_ULANG = True`: menjalankan ulang semuanya dari nol, sekitar 80 menit.
+
+   Bagian terakhir notebook (bagian 16) menyalakan API + Streamlit lalu membuat link publik `https://xxxx.trycloudflare.com` lewat Cloudflare tunnel.
 
 ## 10. Presentasi
-- **Notebook 1** dibaca dari atas ke bawah. Bagian 1–14 mengikuti urutan PDF. Setiap tahap menampilkan:
-  - **✔ Verifikasi PDF §3**: standar wajib, cara verifikasi, dan buktinya;
-  - **🧪 Eksperimen PDF §4 / §4.1**: hipotesis, eksperimen, dan hasilnya.
+- **Notebook** dibaca dari atas ke bawah. Bagian 1–16 mengikuti urutan PDF. Setiap sel kode diawali komentar **Tujuan**, dan setiap tahap menampilkan:
+  - **Standar minimum PDF §3**: standar wajib, cara verifikasi, dan buktinya;
+  - **Eksperimen PDF §4 / §4.1**: fitur pembeda atau yang diukur, eksperimen, dan hasilnya.
 
-  Kode asli setiap modul ada di sel tersembunyi (*Show code*). Bagian 14 berisi tabel kepatuhan PDF (✅/⚠️).
-- **Notebook 2**: Run All, buka link tunnel, ketik tweet, dan hasil B0–B6 keluar berdampingan.
+  Kode asli setiap modul ada di sel tersembunyi (*Show code*). Bagian 14 berisi tabel kepatuhan PDF.
+- **Demo** (bagian 16): buka link tunnel, ketik tweet, dan hasil B0–B6 keluar berdampingan.
 
 ## 11. Yang masih dikerjakan tim
 1. **Human review**: dua anggota mengisi `human_review/sheet_annotator_A.csv` dan `sheet_annotator_B.csv` secara terpisah, lalu jalankan `python -m tbp.human_review agree` dan `finalize`. Setelah itu upload ulang dataset Kaggle.

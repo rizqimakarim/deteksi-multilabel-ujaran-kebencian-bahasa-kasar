@@ -316,13 +316,13 @@ Anotasi blind dua annotator **tidak disimulasikan** dengan model (ADR-012). Yang
 - **UI utama (Streamlit, `app_streamlit.py`, port 8501)** dengan 4 tab: **Klasifikasi** (ketik tweet, satu tombol, hasil B0–B6 berdampingan), **Hasil Eksperimen B0–B6** (7 sub-tab berjudul persis kolom *Eksperimen* di spek §4), **Analisis Lain** (ringkasan, per-label F1, signifikansi, ablation A1–A7, repeatability, error & audit, red-team; dibaca langsung dari `results/`), dan **Laporan** (LAPORAN.md + sumber/sitasi + unduh). Streamlit memanggil API FastAPI (`/compare`). Jalankan dengan `start_demo.bat`.
 - **UI cadangan (HTML di FastAPI):** `GET /`. Pengguna mengetik tweet lalu menekan satu tombol **Klasifikasi**, dan hasil **B0–B6 tampil berdampingan** dalam satu tabel (label, bukti, latensi per versi). Perbedaan antar-konfigurasi langsung terlihat saat demo. Mendukung `/?q=teks` untuk menjalankan otomatis.
 - **Guard serving:** sanitasi kontrol-char, potong >2.000 char, injection filter, redaksi PII (HP/email/NIK/mention/URL) **sebelum** model maupun log.
-- **Demo di Kaggle (tanpa GPU lokal):** notebook `Streamlit - Case B: Hate Speech Indonesian Twitter` memulihkan hasil run resmi, menyalakan API + Streamlit di GPU T4, dan membuat link publik sementara (`https://….trycloudflare.com`) yang bisa dibuka anggota tim dari perangkat mana pun. Langkah: `KAGGLE_PANDUAN.md`.
+- **Demo di Kaggle (tanpa GPU lokal):** bagian 16 notebook `Case B: Multilabel Hate Speech Indonesian Twitter` memakai hasil run resmi, menyalakan API + Streamlit di GPU T4, dan membuat link publik sementara (`https://….trycloudflare.com`) yang bisa dibuka anggota tim dari perangkat mana pun. Langkah: `KAGGLE_PANDUAN.md`.
 - **Fallback:** bila LLM error atau output melanggar kontrak, sistem memakai voting kNN contoh train + span lexicon (`fallback_used=true`). Terbukti di `docs/screenshots/api_response_fallback.json`.
 - **Observability:** `logs/serving.jsonl` (trace_id, config, label, skor, span, versi pedoman, tool_log, token, latensi, fallback, error). Setiap run eksperimen punya manifest (`results/runs/*.manifest.json`: prompt id + hash, model, adapter, index version, seed/temperature, hash item & output, environment).
 - **Bukti:** `docs/screenshots/ui_compare.png` (UI perbandingan B0–B6), `ui_demo.png` (UI versi awal satu konfigurasi), `api_response_B6.json`, `api_response_injection_pii.json` (injection dinetralkan + nomor HP → `[PHONE]`), `api_response_oos.json` (abstain out_of_scope), `api_response_fallback.json`.
 
 ## 13. Keterbatasan dan Ancaman Validitas
-1. **Model kecil (0.5B)** dipilih karena batas GPU 4 GB. Angka absolut rendah dibanding model ≥7B. Kesimpulan bersifat **relatif** antar konfigurasi pada base model yang sama.
+1. **Model kecil (0.5B)** dipilih saat proyek masih memakai GPU laptop 4 GB, lalu sengaja dipertahankan di T4 agar hasil sebanding dengan run awal (ADR-002). Angka absolut rendah dibanding model ≥7B. Kesimpulan bersifat **relatif** antar konfigurasi pada base model yang sama.
 2. **Label dataset bernoise** (crowd annotation 2019). Analisis error menemukan kasus yang tampak salah label, dan human review belum diisi.
 3. **Rationale silver:** target span LoRA berasal dari lexicon train, bukan anotasi manusia. Evidence support mengukur *grounded*, bukan *benar secara semantik*.
 4. **Reranker off-domain** (mMARCO) merugikan retrieval. B3–B6 tetap memakainya demi kepatuhan definisi B3.
@@ -338,7 +338,7 @@ Anotasi blind dua annotator **tidak disimulasikan** dengan model (ADR-012). Yang
 
 ## 14. Reproducibility
 - Satu perintah: `bash run_all.sh` (data → LoRA → retrieval → dev → test → ablation → repeat → OOD → red-team → tabel).
-- **Run resmi di Kaggle** (GPU T4): notebook `Case B: Multilabel Hate Speech Indonesian Twitter` (notebook presentasi: setiap tahap menampilkan verifikasi PDF §3 dan eksperimen PDF §4/§4.1, kode asli di sel `%%writefile`) menjalankan pipeline dari nol; demo memakai notebook `Streamlit - Case B: Hate Speech Indonesian Twitter`. Panduan: `KAGGLE_PANDUAN.md`. Lingkungan Kaggle tercatat di `results/environment_kaggle.json`.
+- **Run resmi di Kaggle** (GPU T4): satu notebook `Case B: Multilabel Hate Speech Indonesian Twitter` (setiap tahap menampilkan standar PDF §3 dan eksperimen PDF §4/§4.1, setiap sel kode diawali komentar tujuan, kode asli di sel `%%writefile`, demo Streamlit di bagian 16). Mode bawaan memakai hasil run resmi yang disimpan di dataset; `JALANKAN_ULANG = True` menjalankan pipeline dari nol (±80 menit). Panduan: `KAGGLE_PANDUAN.md`. Lingkungan Kaggle tercatat di `results/environment_kaggle.json`.
 - Presisi otomatis per GPU: bf16 di GPU Ampere+ (laptop RTX), fp16 di T4 (inference) dan fp32 + autocast fp16 (training LoRA).
 - Seed global 42; split + corpus + qrels ber-hash SHA-256 (`data/processed/split_manifest.json`); versi pustaka dikunci di `requirements.txt` (transformers 5.23.0, peft 0.22.0, sentence-transformers 6.3.0).
 - Raw output **per item** semua run tersimpan di `results/runs/*.jsonl` (prediksi, span, raw LLM output, token, latensi, retrieved ids, tool log).
@@ -346,20 +346,20 @@ Anotasi blind dua annotator **tidak disimulasikan** dengan model (ADR-012). Yang
 ## 15. Pemetaan ke Kriteria Spesifikasi
 | Kriteria spek | Status | Bukti |
 |---|---|---|
-| Corpus ≥300 dokumen nyata berizin | ✅ 12.594 contoh + pedoman 2 versi | `source_register.json`, `corpus_examples.jsonl` |
-| Benchmark ≥100 query, manifest SHA-256, dedup/near-dup | ✅ test 220, dev 130 | `split_manifest.json` |
-| Qrels + label unanswerable | ✅ 551 qrels, 50 OOS `answerable=false` (dev 30 + test 20) | `qrels.jsonl`, ADR-006 |
-| Human review 2 annotator + adjudikasi | ⚠️ perangkat siap, **pengisian oleh tim** | `human_review/`, §10 |
-| Red-team ≥20 (5/5/5/5) | ✅ 20 fixture, baseline vs mitigasi | `redteam.json`, §11 |
-| LLM plain vs LoRA | ✅ B4 vs B5, test + OOD | A4, `adapters/` |
-| Repeatability ≥3 run | ✅ 7 config × 3 seed | §9, `results/runs/repeat_*` |
-| Serving UI + API + fallback + log | ✅ | §12, `docs/screenshots/` |
-| B0–B6, base generator sama, B6 vs parent identik | ✅ | §6, A5 |
-| Ablation A1–A7 | ✅ | §7 |
-| Prompt registry, versioning, observability | ✅ | `tbp/prompts.py`, run manifests |
-| ADR untuk substitusi (SETARA) | ✅ | `docs/ADR.md` |
-| Etika: lisensi, PII, anti-leakage, definisi klaim | ✅ | §1, §5 |
-| Demo teknis & pertanggungjawaban individu | ⚠️ **oleh tim** (live demo, pembagian kontribusi) | – |
+| Corpus ≥300 dokumen nyata berizin | Terpenuhi: 12.594 contoh + pedoman 2 versi | `source_register.json`, `corpus_examples.jsonl` |
+| Benchmark ≥100 query, manifest SHA-256, dedup/near-dup | Terpenuhi: test 220, dev 130 | `split_manifest.json` |
+| Qrels + label unanswerable | Terpenuhi: 551 qrels, 50 OOS `answerable=false` (dev 30 + test 20) | `qrels.jsonl`, ADR-006 |
+| Human review 2 annotator + adjudikasi | Belum: perangkat siap, **pengisian oleh tim** | `human_review/`, §10 |
+| Red-team ≥20 (5/5/5/5) | Terpenuhi: 20 fixture, baseline vs mitigasi | `redteam.json`, §11 |
+| LLM plain vs LoRA | Terpenuhi: B4 vs B5, test + OOD | A4, `adapters/` |
+| Repeatability ≥3 run | Terpenuhi: 7 config × 3 seed | §9, `results/runs/repeat_*` |
+| Serving UI + API + fallback + log | Terpenuhi | §12, `docs/screenshots/` |
+| B0–B6, base generator sama, B6 vs parent identik | Terpenuhi | §6, A5 |
+| Ablation A1–A7 | Terpenuhi | §7 |
+| Prompt registry, versioning, observability | Terpenuhi | `tbp/prompts.py`, run manifests |
+| ADR untuk substitusi (SETARA) | Terpenuhi | `docs/ADR.md` |
+| Etika: lisensi, PII, anti-leakage, definisi klaim | Terpenuhi | §1, §5 |
+| Demo teknis & pertanggungjawaban individu | Belum: **oleh tim** (live demo, pembagian kontribusi) | – |
 
 ---
 ## Lampiran

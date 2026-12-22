@@ -11,7 +11,7 @@ Format: Konteks → Keputusan → Alasan → Konsekuensi. Status semua ADR: **Di
 ## ADR-002 Base generator Qwen2.5-0.5B-Instruct (sama untuk B0–B6)
 - **Konteks:** Awalnya GPU lokal RTX 2050 4 GB; run resmi kemudian dipindah ke Kaggle GPU T4 16 GB. Spek: compact open-weight 0.5B–3B, dengan base generator sama di B0–B5.
 - **Keputusan:** `Qwen/Qwen2.5-0.5B-Instruct` (Apache-2.0). Presisi dipilih otomatis per GPU: **fp16 di Kaggle T4 (run resmi)**, bf16 di GPU Ampere+ (run awal di laptop).
-- **Alasan:** Muat untuk inference sekaligus LoRA training di 4 GB. Model ini multibahasa (termasuk Indonesia) dan mendukung chat template.
+- **Alasan:** Muat untuk inference sekaligus LoRA training di 4 GB. Model ini multibahasa (termasuk Indonesia) dan mendukung chat template. Saat run resmi dipindah ke T4, model sengaja **tidak diganti**: rancangan yang sama diulang dari nol agar hasilnya sebanding dengan run laptop yang diarsipkan, dan seluruh pipeline (B0–B6, A1–A7, 3 seed, OOD, red-team) tetap selesai sekitar 80 menit dalam kuota GPU Kaggle.
 - **Konsekuensi:** Kemampuan zero-shot rendah (B0 lemah). Peningkatan diukur relatif terhadap model yang sama. Untuk eksperimen lanjutan, model dapat diganti 1.5B/3B di `tbp/config.py` (Kaggle/Colab T4).
 
 ## ADR-003 LoRA presisi campuran (bukan QLoRA) — SETARA
