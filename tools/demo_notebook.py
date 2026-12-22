@@ -106,8 +106,20 @@ else:
             shutil.copytree(os.path.join(OUTPUT, folder), folder)
 os.makedirs("logs", exist_ok=True)
 
+# File input dataset (nama asli) ditempatkan di folder yang dibaca kode. Kamus alay dipakai saat pencarian.
+LOKASI_INPUT = {"re_dataset.csv": "data/raw", "new_kamusalay.csv": "data/raw", "abusive.csv": "data/raw",
+                "label_policy_v1.0.md": "data/guidelines"}
+for nama, tujuan in LOKASI_INPUT.items():
+    if os.path.exists(os.path.join(tujuan, nama)):
+        continue
+    calon = sorted(glob.glob(f"/kaggle/input/**/{nama}", recursive=True), key=lambda h: (NAMA_DATASET not in h, len(h)))
+    if calon:
+        os.makedirs(tujuan, exist_ok=True)
+        shutil.copy(calon[0], os.path.join(tujuan, nama))
+
 wajib = ["results/results.json", "adapters/lora_b5/adapter_config.json", "data/processed/corpus_examples.jsonl",
-         "data/processed/lexicon.json", "app_streamlit.py", "tbp/serve.py"]
+         "data/processed/lexicon.json", "data/raw/new_kamusalay.csv", "data/raw/abusive.csv",
+         "data/guidelines/label_policy_v1.0.md", "app_streamlit.py", "tbp/serve.py"]
 display(pd.DataFrame([{"File": f, "Tersedia": "Ya" if os.path.exists(f) else "TIDAK"} for f in wajib]).set_index("File"))
 if not all(os.path.exists(f) for f in wajib):
     raise FileNotFoundError("Ada file wajib yang tidak tersedia. Jalankan ulang notebook eksperimen, lalu perbarui input.")
