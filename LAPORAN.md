@@ -45,7 +45,7 @@ Di lapisan API ditambah: `scores`, `abstain_reason`, `guideline_version`, `as_of
 | Komponen | Isi | Bukti |
 |---|---|---|
 | Sumber utama | 13.169 tweet Ibrohim & Budi (2019), CC BY-NC-SA 4.0; username/URL sudah dianonimkan (USER/URL) | `data/source_register.json` (hash SHA-256) |
-| Cleaning | hapus byte-emoji literal, `RT`, mention berulang; dedup exact (265 duplikat) + 15 teks berlabel konflik dibuang | `split_manifest.json → stats` |
+| Cleaning | hapus byte-emoji literal, `RT`, mention berulang; dedup exact: total 265 baris dibuang (13.169 → 12.904), yaitu 194 baris kembar + 71 baris dari 15 teks berlabel konflik (semua salinannya dibuang) | `split_manifest.json → stats` |
 | Split | **test 220** (200 in-scope stratified label-powerset + 20 out-of-scope), **dev 130** (100 + 30 out-of-scope), **train 12.594** | `data/processed/*.jsonl` + SHA-256 |
 | Near-dup check | char 3–5-gram TF-IDF cosine ≥ 0,85 terhadap dev/test → 10 item train dibuang; overlap exact train-heldout = 0 | `split_manifest.json` |
 | Out-of-scope (unanswerable) | Teks buatan tim: Inggris penuh, bahasa lain (Korea, Rusia, Vietnam, Tagalog, Spanyol, Italia, Jepang, Arab, Prancis, Jerman), kode, angka, simbol, emoji, kosong. **Dev:** 30 teks yang dipakai menyetel *scope checker*. **Test:** 20 teks **baru** yang ditulis setelah *scope checker* dibekukan dan tidak pernah dipakai menyetel apa pun | `data_prep.OOS_TEXTS` (dev), `OOS_TEXTS_TEST` (test) |

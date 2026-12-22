@@ -50,7 +50,7 @@ Alasan memilih multi-label: setiap label adalah keputusan ya/tidak yang independ
 
 ## 3. Persiapan Data
 1. **Cleaning**: hapus kode emoji mentah, `RT`, mention berulang, spasi berlebih.
-2. **Dedup**: 265 duplikat dibuang, 15 teks yang sama tapi labelnya berbeda dibuang.
+2. **Dedup**: total 265 baris dibuang (13.169 → 12.904): 194 baris kembar, ditambah 71 baris dari 15 teks yang sama tapi labelnya berbeda (semua salinannya dibuang).
 3. **Split terkunci** (dengan hash SHA-256 di `split_manifest.json`):
 
    | Split | Jumlah | Keterangan |

@@ -45,7 +45,7 @@ Angka hasil lengkap ada di `RINGKASAN_PROYEK.md` dan `LAPORAN.md`.
 **Masuk:** `data/raw/*`, `data/guidelines/*` → **Keluar:** `data/processed/*`
 
 1. **Cleaning:** membuang `RT`, mention berulang, kode emoji mentah, dan spasi berlebih. Kata slang di tweet tidak diubah; kamus alay baru dipakai saat pencarian (token BM25 dan query alternatif B4) dan sebagai tool `normalize_slang` di B6.
-2. **Dedup:** 265 duplikat dibuang, ditambah 15 teks yang sama tapi labelnya berbeda.
+2. **Dedup:** total 265 baris dibuang (13.169 → 12.904): 194 baris kembar, ditambah 71 baris dari 15 teks yang sama tapi labelnya berbeda (semua salinannya dibuang).
 3. **Split terkunci** (stratified, seed 42, dicatat dengan hash SHA-256 di `split_manifest.json`):
    - Train 12.594: corpus retrieval, few-shot, dan training LoRA.
    - Dev 130: 100 tweet + 30 teks luar cakupan. Hanya untuk memilih/menyetel.
