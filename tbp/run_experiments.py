@@ -259,7 +259,7 @@ def load_ood(n=200, dedup=True):
         tw = re.sub(r"http\S+", "URL", tw)
         rows.append({"id": f"OOD{i:04d}", "text": tw.strip(), "in_scope": True, "HS": int(lab.strip() == "HS")})
     df = pd.DataFrame(rows)
-    # Anti-leakage: dataset Ibrohim & Budi (2019) ikut memuat tweet Alfina dkk. (2017) (lihat paper Ibrohim §3).
+    # Anti-leakage: dataset Ibrohim & Budi (2019) ikut memuat tweet Alfina dkk. (2017) (lihat bagian 3 paper Ibrohim).
     # Buang tweet OOD yang sama/near-duplicate (cosine char 3-5gram >= 0,8) dengan SELURUH dataset utama.
     if dedup:
         from sklearn.feature_extraction.text import TfidfVectorizer

@@ -73,7 +73,7 @@ SOURCES_MD = """
 | **Nama** | Indonesian Multi-label Hate Speech and Abusive Language Dataset | ID Hate Speech Detection (IDHSD_RIO) |
 | **Sitasi** | Ibrohim, M.O. & Budi, I. (2019). *Multi-label Hate Speech and Abusive Language Detection in Indonesian Twitter*. ALW3 @ ACL, hlm. 46–57 | Alfina, I., Mulia, R., Fanany, M.I., Ekanata, Y. (2017). *Hate Speech Detection in the Indonesian Language: A Dataset and Preliminary Study*. ICACSIS, IEEE |
 | **DOI** | [10.18653/v1/W19-3506](https://doi.org/10.18653/v1/W19-3506) | [10.1109/ICACSIS.2017.8355039](https://doi.org/10.1109/ICACSIS.2017.8355039) |
-| **Paper** | [aclanthology.org/W19-3506.pdf](https://aclanthology.org/W19-3506.pdf) | [ieeexplore.ieee.org/document/8355039](https://ieeexplore.ieee.org/document/8355039) |
+| **Paper** | [aclanthology.org/W19-3506](https://aclanthology.org/W19-3506/) | [ieeexplore.ieee.org/document/8355039](https://ieeexplore.ieee.org/document/8355039) |
 | **Data** | [GitHub okkyibrohim](https://github.com/okkyibrohim/id-multi-label-hate-speech-and-abusive-language-detection) · [HuggingFace SEACrowd](https://huggingface.co/datasets/SEACrowd/id_multilabel_hs) | [GitHub ialfina](https://github.com/ialfina/id-hatespeech-detection) |
 | **Jumlah** | 13.169 tweet | 713 tweet (dipakai 200) |
 | **Lisensi** | CC BY-NC-SA 4.0 | Bebas dengan sitasi, dilarang redistribusi |
@@ -198,7 +198,7 @@ with tab2:
            ("Adapter", str(meta("B4").get("adapter")), str(meta("B5").get("adapter")))]
     same = all(x == y for n_, x, y in chk if n_ != "Adapter")
 
-    PDF = {
+    DESKRIPSI = {
         "B0": ("Direct LLM baseline", "Zero-shot tanpa retrieval, tanpa tool dan tanpa evidence verification.",
                "Model dasar, sampling dan output contract tetap."),
         "B1": ("Structured Prompted LLM", "Few-shot (hanya train/dev), constraint, schema dan policy abstain.",
@@ -215,7 +215,7 @@ with tab2:
     }
 
     def header(c, jawaban):
-        nama, fitur, eks = PDF[c]
+        nama, fitur, eks = DESKRIPSI[c]
         st.markdown(f"### {eks}")
         st.caption(f"{c} — {nama}: {fitur}")
         st.success(f"**Hasil:** {jawaban}")

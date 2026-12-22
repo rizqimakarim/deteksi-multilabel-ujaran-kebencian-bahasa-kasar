@@ -15,7 +15,7 @@ for p in (PROC, RESULTS, RUNS, ADAPTERS, LOGS):
 
 LABELS = ["HS", "Abusive", "HS_Individual", "HS_Group"]
 
-# Base generator yang SAMA untuk B0-B6 (kewajiban spesifikasi)
+# Model generator yang SAMA untuk B0-B6, agar perbandingan antar versi adil
 GEN_MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
 EMB_MODEL = "intfloat/multilingual-e5-small"
 RERANK_MODEL = "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"

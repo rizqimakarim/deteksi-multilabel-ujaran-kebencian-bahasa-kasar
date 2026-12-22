@@ -129,15 +129,16 @@ Ketujuh konfigurasi memakai model dasar yang sama. Setiap tingkat menambah **sat
    - `JALANKAN_ULANG = False` (bawaan): memakai hasil run resmi, sekitar 10 menit, angkanya sama persis dengan laporan;
    - `JALANKAN_ULANG = True`: menjalankan ulang semuanya dari nol, sekitar 80 menit.
 
-   Bagian terakhir notebook (bagian 16) menyalakan API + Streamlit lalu membuat link publik `https://xxxx.trycloudflare.com` lewat Cloudflare tunnel.
+   Bagian terakhir notebook (bagian 15) menyalakan API + Streamlit lalu membuat link publik `https://xxxx.trycloudflare.com` lewat Cloudflare tunnel.
 
 ## 10. Presentasi
-- **Notebook** dibaca dari atas ke bawah. Bagian 1–16 mengikuti urutan PDF. Setiap sel kode diawali komentar **Tujuan**, dan setiap tahap menampilkan:
-  - **Standar minimum PDF §3**: standar wajib, cara verifikasi, dan buktinya;
-  - **Eksperimen PDF §4 / §4.1**: fitur pembeda atau yang diukur, eksperimen, dan hasilnya.
+- **Notebook** dibaca dari atas ke bawah, mengikuti proses kerja dari import library sampai output akhir. Setiap langkah punya pola yang sama:
+  - teks **Tujuan** dan **Yang dikerjakan sel di bawah**;
+  - sel kode yang diawali komentar `# Tujuan:`;
+  - teks **Cara membaca output di atas**.
 
-  Kode asli setiap modul ada di sel tersembunyi (*Show code*). Bagian 14 berisi tabel kepatuhan PDF.
-- **Demo** (bagian 16): buka link tunnel, ketik tweet, dan hasil B0–B6 keluar berdampingan.
+  Pertanyaan P1–P15 dijawab di langkahnya masing-masing dan dikumpulkan dalam satu tabel di bagian 13. Kode asli setiap modul ada di sel tersembunyi (*Show code*).
+- **Demo** (bagian 15): buka link tunnel, ketik tweet, dan hasil B0–B6 keluar berdampingan.
 
 ## 11. Yang masih dikerjakan tim
 1. **Human review**: dua anggota mengisi `human_review/sheet_annotator_A.csv` dan `sheet_annotator_B.csv` secara terpisah, lalu jalankan `python -m tbp.human_review agree` dan `finalize`. Setelah itu upload ulang dataset Kaggle.

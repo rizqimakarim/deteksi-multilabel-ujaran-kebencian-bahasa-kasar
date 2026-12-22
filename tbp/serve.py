@@ -9,7 +9,7 @@ from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
-from .config import DEFAULT_AS_OF, LABELS, LOGS
+from .config import DEFAULT_AS_OF, LABELS, LOGS, RESULTS
 from .pipelines import Pipeline, lexicon_hits, neighbor_vote
 from .retrieval import get_index
 from .serving_guard import redact_pii, sanitize_input
@@ -147,13 +147,24 @@ async function cmp(){
   else h+=L.map(l=>`<td><span class="lab ${j.labels[l]?'on':''}">${j.labels[l]}</span></td>`).join('');
   h+=`<td>${(j.evidence_spans||[]).map(s=>'<mark>'+esc(s)+'</mark>').join(', ')||'-'}</td><td>${Math.round(j.latency_ms)}</td></tr>`;
  }
- h+=`</table><p style="color:#666;font-size:13px">Total ${((Date.now()-t0)/1000).toFixed(1)} detik. Merah = 1 (label aktif). Nilai macro-F1 di ujian: B0 0,16 &middot; B1 0,10 &middot; B2 0,43 &middot; B3 0,47 &middot; B4 0,55 &middot; B5 0,64 &middot; B6 0,67</p></div>`;
+ h+=`</table><p style="color:#666;font-size:13px">Total ${((Date.now()-t0)/1000).toFixed(1)} detik. Merah = 1 (label aktif).__SKOR__</p></div>`;
  o.innerHTML=h;}
 const qp=new URLSearchParams(location.search);
 if(qp.get('q')){document.getElementById('t').value=qp.get('q');cmp();}
 </script></body></html>"""
 
 
+def skor_test():
+    """Macro-F1 B0-B6 di data test, dibaca dari results/results.json (kosong bila file hasil belum ada)."""
+    try:
+        utama = json.load(open(RESULTS / "results.json", encoding="utf-8"))["main_test"]
+    except (OSError, KeyError, ValueError):
+        return ""
+    nilai = " &middot; ".join(f"{c} {utama[c]['macro_f1']:.2f}".replace(".", ",")
+                              for c in ("B0", "B1", "B2", "B3", "B4", "B5", "B6") if c in utama)
+    return f" Nilai macro-F1 di data test: {nilai}" if nilai else ""
+
+
 @app.get("/", response_class=HTMLResponse)
 def ui():
-    return UI
+    return UI.replace("__SKOR__", skor_test())

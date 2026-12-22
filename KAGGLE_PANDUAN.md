@@ -7,7 +7,7 @@ Belum paham alur proyeknya? Baca dulu `ALUR_END_TO_END.md` (urutan kerja dari un
 | Nama | Jenis | Fungsi |
 |---|---|---|
 | `Case B: Multi-label Hate Speech Indonesian Twitter` | **Dataset** | Kode, data mentah, pedoman label, lembar human review, dan **hasil run resmi** GPU T4 |
-| `Case B: Multilabel Hate Speech Indonesian Twitter` | **Notebook** (satu-satunya) | Seluruh eksperimen, pemeriksaan kepatuhan PDF, dan **demo Streamlit** dengan link publik |
+| `Case B: Multilabel Hate Speech Indonesian Twitter` | **Notebook** (satu-satunya) | Proses lengkap dari import library sampai output akhir, jawaban pertanyaan P1–P15, dan **demo Streamlit** dengan link publik |
 
 ## Syarat akun
 1. **Verifikasi nomor HP** (Kaggle → Settings → Phone verification). Tanpa ini GPU dan Internet tidak bisa dinyalakan.
@@ -18,7 +18,7 @@ Belum paham alur proyeknya? Baca dulu `ALUR_END_TO_END.md` (urutan kerja dari un
 Buka notebook `Case B: Multilabel Hate Speech Indonesian Twitter` → **Edit** (atau *Copy & Edit* bila Anda bukan pemilik).
 1. Panel kanan → **Session options**: *Accelerator* = **GPU T4**, *Internet* = **On**.
 2. Pastikan **Input** berisi dataset `Case B: Multi-label Hate Speech Indonesian Twitter`.
-3. Di sel **Pengaturan** (bagian 0) ada dua pilihan:
+3. Di sel **Pengaturan** (langkah 0.1) ada dua pilihan:
 
 | Pilihan | Nilai | Artinya |
 |---|---|---|
@@ -27,7 +27,7 @@ Buka notebook `Case B: Multilabel Hate Speech Indonesian Twitter` → **Edit** (
 | `DEMO_MENIT` | `60` (bawaan) | Lama link demo tetap hidup bila notebook dijalankan lewat *Save Version*. Isi `0` bila tidak perlu demo. |
 
 ## B. Menjalankan
-- **Run All** (mode interaktif, browser tetap dibuka): semua bagian berjalan berurutan. Di bagian 16 muncul
+- **Run All** (mode interaktif, browser tetap dibuka): semua bagian berjalan berurutan. Di bagian 15 muncul
   `BUKA DEMO DI: https://xxxx.trycloudflare.com`. Link hidup sampai tombol **Stop** ditekan.
 - **Save Version → Save & Run All** (mode Batch, browser boleh ditutup): notebook berjalan di server Kaggle, menguji demo
   secara otomatis, lalu link hidup selama `DEMO_MENIT` menit dan sesi berhenti sendiri. Link tertera di log sesi tersebut.
@@ -36,12 +36,15 @@ Link demo bisa dibuka dari HP atau laptop mana pun. Isinya 4 tab: **Klasifikasi*
 **Hasil Eksperimen B0–B6**, **Analisis Lain**, dan **Laporan**. Matikan sesi setelah demo agar kuota GPU tidak terbuang.
 
 ## C. Presentasi
-- Buka versi notebook terakhir yang sudah *Complete*, lalu gulir dari atas ke bawah. Bagian 1–16 mengikuti urutan PDF.
-- Setiap tahap menampilkan kotak **Standar minimum PDF §3** (standar wajib dan cara verifikasinya) dan kotak
-  **Eksperimen PDF §4 / §4.1** (fitur pembeda atau yang diukur, eksperimen, lalu hasilnya).
-- Setiap sel kode diawali komentar **Tujuan** yang menjelaskan apa yang dikerjakan sel itu.
-- Kode asli setiap modul ada di sel `%%writefile` yang tersembunyi. Klik **Show code** untuk menunjukkannya kepada dosen. Baris pertama sel itu wajib `%%writefile`, jadi komentar **Tujuan** ada tepat di bawahnya.
-- Bagian 14 berisi tabel **kepatuhan PDF** yang diperiksa otomatis. Bagian 16 adalah demo langsung.
+- Buka versi notebook terakhir yang sudah *Complete*, lalu gulir dari atas ke bawah. Urutannya mengikuti proses kerja:
+  persiapan dan import library (bagian 0), data (1), kode sistem (2), LoRA (3), pencarian (4), dev (5), hasil test B0–B6 (6),
+  ablation (7), uji ulang (8), data sumber lain (9), uji serangan (10), analisis kesalahan (11), API (12),
+  jawaban semua pertanyaan (13), output (14), dan demo (15).
+- Setiap langkah punya pola yang sama: teks **Tujuan** dan **Yang dikerjakan sel di bawah**, lalu sel kode yang diawali
+  komentar `# Tujuan:`, lalu teks **Cara membaca output di atas**.
+- Pertanyaan P1–P15 dijawab di langkahnya masing-masing (daftarnya ada di bagian atas notebook) dan dikumpulkan dalam
+  satu tabel di **bagian 13**. Semua angka dihitung dari file hasil, tidak diketik manual.
+- Kode asli setiap modul ada di sel `%%writefile` yang tersembunyi. Klik **Show code** untuk menunjukkannya. Baris pertama sel itu harus `%%writefile`, jadi komentar **Tujuan** ada tepat di bawahnya.
 
 ## Kuota dan waktu
 - GPU gratis sekitar 30 jam per minggu per akun; satu sesi maksimal 12 jam.

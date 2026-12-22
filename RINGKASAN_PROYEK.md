@@ -150,7 +150,7 @@ Semua model open-weight dijalankan sendiri (Kaggle GPU T4 untuk run resmi, atau 
 ## 9. Aplikasi (Serving)
 - **API** (FastAPI): `POST /classify` (satu versi), `POST /compare` (B0–B6 sekaligus), `GET /health`, `GET /logs`.
 - **UI (Streamlit, http://localhost:8501)** dengan 4 tab: **Klasifikasi** (ketik tweet, klik, hasil B0–B6 berdampingan), **Hasil Eksperimen B0–B6** (7 sub-tab sesuai kolom *Eksperimen* di PDF), **Analisis Lain** (per-label, signifikansi, ablation, repeatability, error, red-team), **Laporan** (isi LAPORAN.md + sumber/sitasi).
-- **Di Kaggle**: bagian 16 notebook `Case B: Multilabel …` menyalakan aplikasi yang sama dan memberi link publik (lihat `KAGGLE_PANDUAN.md`).
+- **Di Kaggle**: bagian 15 notebook `Case B: Multilabel …` menyalakan aplikasi yang sama dan memberi link publik (lihat `KAGGLE_PANDUAN.md`).
 - **UI web** di http://127.0.0.1:8000 untuk mencoba tweet langsung.
 - **Pengaman**: nomor HP/email/NIK disensor sebelum masuk model dan log; teks terlalu panjang dipotong; prompt injection dinetralkan.
 - **Fallback**: kalau LLM gagal, sistem tetap menjawab dengan voting contoh mirip.

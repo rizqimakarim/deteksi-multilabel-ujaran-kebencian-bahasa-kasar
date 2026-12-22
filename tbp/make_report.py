@@ -57,7 +57,7 @@ CFG_ORDER = ["B0", "B1", "B2", "B3", "B4", "B5", "B6"]
 
 
 def error_analysis(test):
-    """Taksonomi penyebab error (6 sumber di PDF §1: retrieval, reasoning, tool, source, prompt, adaptation).
+    """Taksonomi penyebab error (6 sumber: retrieval, reasoning, tool, source, prompt, adaptation).
     Urutan pemeriksaan (deterministik, per item in-scope dengan vektor label salah):
       format/prompt -> abstain -> source (dugaan noise label) -> tool (B6) -> retrieval -> reasoning/model | no-retrieval.
     adaptation = efek LoRA, dibaca dari perubahan kolom reasoning B4 -> B5."""
