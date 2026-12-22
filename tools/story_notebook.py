@@ -1129,10 +1129,14 @@ while time.time() - mulai < 90 and not url:            # cari alamat trycloudfla
         url = cocok.group(0)
 
 
+tunnel_terhubung = threading.Event()
+
+
 def kuras(f):
     """Membaca sisa log cloudflared agar pipe tidak penuh (tunnel bisa macet bila pipe penuh)."""
-    for _ in f:
-        pass
+    for baris in f:
+        if "Registered tunnel connection" in baris:
+            tunnel_terhubung.set()
 
 
 threading.Thread(target=kuras, args=(tunnel.stdout,), daemon=True).start()
@@ -1162,10 +1166,28 @@ if os.environ.get("KAGGLE_KERNEL_RUN_TYPE", "Interactive") == "Batch":
     jawaban = json.loads(urllib.request.urlopen(permintaan, timeout=900).read())
     for r in jawaban:
         print(r["config"], "ABSTAIN" if r["abstain"] else r["labels"], r["evidence_spans"], f"{r['latency_ms']:.0f} ms")
-    try:
-        kode_http = urllib.request.urlopen(url, timeout=60).status if url else None
-    except Exception as e:
-        kode_http = f"error: {e}"
+    def cek_link_publik():
+        """Kode HTTP link publik. Alamat trycloudflare yang baru kadang belum dikenal DNS Kaggle selama beberapa
+        menit, jadi bila DNS gagal, link dibuka ulang dengan curl memakai DNS Cloudflare (1.1.1.1)."""
+        try:
+            return urllib.request.urlopen(url, timeout=60).status
+        except Exception as e:
+            galat = f"error: {e}"
+        try:
+            kode = subprocess.run(["curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", "--max-time", "60",
+                                   "--doh-url", "https://1.1.1.1/dns-query", url], capture_output=True, text=True).stdout
+            return int(kode) if kode.isdigit() and kode != "000" else galat
+        except Exception:
+            return galat
+
+    kode_http = None
+    if url:
+        for _ in range(10):                                # coba ulang paling lama sekitar 5 menit
+            kode_http = cek_link_publik()
+            if kode_http == 200:
+                break
+            time.sleep(30)
+    print("Tunnel Cloudflare terhubung:", tunnel_terhubung.is_set())
     lulus = len(jawaban) == 7 and siap("http://localhost:8501/_stcore/health") and kode_http == 200
     print("UJI OTOMATIS:", "OK" if lulus else "PERLU DICEK", "| HTTP link publik:", kode_http, flush=True)
     if url and DEMO_MENIT > 0:
