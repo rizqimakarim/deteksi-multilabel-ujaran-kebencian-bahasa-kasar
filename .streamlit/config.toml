@@ -1,6 +1,24 @@
 [theme]
 base = "light"
-primaryColor = "#2a78d6"
+primaryColor = "#1f5fbf"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f5f6f8"
+textColor = "#1d2433"
+linkColor = "#1f5fbf"
+linkUnderline = false
+borderColor = "#e3e6eb"
+dataframeBorderColor = "#e3e6eb"
+dataframeHeaderBackgroundColor = "#f5f6f8"
+showWidgetBorder = true
+baseRadius = "0.375rem"
+baseFontSize = 15
+headingFontWeights = 600
+font = "IBM Plex Sans:https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap, sans-serif"
+codeFont = "IBM Plex Mono:https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap, monospace"
+chartCategoricalColors = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100"]
+
+[client]
+toolbarMode = "minimal"
 
 [server]
 headless = true
