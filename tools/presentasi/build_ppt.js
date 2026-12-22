@@ -9,10 +9,10 @@ const fs = require("fs");
 const pptxgen = require("pptxgenjs");
 
 const D = JSON.parse(fs.readFileSync(path.join(__dirname, "deck_data.json"), "utf8"));
-// PPT_RINGKAS=1: versi singkat 20 slide (slide yang sama, hanya yang judulnya ada di SIMPAN)
+// PPT_RINGKAS=1: versi ringkas (slide yang sama, hanya yang judulnya ada di SIMPAN, ditambah satu slide per versi B0 sampai B6)
 const RINGKAS = process.env.PPT_RINGKAS === "1";
 const OUT = process.env.PPT_OUT || path.join(__dirname, "..", "..", "docs",
-  RINGKAS ? "Presentasi_Ringkas_20_Slide.pptx" : "Presentasi_Deteksi_Ujaran_Kebencian.pptx");
+  RINGKAS ? "Presentasi_Ringkas.pptx" : "Presentasi_Deteksi_Ujaran_Kebencian.pptx");
 const SIMPAN = new Set(["Alur presentasi", "Kenapa masalah ini penting", "Apa yang ingin dicapai", "Arti setiap label menurut paper",
   "Contoh tweet untuk setiap kombinasi label", "Dua tahap: disiapkan sekali, lalu dipakai per tweet",
   "Hapus duplikat, bagi data, cek kebocoran", "Chunking: memotong pedoman menjadi bagian kecil",
@@ -61,7 +61,7 @@ const tb = D.main[D.terbaik], ef = D.main[D.efisien];
 let bagianAktif = "", nomor = 1; // slide judul = 1, jadi nomor di label sama dengan nomor halaman
 // nomor slide isi dihitung otomatis, jadi menyisipkan slide baru tidak merusak urutan
 function slide(bagian, eyebrow, judul) {
-  if (RINGKAS && !SIMPAN.has(judul)) return sampah.addSlide({ masterName: "ISI" });
+  if (RINGKAS && !SIMPAN.has(judul) && !/^Versi B[0-6]$/.test(eyebrow)) return sampah.addSlide({ masterName: "ISI" });
   pastikanBagian(bagian);
   const s = pres.addSlide({ masterName: "ISI", sectionTitle: bagian });
   nomor += 1;
@@ -183,7 +183,7 @@ bagian("Pembuka");
     ["Dataset dan empat label", "Arti setiap label dan contoh tweetnya"],
     ["Alur besar dan persiapan data", "Offline dan online, pembagian data, chunking pedoman"],
     ["Cara kerja sistem", "Perjalanan satu tweet: retrieval, prompt, jawaban JSON, koreksi diri"],
-    ["Tujuh versi B0 sampai B6", "Satu tambahan di setiap versi"],
+    ["Tujuh versi B0 sampai B6", "Satu tambahan di setiap versi, lalu setiap versi dijelaskan satu per satu"],
     ["Cara menilai", "Metrik dan protokol evaluasi"],
     ["Hasil utama", "Macro-F1 setiap versi"],
     ["Terbaik dan efisien", "Versi dengan hasil terbaik dan versi tercepat yang tetap bagus"],
