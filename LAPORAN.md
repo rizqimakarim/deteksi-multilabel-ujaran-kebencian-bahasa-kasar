@@ -81,7 +81,7 @@ Sumber pendukung dari repo yang sama: `new_kamusalay.csv` (kamus slang → baku)
 
 ## 3. Metode: Tujuh Konfigurasi B0–B6
 
-Semua konfigurasi memakai **base generator yang sama**: `Qwen/Qwen2.5-0.5B-Instruct` (bf16), decoding greedy, maks 80 token keluaran, output contract tetap.
+Semua konfigurasi memakai **base generator yang sama**: `Qwen/Qwen2.5-0.5B-Instruct` (fp16 di Kaggle T4 untuk run resmi), decoding greedy, maks 80 token keluaran, output contract tetap.
 
 | ID | Implementasi |
 |---|---|
@@ -313,7 +313,7 @@ Anotasi blind dua annotator **tidak disimulasikan** dengan model (ADR-012). Yang
 
 ## 12. Serving, Observability, dan Demo
 - **API (FastAPI):** `POST /classify` (satu konfigurasi: text, config B0–B6, as_of, force_fallback), `POST /compare` (menjalankan B0–B6 sekaligus untuk teks yang sama), `GET /health`, `GET /logs`.
-- **UI utama (Streamlit, `app_streamlit.py`, port 8501)** dengan 3 tab: **Klasifikasi** (ketik tweet, satu tombol, hasil B0–B6 berdampingan), **Hasil Eksperimen** (ringkasan, grafik B0–B6, per-label F1, signifikansi, ablation A1–A7, repeatability, error & audit, red-team; dibaca langsung dari `results/`), dan **Laporan** (LAPORAN.md + unduh). Streamlit memanggil API FastAPI (`/compare`). Jalankan dengan `start_demo.bat`.
+- **UI utama (Streamlit, `app_streamlit.py`, port 8501)** dengan 4 tab: **Klasifikasi** (ketik tweet, satu tombol, hasil B0–B6 berdampingan), **Hasil Eksperimen B0–B6** (7 sub-tab berjudul persis kolom *Eksperimen* di spek §4), **Analisis Lain** (ringkasan, per-label F1, signifikansi, ablation A1–A7, repeatability, error & audit, red-team; dibaca langsung dari `results/`), dan **Laporan** (LAPORAN.md + sumber/sitasi + unduh). Streamlit memanggil API FastAPI (`/compare`). Jalankan dengan `start_demo.bat`.
 - **UI cadangan (HTML di FastAPI):** `GET /`. Pengguna mengetik tweet lalu menekan satu tombol **Klasifikasi**, dan hasil **B0–B6 tampil berdampingan** dalam satu tabel (label, bukti, latensi per versi). Perbedaan antar-konfigurasi langsung terlihat saat demo. Mendukung `/?q=teks` untuk menjalankan otomatis.
 - **Guard serving:** sanitasi kontrol-char, potong >2.000 char, injection filter, redaksi PII (HP/email/NIK/mention/URL) **sebelum** model maupun log.
 - **Demo di Kaggle (tanpa GPU lokal):** notebook `Streamlit - Case B: Hate Speech Indonesian Twitter` memulihkan hasil run resmi, menyalakan API + Streamlit di GPU T4, dan membuat link publik sementara (`https://….trycloudflare.com`) yang bisa dibuka anggota tim dari perangkat mana pun. Langkah: `KAGGLE_PANDUAN.md`.

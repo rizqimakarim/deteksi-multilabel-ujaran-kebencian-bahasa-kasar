@@ -9,14 +9,14 @@ Format: Konteks → Keputusan → Alasan → Konsekuensi. Status semua ADR: **Di
 - **Konsekuensi:** Metrik = macro-F1, per-label F1, micro-F1, exact match, dan hamming loss. Label `HS_Weak/Moderate/Strong` dan sub-target (agama/ras/…) tidak dipakai agar kelas tidak terlalu jarang (<7%).
 
 ## ADR-002 Base generator Qwen2.5-0.5B-Instruct (sama untuk B0–B6)
-- **Konteks:** GPU lokal RTX 2050 4 GB. Spek: compact open-weight 0.5B–3B, dengan base generator sama di B0–B5.
-- **Keputusan:** `Qwen/Qwen2.5-0.5B-Instruct` (Apache-2.0), bf16.
+- **Konteks:** Awalnya GPU lokal RTX 2050 4 GB; run resmi kemudian dipindah ke Kaggle GPU T4 16 GB. Spek: compact open-weight 0.5B–3B, dengan base generator sama di B0–B5.
+- **Keputusan:** `Qwen/Qwen2.5-0.5B-Instruct` (Apache-2.0). Presisi dipilih otomatis per GPU: **fp16 di Kaggle T4 (run resmi)**, bf16 di GPU Ampere+ (run awal di laptop).
 - **Alasan:** Muat untuk inference sekaligus LoRA training di 4 GB. Model ini multibahasa (termasuk Indonesia) dan mendukung chat template.
 - **Konsekuensi:** Kemampuan zero-shot rendah (B0 lemah). Peningkatan diukur relatif terhadap model yang sama. Untuk eksperimen lanjutan, model dapat diganti 1.5B/3B di `tbp/config.py` (Kaggle/Colab T4).
 
-## ADR-003 LoRA bf16 (bukan QLoRA) — SETARA
+## ADR-003 LoRA presisi campuran (bukan QLoRA) — SETARA
 - **Konteks:** Spek menyebut LoRA/QLoRA. QLoRA butuh `bitsandbytes`, yang dukungannya di Windows terbatas.
-- **Keputusan:** LoRA r=16, α=32, dropout 0.05, pada semua proyeksi attention + MLP, dengan base bf16.
+- **Keputusan:** LoRA r=16, α=32, dropout 0.05, pada semua proyeksi attention + MLP; base dibekukan. Presisi: **bobot fp32 + autocast fp16 (AMP) + GradScaler di Kaggle T4 (run resmi)**, karena T4 tidak mendukung bf16; bf16 di GPU Ampere+ (run awal di laptop).
 - **Alasan:** Metodenya setara (adapter low-rank, base dibekukan). Untuk model 0.5B, kuantisasi 4-bit tidak diperlukan karena memori cukup. Hasilnya lebih stabil dan reproducible.
 - **Konsekuensi:** Bukti konfigurasi & resource ada di `adapters/lora_b5_training_log.json`.
 
@@ -47,7 +47,7 @@ Format: Konteks → Keputusan → Alasan → Konsekuensi. Status semua ADR: **Di
 - Dataset tidak punya span rationale. Target `evidence` saat training = kata pada teks yang termasuk lexicon chi² per label (dihitung **hanya dari train**) ∪ `abusive.csv`. Ini silver label dan dicatat sebagai keterbatasan. Evaluasi evidence = span harus verbatim di teks (grounded), bukan dicocokkan dengan silver.
 
 ## ADR-010 Serving: FastAPI (API) + Streamlit (UI) — SETARA
-- **Pembaruan:** UI utama dipindah ke Streamlit (3 tab: klasifikasi B0–B6 berdampingan, hasil eksperimen, laporan) agar demo dan hasil eksperimen ada dalam satu aplikasi. Streamlit hanya lapisan tampilan; logika tetap di API FastAPI (`/classify`, `/compare`), sehingga UI dan API tetap terpisah dan bisa diuji sendiri-sendiri. Halaman HTML di `GET /` dipertahankan sebagai UI cadangan.
+- **Pembaruan:** UI utama dipindah ke Streamlit (4 tab: klasifikasi B0–B6 berdampingan, hasil eksperimen B0–B6 dalam 7 sub-tab sesuai kolom *Eksperimen* di spek, analisis lain, laporan) agar demo dan hasil eksperimen ada dalam satu aplikasi. Streamlit hanya lapisan tampilan; logika tetap di API FastAPI (`/classify`, `/compare`), sehingga UI dan API tetap terpisah dan bisa diuji sendiri-sendiri. Halaman HTML di `GET /` dipertahankan sebagai UI cadangan.
 - Satu proses melayani API (`/classify`, `/health`, `/logs`) dan UI. Observability: log JSONL per request (trace_id, config, label, skor, span, versi pedoman, token, latensi, fallback). Fallback = voting kNN contoh train bila LLM gagal atau output tidak valid.
 
 ## ADR-011 Data OOD tidak didistribusikan ulang

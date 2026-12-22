@@ -36,7 +36,7 @@ bash run_all.sh
 #    atau manual:
 .venv/Scripts/python -m uvicorn tbp.serve:app --port 8000
 .venv/Scripts/python -m streamlit run app_streamlit.py --server.port 8501
-#   UI Streamlit http://localhost:8501 -> tab Klasifikasi (B0-B6 berdampingan) | Hasil Eksperimen | Laporan
+#   UI Streamlit http://localhost:8501 -> tab Klasifikasi (B0-B6 berdampingan) | Hasil Eksperimen B0-B6 | Analisis Lain | Laporan
 #   buka http://127.0.0.1:8000  (UI: satu tombol, hasil B0-B6 berdampingan)
 #   API: POST /classify {"text":"...","config":"B6"} | POST /compare {"text":"..."} | GET /logs | GET /health
 ```
