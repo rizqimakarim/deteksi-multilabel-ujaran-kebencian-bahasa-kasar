@@ -1,0 +1,6 @@
+{
+  "name": "tbp-presentasi",
+  "private": true,
+  "description": "Generator presentasi PowerPoint dari hasil eksperimen",
+  "dependencies": { "pptxgenjs": "^3.12.0" }
+}

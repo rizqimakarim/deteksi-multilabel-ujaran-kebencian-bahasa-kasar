@@ -1,9 +1,9 @@
 {
  "run_id": "repeat_B0_seed33",
- "time": "2026-11-22 06:49:13",
+ "time": "2026-12-22 16:23:32",
  "n_items": 40,
  "items_sha256": "c38ddca3f74e6c77",
- "output_sha256": "0b7ee237462cc9db",
+ "output_sha256": "bc976a7a58ffb49d",
  "meta": {
   "config": "B0",
   "prompt_id": "P0_zero_shot@1.0",
@@ -23,12 +23,12 @@
  },
  "index_versions": {
   "examples": "examples@f35ef74dca2ebae1",
-  "guide_heading": "guide_heading@e694167dac0741b9",
-  "guide_fixed": "guide_fixed@570e3bf74667f0c9"
+  "guide_heading": "guide_heading@91f1e6afa1374a80",
+  "guide_fixed": "guide_fixed@a8a25cffe2ff94dd"
  },
  "env": {
   "python": "3.13.16",
-  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39"
+  "platform": "Linux-6.18.67+-x86_64-with-glibc2.39"
  },
  "metrics": {
   "macro_f1": 0.1742,
@@ -73,8 +73,8 @@
    "mean_prompt_tokens": 119.2,
    "mean_completion_tokens": 43.2,
    "mean_llm_calls": 1.0,
-   "latency_mean_ms": 259.5,
-   "latency_p95_ms": 322.7,
+   "latency_mean_ms": 256.2,
+   "latency_p95_ms": 318.7,
    "mean_retries": 0.0
   }
  }

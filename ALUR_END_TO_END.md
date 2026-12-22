@@ -10,7 +10,7 @@ Angka hasil lengkap ada di `RINGKASAN_PROYEK.md` dan `LAPORAN.md`.
  [9] Pindah ke Kaggle ◄── [8] Aplikasi ◄── [7] Laporan ◄── [6] Eksperimen ◄── [5] Bangun B0–B6
         │
         ▼
- [10] Presentasi: satu notebook Kaggle (alur, bukti, dan demo Streamlit)
+ [10] Presentasi: notebook eksperimen + notebook demo Streamlit di Kaggle
 ```
 
 ---
@@ -35,9 +35,8 @@ Angka hasil lengkap ada di `RINGKASAN_PROYEK.md` dan `LAPORAN.md`.
 - Lisensi dataset utama CC BY-NC-SA 4.0, wajib sitasi. Dataset Alfina **tidak boleh disebarkan ulang**, karena itu dataset Kaggle kita dibuat **private**.
 
 ## 2. Menulis pedoman label (dokumen untuk retrieval)
-- Tim menulis dua versi pedoman:
-  - `data/guidelines/label_policy_v1.0.md`: versi berlaku mulai 2026-07-01, berisi definisi label, contoh, kasus ambigu, kebijakan abstain, dan aturan bukti.
-  - `data/guidelines/label_policy_v0.9.md`: versi lama yang sudah usang. Dipakai untuk menguji apakah sistem memilih versi yang berlaku pada tanggal tertentu (*temporal check*).
+- Tim menulis satu pedoman: `data/guidelines/label_policy_v1.0.md`, berlaku mulai 2026-07-01, berisi definisi label, contoh, kasus ambigu, kebijakan abstain, dan aturan bukti.
+- Setiap potongan pedoman membawa versi dan masa berlaku. Filter pencarian hanya mengambil pedoman yang berlaku pada tanggal acuan; uji RT04 memastikan pedoman yang belum berlaku tidak masuk konteks.
 - Pedoman ini menjadi "buku aturan" yang dicari dan dikutip oleh RAG (B2–B6).
 
 ## 3. Persiapan data
@@ -110,35 +109,34 @@ Ketujuh konfigurasi memakai model dasar yang sama. Setiap tingkat menambah **sat
   - `POST /compare`: B0–B6 sekaligus;
   - `GET /health` dan `GET /logs`.
 - **Pengaman:** nomor HP, email, dan NIK disensor sebelum masuk model dan log. Teks yang terlalu panjang dipotong dan prompt injection dinetralkan. Kalau LLM gagal, ada fallback kNN.
-- **Dashboard Streamlit** (port 8501), 4 tab:
-  1. **Klasifikasi**: ketik tweet, klik sekali, hasil B0–B6 tampil berdampingan (label, bukti, skor, abstain).
-  2. **Hasil Eksperimen B0–B6**: 7 sub-tab, judulnya sesuai kolom *Eksperimen* di PDF.
+- **Dashboard Streamlit** (port 8501), 5 tab:
+  1. **Klasifikasi**: ketik tweet, klik sekali, hasil B0–B6 tampil berdampingan (label, bukti, abstain, waktu proses). Di bawahnya:
+     - **metrik setiap versi** untuk tweet itu: waktu tiap tahap (muat model, pengaman, planner, pencarian, generasi, perbaikan verifier, tool agen), token, panggilan LLM, pencarian ulang, kecukupan bukti, tercepat dan terlambat;
+     - **jejak R, A, G** per versi: 4 tweet contoh dan potongan pedoman yang ditemukan beserta skor cosine, BM25, RRF, dan reranker (plus peringkatnya), konteks yang disisipkan ke prompt, output mentah model, dan perubahan oleh verifier. B6 juga menampilkan log tool dan cek masa berlaku pedoman.
+  2. **Hasil Eksperimen B0–B6**: semua metrik kualitas dan biaya per versi, latensi per query (tercepat, median, p95, terlambat, dan 5 query paling lambat/cepat), lalu penjelasan setiap versi.
   3. **Analisis Lain**: per-label, signifikansi, ablation A1–A7, repeatability, error & audit, red-team.
-  4. **Laporan**: isi `LAPORAN.md`, sumber/sitasi dataset, dan daftar sumber.
+  4. **Laporan**: dua sub-tab. **Laporan** berisi `LAPORAN.md`, sumber/sitasi dataset, dan daftar sumber. **Notebook** menjelaskan notebook 1 (eksperimen) dan notebook 2 (demo) per bagian: yang dikerjakan, sub-bagian, output, lama setiap tahap, serta isi notebook yang bisa dibaca dan diunduh.
+  5. **Presentasi**: 18 slide dengan tombol Sebelumnya/Berikutnya dan catatan pembicara: latar belakang, tujuan, dataset, persiapan data, cara kerja dari awal sampai akhir, retrieval, tujuh versi, B4/B5/B6, evaluasi, hasil, terbaik dan efisien, pengaruh tambahan, ablasi, uji tambahan, kesalahan, demo, dan kesimpulan. Semua angka dibaca dari `results/`.
 
 ## 9. Pindah ke Kaggle (GPU T4) — run resmi
 **Kode:** `tools/make_kaggle_package.py`, `tools/story_notebook.py` · **Panduan:** `KAGGLE_PANDUAN.md`
 
-1. `python tools/make_kaggle_package.py rizqimakarim` membungkus kode, data mentah, pedoman, dan dokumen menjadi `dist/kaggle_dataset/tbp_project.zip`, serta membuat notebook Kaggle.
+1. `python tools/make_kaggle_package.py rizqimakarim` membungkus kode, data mentah, pedoman, dan dokumen menjadi `dist/kaggle_dataset/tbp_project.zip`, serta membuat dua notebook Kaggle (`tools/story_notebook.py` untuk eksperimen, `tools/demo_notebook.py` untuk demo).
 2. Zip tersebut diupload sebagai **Dataset** `Case B: Multi-label Hate Speech Indonesian Twitter` (private).
 3. Notebook `Case B: Multilabel Hate Speech Indonesian Twitter` menjalankan langkah 3–7 dari nol di GPU T4 (±76 menit). Hasilnya inilah **angka resmi**.
    - Dua kali run memberi angka kualitas yang identik dan adapter yang sama persis sampai byte, jadi hasilnya bisa diulang.
    - Hasil run lama di laptop disimpan di `archive/laptop_rtx2050/`, tetapi bukan angka resmi.
 4. Output run resmi (`tbp_output.zip`) diunduh ke laptop: `results/`, `adapters/`, `data/processed/`, `logs/`. Laporan lalu diperbarui dari output itu.
-5. Hasil run resmi juga disimpan di dataset Kaggle. Notebook kemudian dirapikan menjadi **satu notebook** dengan dua mode:
+5. Hasil run resmi juga disimpan di dataset Kaggle. Notebook eksperimen punya dua mode:
    - `JALANKAN_ULANG = False` (bawaan): memakai hasil run resmi, sekitar 10 menit, angkanya sama persis dengan laporan;
    - `JALANKAN_ULANG = True`: menjalankan ulang semuanya dari nol, sekitar 80 menit.
-
-   Bagian terakhir notebook (bagian 15) menyalakan API + Streamlit lalu membuat link publik `https://xxxx.trycloudflare.com` lewat Cloudflare tunnel.
+6. **Notebook demo** (`Streamlit - Case B: Hate Speech Indonesian Twitter`) memakai output notebook eksperimen (`tbp_output.zip`) sebagai input, menyalakan API + Streamlit, lalu membuat link publik `https://xxxx.trycloudflare.com` lewat Cloudflare tunnel.
 
 ## 10. Presentasi
-- **Notebook** dibaca dari atas ke bawah, mengikuti proses kerja dari import library sampai output akhir. Setiap langkah punya pola yang sama:
-  - teks **Tujuan** dan **Yang dikerjakan sel di bawah**;
-  - sel kode yang diawali komentar `# Tujuan:`;
-  - teks **Cara membaca output di atas**.
+- **Notebook** dibaca berurutan: pengaturan dan import library (1), data input (2), preprocessing (3), indexing dan retrieval (4), pemodelan (5), evaluasi utama (6), ablation (7), uji kestabilan/generalisasi/keamanan (8), analisis kesalahan (9), kesimpulan (10), dan output (11). Setiap langkah berisi penjelasan singkat, sel kode yang diawali komentar `# Tujuan:`, lalu **Interpretasi hasil**.
 
-  Pertanyaan P1–P15 dijawab di langkahnya masing-masing dan dikumpulkan dalam satu tabel di bagian 13. Kode asli setiap modul ada di sel tersembunyi (*Show code*).
-- **Demo** (bagian 15): buka link tunnel, ketik tweet, dan hasil B0–B6 keluar berdampingan.
+  Pertanyaan P1–P15 dijawab di langkahnya masing-masing dan dikumpulkan dalam satu tabel di bagian 10. Kode asli setiap modul ada di sel tersembunyi (*Show code*).
+- **Demo** (notebook demo): buka link tunnel, ketik tweet, dan hasil B0–B6 keluar berdampingan beserta trace dan metriknya.
 
 ## 11. Yang masih dikerjakan tim
 1. **Human review**: dua anggota mengisi `human_review/sheet_annotator_A.csv` dan `sheet_annotator_B.csv` secara terpisah, lalu jalankan `python -m tbp.human_review agree` dan `finalize`. Setelah itu upload ulang dataset Kaggle.

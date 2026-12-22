@@ -1,9 +1,9 @@
 {
  "run_id": "repeat_B2_seed33",
- "time": "2026-11-22 06:50:38",
+ "time": "2026-12-22 16:24:57",
  "n_items": 40,
  "items_sha256": "c38ddca3f74e6c77",
- "output_sha256": "bb5af16603c5d9c5",
+ "output_sha256": "60f1d77d19fe8b5d",
  "meta": {
   "config": "B2",
   "prompt_id": "P2_rag@1.0",
@@ -23,29 +23,29 @@
  },
  "index_versions": {
   "examples": "examples@f35ef74dca2ebae1",
-  "guide_heading": "guide_heading@e694167dac0741b9",
-  "guide_fixed": "guide_fixed@570e3bf74667f0c9"
+  "guide_heading": "guide_heading@91f1e6afa1374a80",
+  "guide_fixed": "guide_fixed@a8a25cffe2ff94dd"
  },
  "env": {
   "python": "3.13.16",
-  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39"
+  "platform": "Linux-6.18.67+-x86_64-with-glibc2.39"
  },
  "metrics": {
-  "macro_f1": 0.3369,
-  "micro_f1": 0.4058,
-  "exact_match": 0.4,
-  "hamming_loss": 0.2929,
+  "macro_f1": 0.3709,
+  "micro_f1": 0.4478,
+  "exact_match": 0.4571,
+  "hamming_loss": 0.2643,
   "per_label": {
    "HS": {
-    "P": 0.6364,
-    "R": 0.5,
-    "F1": 0.56,
+    "P": 0.625,
+    "R": 0.3571,
+    "F1": 0.4545,
     "support": 14
    },
    "Abusive": {
-    "P": 0.4545,
-    "R": 0.4545,
-    "F1": 0.4545,
+    "P": 0.6667,
+    "R": 0.7273,
+    "F1": 0.6957,
     "support": 11
    },
    "HS_Individual": {
@@ -61,20 +61,20 @@
     "support": 6
    }
   },
-  "selective_macro_f1": 0.3369,
+  "selective_macro_f1": 0.3709,
   "coverage_in_scope": 1.0,
   "false_refusal_rate": 0.0,
   "oos_abstain_recall": 0.0,
   "evidence_support": 0.8421,
-  "unsupported_claim_rate": 0.1667,
-  "parse_ok_rate": 0.95,
-  "ece": 0.2929,
+  "unsupported_claim_rate": 0.1786,
+  "parse_ok_rate": 0.925,
+  "ece": 0.2643,
   "cost": {
-   "mean_prompt_tokens": 1186.7,
-   "mean_completion_tokens": 50.6,
+   "mean_prompt_tokens": 1185.1,
+   "mean_completion_tokens": 51.3,
    "mean_llm_calls": 1.0,
-   "latency_mean_ms": 373.6,
-   "latency_p95_ms": 443.0,
+   "latency_mean_ms": 385.3,
+   "latency_p95_ms": 446.2,
    "mean_retries": 0.0
   }
  }

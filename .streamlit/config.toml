@@ -1,21 +1,22 @@
 [theme]
 base = "light"
-primaryColor = "#1f5fbf"
-backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f5f6f8"
-textColor = "#1d2433"
-linkColor = "#1f5fbf"
+primaryColor = "#6e1f2e"
+backgroundColor = "#f4efe7"
+secondaryBackgroundColor = "#ece4d7"
+textColor = "#1f1714"
+linkColor = "#6e1f2e"
 linkUnderline = false
-borderColor = "#e3e6eb"
-dataframeBorderColor = "#e3e6eb"
-dataframeHeaderBackgroundColor = "#f5f6f8"
+borderColor = "#ddd2c1"
+dataframeBorderColor = "#ddd2c1"
+dataframeHeaderBackgroundColor = "#ece4d7"
 showWidgetBorder = true
-baseRadius = "0.375rem"
+baseRadius = "0.5rem"
 baseFontSize = 15
-headingFontWeights = 600
-font = "IBM Plex Sans:https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap, sans-serif"
-codeFont = "IBM Plex Mono:https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap, monospace"
-chartCategoricalColors = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100"]
+headingFontWeights = 400
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap, sans-serif"
+headingFont = "Instrument Serif:https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap, serif"
+codeFont = "JetBrains Mono:https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap, monospace"
+chartCategoricalColors = ["#a3334a", "#c7901f", "#13907e", "#4a72d1"]
 
 [client]
 toolbarMode = "minimal"

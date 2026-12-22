@@ -1,12 +1,11 @@
-"""Generator notebook proyek (satu-satunya notebook Kaggle).
+"""Generator notebook 1 (eksperimen). Notebook 2 (demo aplikasi) dibuat oleh tools/demo_notebook.py dan membaca
+output notebook ini.
 
-Notebook menjelaskan proses lengkap, dari import library sampai output akhir dan demo aplikasi, lalu menjawab
-pertanyaan eksperimen P1 sampai P15. Setiap langkah memakai pola yang sama:
-  1. sel teks sebelum kode: tujuan langkah dan apa yang dikerjakan sel;
-  2. sel kode yang diawali komentar "# Tujuan:";
-  3. sel teks sesudah kode: cara membaca output.
+Urutan notebook: pengaturan dan import library, data input (path file), preprocessing, indexing dan retrieval,
+pemodelan, evaluasi utama, ablation, uji kestabilan/generalisasi/keamanan, analisis kesalahan, kesimpulan, output.
+Setiap langkah: teks penjelasan, sel kode yang diawali komentar "# Tujuan:", lalu teks interpretasi hasil.
 
-Dua mode (diatur di sel Pengaturan notebook):
+Dua mode (diatur di langkah 1.1 notebook):
   JALANKAN_ULANG = False : memakai hasil run resmi GPU T4 yang disimpan di dataset (cepat).
   JALANKAN_ULANG = True  : menjalankan seluruh proses dari nol (sekitar 80 menit di GPU T4).
 
@@ -33,12 +32,11 @@ def code(src, hide_input=False, hide_output=False):
     return {"cell_type": "code", "metadata": meta, "execution_count": None, "outputs": [], "source": src}
 
 
-def langkah(judul, tujuan, cara, src, output=None, hide_output=False):
-    """Satu langkah notebook: teks tujuan, sel kode, lalu teks cara membaca output."""
-    sel = [md(f"### {judul}\n\n**Tujuan:** {tujuan}\n\n**Yang dikerjakan sel di bawah:**\n\n{cara}"),
-           code(src, hide_output=hide_output)]
-    if output:
-        sel.append(md(f"**Cara membaca output di atas:**\n\n{output}"))
+def langkah(judul, penjelasan, src, hasil=None, hide_output=False):
+    """Satu langkah notebook: judul dan penjelasan, sel kode, lalu interpretasi hasil."""
+    sel = [md(f"### {judul}\n\n{penjelasan}"), code(src, hide_output=hide_output)]
+    if hasil:
+        sel.append(md(f"**Interpretasi hasil.** {hasil}"))
     return sel
 
 
@@ -50,11 +48,11 @@ ISI_MODUL = {
     "tbp/data_prep.py": "persiapan data: pembersihan, buang duplikat, split terkunci, teks di luar cakupan, "
                         "corpus retrieval, dan qrels.",
     "tbp/retrieval.py": "pencarian bukti: BM25, dense (multilingual-e5-small), fusion RRF, reranker, "
-                        "serta filter metadata dan versi pedoman.",
+                        "serta filter metadata dan masa berlaku pedoman.",
     "tbp/llm.py": "pemanggil model Qwen2.5-0.5B-Instruct: batching, adapter LoRA opsional, catatan token dan latensi.",
     "tbp/prompts.py": "daftar prompt berversi dan ber-hash, serta format output JSON yang sama untuk B0 sampai B6.",
     "tbp/pipelines.py": "alur konfigurasi B0 sampai B5 (retrieval, cek kecukupan bukti, retry, verifier, abstain).",
-    "tbp/agent.py": "alur B6: dasar terpilih ditambah tool terbatas, otorisasi, cek versi pedoman, dan batas langkah.",
+    "tbp/agent.py": "alur B6: dasar terpilih ditambah tool terbatas, otorisasi, cek masa berlaku pedoman, dan batas langkah.",
     "tbp/evaluate.py": "fungsi metrik: F1 multi-label, abstain, evidence support, kalibrasi (ECE), biaya, "
                        "retrieval, dan bootstrap CI.",
     "tbp/run_experiments.py": "penjalan eksperimen per tahap (retrieval, dev, test, ablation, repeat, OOD); "
@@ -64,7 +62,7 @@ ISI_MODUL = {
     "tbp/redteam.py": "20 skenario serangan dan perbandingan baseline B0 dengan B6 yang diberi pengaman.",
     "tbp/make_report.py": "pembuat tabel laporan, analisis kesalahan, audit halusinasi, dan analisis bias.",
     "tbp/serve.py": "API FastAPI untuk demo: endpoint klasifikasi dan perbandingan, log JSONL, trace, dan fallback.",
-    "app_streamlit.py": "tampilan Streamlit 4 tab yang dibuka saat demo di bagian 15.",
+    "app_streamlit.py": "tampilan Streamlit 4 tab yang dijalankan notebook demo.",
 }
 
 
@@ -87,19 +85,13 @@ PENGATURAN = r'''# Tujuan: menentukan cara notebook dijalankan. Hanya sel ini ya
 #           dihitung dari file hasil tersebut. Waktu: sekitar 10 menit.
 #   True  : menjalankan seluruh proses dari nol (data, LoRA, B0-B6, ablation, uji ulang, data sumber lain,
 #           uji serangan). Waktu: sekitar 80 menit di GPU T4.
-#
-# DEMO_MENIT
-#   Lama link demo (bagian 15) tetap hidup bila notebook dijalankan lewat Save Version (mode Batch).
-#   Isi 0 bila hanya ingin uji otomatis tanpa demo. Pada mode interaktif (Run All di editor),
-#   demo hidup terus sampai tombol Stop ditekan.
 JALANKAN_ULANG = False
-DEMO_MENIT = 60
 
-print("Mode:", "JALANKAN ULANG dari nol" if JALANKAN_ULANG else "HASIL RESMI (tanpa melatih ulang)", "| DEMO_MENIT =", DEMO_MENIT)
+print("Mode:", "JALANKAN ULANG dari nol" if JALANKAN_ULANG else "HASIL RESMI (tanpa melatih ulang)")
 '''
 
 PASANG_LIBRARY = r'''# Tujuan: memasang library dengan versi yang dikunci agar hasil dapat diulang (output pemasangan disembunyikan).
-!pip install -q transformers==5.23.0 peft==0.22.0 accelerate==1.16.0 sentence-transformers==6.3.0 rank-bm25==0.2.2 matplotlib streamlit==1.67.0 altair==6.3.0 fastapi uvicorn
+!pip install -q transformers==5.23.0 peft==0.22.0 accelerate==1.16.0 sentence-transformers==6.3.0 rank-bm25==0.2.2 matplotlib
 '''
 
 IMPORT_LIBRARY = r'''# Tujuan: memuat semua library yang dipakai notebook, lalu mengecek versi library dan GPU yang aktif.
@@ -127,31 +119,156 @@ print("GPU         :", torch.cuda.get_device_name(0) if torch.cuda.is_available(
       else "tidak terdeteksi (aktifkan Accelerator = GPU T4 di panel kanan)")
 '''
 
-CARI_PROYEK = r'''# Tujuan: menyalin folder proyek dari dataset Kaggle ke /kaggle/working. Folder dataset hanya bisa dibaca,
-#         padahal hasil eksperimen, log, dan output perlu ditulis.
+PATH_INPUT = r'''# Tujuan: menentukan path setiap file input di dataset Kaggle dan memastikan semua file tersedia.
+NAMA_DATASET = "case-b-multi-label-hate-speech-indonesian-twitter"
+FILE_INPUT = {   # nama file input : isi file
+    "re_dataset.csv": "Dataset utama: 13.169 tweet berlabel (Ibrohim & Budi, 2019)",
+    "new_kamusalay.csv": "Kamus kata alay ke kata baku (Ibrohim & Budi, 2019)",
+    "abusive.csv": "Daftar kata kasar (Ibrohim & Budi, 2019)",
+    "label_policy_v1.0.md": "Pedoman label v1.0 yang dipakai sistem",
+    "IDHSD_RIO_unbalanced_713_2017.txt": "Data uji dari sumber lain: 713 tweet berlabel HS (Alfina dkk., 2017)",
+}
+
+
+def cari_folder_input():
+    """Mencari folder dataset di /kaggle/input yang berisi file input utama."""
+    hasil = glob.glob("/kaggle/input/**/re_dataset.csv", recursive=True)
+    hasil.sort(key=lambda h: (NAMA_DATASET not in h, len(h)))        # utamakan dataset proyek ini
+    if not hasil:
+        raise FileNotFoundError("File input tidak ditemukan. Tambahkan dataset "
+                                "'Case B: Multi-label Hate Speech Indonesian Twitter' lewat Add Input.")
+    return os.path.dirname(hasil[0])
+
+
+FOLDER_INPUT = cari_folder_input()
+PATH_INPUT = {nama: os.path.join(FOLDER_INPUT, nama) for nama in FILE_INPUT}
+hilang = [nama for nama, path in PATH_INPUT.items() if not os.path.exists(path)]
+if hilang:
+    raise FileNotFoundError(f"File input berikut tidak ada di dataset: {hilang}")
+
+print("Folder input:", FOLDER_INPUT)
+display(pd.DataFrame([{"File": nama, "Isi": isi, "Ukuran (KB)": round(os.path.getsize(PATH_INPUT[nama]) / 1024, 1)}
+                      for nama, isi in FILE_INPUT.items()]).set_index("File"))
+'''
+
+SIAPKAN_KERJA = r'''# Tujuan: menyiapkan folder kerja yang bisa ditulis. Kode proyek disalin dari dataset, lalu setiap file input
+#         ditempatkan di folder yang dibaca kode (data/raw, data/guidelines, data/ood).
 FOLDER_KERJA = "/kaggle/working/tbp_project"
+LOKASI_INPUT = {"re_dataset.csv": "data/raw", "new_kamusalay.csv": "data/raw", "abusive.csv": "data/raw",
+                "label_policy_v1.0.md": "data/guidelines", "IDHSD_RIO_unbalanced_713_2017.txt": "data/ood"}
 
 
-def cari_proyek():
-    """Mencari folder proyek di /kaggle/input. Kaggle biasanya sudah mengekstrak zip dataset; bila belum, zip diekstrak sendiri."""
+def cari_kode_proyek():
+    """Mencari folder kode proyek di dataset. Kaggle biasanya sudah mengekstrak zip; bila belum, zip diekstrak sendiri."""
     hasil = glob.glob("/kaggle/input/**/tbp/config.py", recursive=True)
-    hasil.sort(key=lambda h: "/datasets/" not in h)            # utamakan dataset, bukan output notebook lain
+    hasil.sort(key=lambda h: NAMA_DATASET not in h)
     if hasil:
         return os.path.dirname(os.path.dirname(hasil[0]))
     zips = glob.glob("/kaggle/input/**/tbp_project.zip", recursive=True)
     if zips:
         zipfile.ZipFile(zips[0]).extractall("/kaggle/tmp_extract")
         return "/kaggle/tmp_extract/tbp_project"
-    raise FileNotFoundError("Dataset proyek tidak ditemukan. Tambahkan dataset "
-                            "'Case B: Multi-label Hate Speech Indonesian Twitter' lewat Add Input.")
+    raise FileNotFoundError("Kode proyek (tbp_project) tidak ditemukan di dataset.")
 
 
-SUMBER = cari_proyek()
+SUMBER = cari_kode_proyek()
 if not os.path.exists(FOLDER_KERJA):
     shutil.copytree(SUMBER, FOLDER_KERJA)
 os.chdir(FOLDER_KERJA)
-print("Sumber proyek (dataset, hanya baca):", SUMBER)
-print("Folder kerja (bisa ditulis)        :", os.getcwd())
+sys.path.insert(0, FOLDER_KERJA)                                   # modul proyek (tbp) bisa di-import langsung
+for nama, folder in LOKASI_INPUT.items():
+    os.makedirs(folder, exist_ok=True)
+    shutil.copy(PATH_INPUT[nama], os.path.join(folder, nama))
+
+print("Kode proyek (dataset) :", SUMBER)
+print("Folder kerja          :", os.getcwd())
+display(pd.DataFrame([{"File input": nama, "Lokasi di folder kerja": f"{folder}/{nama}"}
+                      for nama, folder in LOKASI_INPUT.items()]).set_index("File input"))
+'''
+
+MUAT_DATA = r'''# Tujuan: memuat dataset utama, lalu melihat ukuran, contoh isi, dan sebaran label.
+df_mentah = pd.read_csv("data/raw/re_dataset.csv", encoding="latin-1")
+print(f"Ukuran data: {len(df_mentah):,} tweet, {df_mentah.shape[1]} kolom")
+display(df_mentah[["Tweet"] + LABELS].head(5))
+
+sebaran = df_mentah[LABELS].sum().to_frame("Jumlah tweet positif")
+sebaran["Persentase"] = (sebaran["Jumlah tweet positif"] / len(df_mentah) * 100).round(1)
+display(sebaran)
+netral = (df_mentah[LABELS].sum(axis=1) == 0).mean()
+multi = (df_mentah[LABELS].sum(axis=1) >= 2).mean()
+print(f"Tweet netral (semua label 0)   : {netral:.1%}")
+print(f"Tweet dengan 2 label atau lebih: {multi:.1%}")
+
+plt.figure(figsize=(6, 3))
+plt.bar(LABELS, sebaran["Persentase"], color="#4C72B0")
+plt.ylabel("% tweet positif")
+plt.title("Sebaran label pada dataset utama")
+plt.tight_layout()
+plt.show()
+'''
+
+DATA_PENDUKUNG = r'''# Tujuan: memuat data pendukung: kamus kata alay, daftar kata kasar, pedoman label, dan data uji dari sumber lain.
+kamus_alay = pd.read_csv("data/raw/new_kamusalay.csv", encoding="latin-1", header=None, names=["Kata alay", "Kata baku"])
+kata_kasar = pd.read_csv("data/raw/abusive.csv", encoding="latin-1")["ABUSIVE"].tolist()
+pedoman = open("data/guidelines/label_policy_v1.0.md", encoding="utf-8").read()
+bagian_pedoman = [b.lstrip("# ") for b in pedoman.splitlines() if b.startswith("## ")]
+baris_ood = open("data/ood/IDHSD_RIO_unbalanced_713_2017.txt", encoding="latin-1").read().splitlines()[1:]
+label_ood = pd.Series([b.split("\t", 1)[0] for b in baris_ood if "\t" in b])
+
+display(pd.DataFrame([
+    {"Data": "Kamus kata alay", "Jumlah": len(kamus_alay), "Dipakai untuk": "normalisasi kata saat pencarian dan tool B6"},
+    {"Data": "Daftar kata kasar", "Jumlah": len(kata_kasar), "Dipakai untuk": "daftar kata penanda, verifier, dan tool B6"},
+    {"Data": "Pedoman label v1.0 (bagian utama)", "Jumlah": len(bagian_pedoman), "Dipakai untuk": "konteks model dan kunci jawaban pencarian"},
+    {"Data": "Tweet sumber lain (Alfina dkk.)", "Jumlah": len(label_ood), "Dipakai untuk": "uji generalisasi label HS"},
+]).set_index("Data"))
+print("Contoh kamus alay :", "; ".join(f"{a} -> {b}" for a, b in kamus_alay.sample(5, random_state=1).values))
+print("Contoh kata kasar :", ", ".join(kata_kasar[:12]))
+print("Bagian pedoman    :", " | ".join(bagian_pedoman))
+print("Label data Alfina :", label_ood.value_counts().to_dict())
+'''
+
+CONTOH_PREPRO = r'''# Tujuan: memperlihatkan efek pembersihan teks dan normalisasi kata alay pada beberapa tweet asli.
+from tbp.textutil import clean_text, normalize_slang
+
+contoh = df_mentah["Tweet"].sample(5, random_state=11).tolist()      # memuat mention berulang, \n, dan kode emoji mentah
+display(pd.DataFrame({"Tweet asli": contoh,
+                      "Setelah dibersihkan (dipakai sistem)": [clean_text(t) for t in contoh],
+                      "Versi normalisasi alay (hanya untuk pencarian)": [normalize_slang(clean_text(t)) for t in contoh]}))
+'''
+
+CONTOH_CARI = r'''# Tujuan: memperlihatkan hasil pencarian untuk satu tweet: tweet train yang mirip dan potongan pedoman yang relevan.
+from tbp.config import BUDGET_SMALL, DEFAULT_AS_OF
+from tbp.retrieval import get_index
+
+tweet_contoh = "dasar cebong goblok semua, otaknya di dengkul"
+contoh_mirip, _ = get_index("examples").search(tweet_contoh, k=BUDGET_SMALL["k_examples"], mode="hybrid_rerank",
+                                                flt={"doc_type": "example"})
+potongan, _ = get_index("guide_heading").search(tweet_contoh, k=BUDGET_SMALL["k_guides"], mode="hybrid_rerank",
+                                                 flt={"as_of": DEFAULT_AS_OF})
+print("Tweet yang dinilai :", tweet_contoh)
+print("Tanggal acuan      :", DEFAULT_AS_OF)
+display(pd.DataFrame([{"ID": d["doc_id"], "Tweet train yang mirip": d["text"][:110],
+                       **{l: d["labels"][l] for l in LABELS}} for d in contoh_mirip]).set_index("ID"))
+for d in potongan:
+    print(f"Potongan pedoman   : {d['doc_id']} (v{d['version']}, berlaku {d['valid_from']} s/d {d['valid_to']})")
+    print("                     " + d["text"][:300].replace("\n", " "))
+'''
+
+KONFIGURASI = r'''# Tujuan: menampilkan komponen yang dipakai setiap konfigurasi B0 sampai B6 langsung dari kode.
+from tbp.config import BUDGET_SMALL, GEN_MODEL
+from tbp.pipelines import CONFIGS
+
+NAMA_PENCARIAN = {None: "-", "naive": "dense sederhana", "hybrid": "hybrid + reranker + filter"}
+tabel_cfg = pd.DataFrame([{"Konfigurasi": nama, "Prompt": cfg["prompt"], "Contoh tetap": ya_tidak(cfg["few_shot"]),
+                           "Pencarian": NAMA_PENCARIAN[cfg["retrieval"]], "Planner": ya_tidak(cfg["planner"]),
+                           "Verifier": ya_tidak(cfg["verifier"]), "Adapter": cfg["adapter"] or "-", "Tool": "Tidak"}
+                          for nama, cfg in CONFIGS.items()])
+tabel_cfg.loc[len(tabel_cfg)] = {"Konfigurasi": "B6", "Prompt": "dasar B4/B5 + P_agent@1.0", "Contoh tetap": "Ya",
+                                 "Pencarian": "hybrid + reranker + filter", "Planner": "Ya", "Verifier": "Ya",
+                                 "Adapter": "sesuai dasar terpilih", "Tool": "Ya (maks. 2 langkah)"}
+display(tabel_cfg.set_index("Konfigurasi"))
+print("Model dasar semua konfigurasi:", GEN_MODEL, "| temperature 0 (greedy)")
+print("Budget konteks B2 sampai B6 :", BUDGET_SMALL)
 '''
 
 FUNGSI_BANTU = r'''# Tujuan: menyiapkan fungsi bantu yang dipakai berulang, agar sel-sel berikutnya pendek dan mudah dibaca.
@@ -284,7 +401,7 @@ else:
 '''
 
 # ============================================================================ 1. data
-JALANKAN_DATA = r'''# Tujuan: menjalankan persiapan data (langkah 1 sampai 5 pada penjelasan bagian 1).
+JALANKAN_DATA = r'''# Tujuan: menjalankan persiapan data (lihat penjelasan bagian 3).
 # Hasil : folder data/processed/ (train, dev, test, corpus, qrels) dan split_manifest.json berisi hash SHA-256.
 jalankan_tahap("tbp.data_prep")
 '''
@@ -469,7 +586,7 @@ JALANKAN_ABLATION = r'''# Tujuan: menjalankan run pembanding: B6 tanpa tool, B4 
 jalankan_tahap("tbp.run_experiments", "ablations")
 '''
 
-SIAPKAN_PERBANDINGAN = r'''# Tujuan: memuat data yang dipakai bersama oleh langkah 6.6 sampai 6.12.
+SIAPKAN_PERBANDINGAN = r'''# Tujuan: memuat data yang dipakai bersama oleh langkah 6.8 sampai 6.16.
 hasil = baca_json("results/results.json")
 utama, ablasi = hasil["main_test"], hasil["ablations"]
 parent = hasil["dev_selection"]["B6_parent"]
@@ -525,8 +642,8 @@ tampilkan(f"**Jawaban P3:** {arti_selisih(selisih('B2-B1'))}")
 B3_CELL = r'''# Tujuan: menjawab P4, yaitu apakah pencarian hybrid (BM25 + dense + reranker + filter) lebih baik daripada dense saja.
 display(bandingkan(["B2", "B3"]))
 a2_hasil = hasil["retrieval"]["A2_retriever"]
-recall10 = {r: np.round(a2_hasil[r]["recall@10"], 3) for r in ("dense", "hybrid", "hybrid_rerank")}   # pembulatan sama dengan langkah 4.3
-teks = (f"**Jawaban P4:** {arti_selisih(selisih('B3-B2'), 'lebih baik')} Pada pengukuran pencarian (langkah 4.3), recall@10 dense "
+recall10 = {r: np.round(a2_hasil[r]["recall@10"], 3) for r in ("dense", "hybrid", "hybrid_rerank")}   # pembulatan sama dengan langkah 4.4
+teks = (f"**Jawaban P4:** {arti_selisih(selisih('B3-B2'), 'lebih baik')} Pada pengukuran pencarian (langkah 4.4), recall@10 dense "
         f"{recall10['dense']:.3f}, hybrid {recall10['hybrid']:.3f}, hybrid + reranker {recall10['hybrid_rerank']:.3f}. "
         f"Latensi p95 naik dari {utama['B2']['cost']['latency_p95_ms']:.0f} ms menjadi {utama['B3']['cost']['latency_p95_ms']:.0f} ms.")
 kontrol = ablasi.get("B3_single_variable", {})
@@ -641,7 +758,7 @@ a1_jawab.index.name = "Cara potong"
 display(a1_jawab)
 terbaik_cari = pd.DataFrame(hasil["retrieval"]["A1_chunking"]).T["recall@10"].idxmax()
 terbaik_jawab = a1_jawab["Macro-F1"].idxmax()
-teks = (f"**Jawaban P8:** untuk pencarian, cara potong terbaik adalah **{terbaik_cari}** (langkah 4.2). "
+teks = (f"**Jawaban P8:** untuk pencarian, cara potong terbaik adalah **{terbaik_cari}** (langkah 4.3). "
         f"Untuk jawaban akhir, cara potong terbaik adalah **{terbaik_jawab}** (macro-F1 {a1_jawab['Macro-F1'].max():.3f}).")
 if terbaik_cari != terbaik_jawab:
     teks += " Keduanya berbeda: pedoman yang paling mudah ditemukan belum tentu paling membantu model menjawab."
@@ -866,7 +983,7 @@ print("Endpoint API       : POST /classify (satu versi), POST /compare (B0-B6 se
 print("Jawaban cadangan   : bila model gagal, label diambil dari tweet train yang paling mirip (kNN) dan daftar kata")
 print("Log                : setiap permintaan dicatat di logs/serving.jsonl dengan trace_id")
 print("Aplikasi Streamlit : tab Klasifikasi, Hasil Eksperimen B0-B6, Analisis Lain, Laporan")
-print("Demo langsung      : bagian 15 notebook ini")
+print("Demo langsung      : notebook kedua (demo aplikasi) yang membaca output notebook ini")
 cadangan = baca_json("docs/screenshots/api_response_fallback.json")
 print("\nContoh respons API ketika jawaban cadangan dipakai:")
 display(pd.Series({k: cadangan[k] for k in ("labels", "evidence_spans", "fallback_used", "trace_id")}).to_frame("Nilai"))
@@ -1075,9 +1192,10 @@ JUDUL = """# Deteksi Multi-label Ujaran Kebencian dan Bahasa Kasar pada Twitter 
 
 **Kelompok Rizqi**
 
-## Apa yang dibuat
+## Ringkasan
 
-Sistem ini membaca satu tweet berbahasa Indonesia, lalu menjawab empat pertanyaan ya atau tidak (1 = ya, 0 = tidak):
+Notebook ini membangun dan mengevaluasi sistem yang membaca satu tweet berbahasa Indonesia, lalu menentukan empat label
+biner (1 = ya, 0 = tidak):
 
 | Label | Pertanyaan yang dijawab sistem |
 |---|---|
@@ -1086,766 +1204,501 @@ Sistem ini membaca satu tweet berbahasa Indonesia, lalu menjawab empat pertanyaa
 | HS_Individual | Apakah ujaran kebencian itu menyasar satu orang? |
 | HS_Group | Apakah ujaran kebencian itu menyasar kelompok? |
 
-Selain label, sistem menunjukkan **bukti**, yaitu kata di tweet yang menjadi alasan jawaban. Sistem juga boleh
-**menolak menjawab (abstain)** bila teksnya bukan tweet yang bisa dinilai, misalnya bahasa asing, potongan kode, atau teks kosong.
+Setiap jawaban disertai **bukti** (kata di tweet yang menjadi alasan). Sistem juga dapat **abstain** (tidak menjawab)
+bila teks berada di luar cakupan, misalnya berbahasa asing, berisi kode, atau kosong.
 
-Ada tujuh versi sistem, **B0 sampai B6**. Semuanya memakai model bahasa yang sama, **Qwen2.5-0.5B-Instruct**, dan setiap
-versi menambah satu kemampuan dari versi sebelumnya. Dengan begitu, pengaruh setiap tambahan bisa diukur.
+Sistem dibangun bertahap dalam tujuh konfigurasi, **B0 sampai B6**. Semuanya memakai model bahasa yang sama,
+**Qwen2.5-0.5B-Instruct**, dan setiap konfigurasi menambah satu komponen. Dengan cara ini, kontribusi setiap komponen
+dapat diukur secara terpisah.
 
-| Versi | Yang ditambahkan |
+| Konfigurasi | Komponen yang ditambahkan |
 |---|---|
 | B0 | Model langsung menjawab, tanpa contoh dan tanpa pencarian |
-| B1 | Prompt terstruktur: definisi label, beberapa contoh tetap, dan aturan abstain |
-| B2 | Pencarian sederhana (dense): tweet train yang mirip ikut dikirim ke model |
-| B3 | Pencarian hybrid: BM25 + dense + penggabungan + reranker + filter |
+| B1 | Prompt terstruktur: definisi label, contoh tetap, dan aturan abstain |
+| B2 | Pencarian sederhana (dense): tweet train yang mirip ikut diberikan ke model |
+| B3 | Pencarian hybrid: BM25 + dense + reranker + filter metadata |
 | B4 | Koreksi diri: cek kecukupan bukti, pencarian ulang, verifier, dan abstain |
-| B5 | B4 ditambah adapter LoRA hasil fine-tuning |
-| B6 | Versi terbaik antara B4 dan B5 (dipilih di data dev), ditambah tool terbatas dan pengaman (agen) |
+| B5 | B4 dengan adapter LoRA hasil fine-tuning |
+| B6 | Konfigurasi terbaik antara B4 dan B5 (dipilih di data dev), ditambah agen dengan tool terbatas dan pengaman |
 
-**Data:** Ibrohim & Budi (2019), *Multi-label Hate Speech and Abusive Language Detection in Indonesian Twitter*, ALW3 @ ACL
-([paper](https://aclanthology.org/W19-3506/)), 13.169 tweet, lisensi CC BY-NC-SA 4.0. Untuk uji pada data dari sumber lain
-dipakai dataset Alfina dkk. (2017).
+## Data input
 
-## Pertanyaan yang dijawab notebook ini
-
-| No | Pertanyaan | Dijawab di langkah |
+| File | Isi | Sumber |
 |---|---|---|
-| P1 | Seberapa baik model dasar bila langsung menjawab tanpa bantuan? | 6.6 |
-| P2 | Apakah prompt terstruktur membantu? | 6.7 |
-| P3 | Apakah tweet contoh yang mirip (retrieval) membantu? | 6.8 |
-| P4 | Apakah pencarian hybrid lebih baik daripada pencarian dense saja? | 4.3 dan 6.9 |
-| P5 | Apakah koreksi diri (cek bukti, pencarian ulang, verifier, abstain) membantu? | 6.10 |
-| P6 | Apakah fine-tuning LoRA membantu? | 6.11 dan 7.3 |
-| P7 | Apakah agen dengan tool membantu dibanding dasarnya? | 6.12 dan 7.4 |
-| P8 | Cara memotong pedoman label mana yang terbaik? | 4.2 dan 7.1 |
+| `re_dataset.csv` | 13.169 tweet dengan label multi-label | Ibrohim & Budi (2019), [paper](https://aclanthology.org/W19-3506/), CC BY-NC-SA 4.0 |
+| `new_kamusalay.csv` | Kamus kata alay ke kata baku | Ibrohim & Budi (2019) |
+| `abusive.csv` | Daftar kata kasar | Ibrohim & Budi (2019) |
+| `label_policy_v1.0.md` | Pedoman label yang dipakai sistem | Disusun tim dari definisi pada paper Ibrohim & Budi |
+| `IDHSD_RIO_unbalanced_713_2017.txt` | 713 tweet berlabel HS dari sumber lain | Alfina dkk. (2017) |
+
+## Alur notebook
+
+| Bagian | Isi |
+|---|---|
+| 1. Pengaturan dan import library | Mode eksekusi, instalasi, import, dan fungsi bantu |
+| 2. Data input | Path file input, folder kerja, dataset utama, dan data pendukung |
+| 3. Preprocessing | Pembersihan teks, penghapusan duplikat, pembagian data, corpus, dan qrels |
+| 4. Indexing dan retrieval | Index pencarian dan evaluasi kualitas pencarian |
+| 5. Pemodelan | Konfigurasi B0 sampai B6 dan training LoRA |
+| 6. Evaluasi utama | Pemilihan konfigurasi di data dev dan hasil B0 sampai B6 di data test |
+| 7. Ablation | Pengaruh setiap komponen secara terpisah |
+| 8. Uji kestabilan, generalisasi, dan keamanan | Uji ulang, data sumber lain, dan uji serangan |
+| 9. Analisis kesalahan | Penyebab kesalahan, halusinasi bukti, dan bias |
+| 10. Kesimpulan | Jawaban seluruh pertanyaan penelitian |
+| 11. Output | Cara kerja API dan paket hasil untuk notebook demo |
+
+## Pertanyaan penelitian
+
+| No | Pertanyaan | Dibahas di |
+|---|---|---|
+| P1 | Seberapa baik model dasar bila langsung menjawab tanpa bantuan? | 6.8 |
+| P2 | Apakah prompt terstruktur membantu? | 6.9 |
+| P3 | Apakah tweet contoh yang mirip (retrieval) membantu? | 6.10 |
+| P4 | Apakah pencarian hybrid lebih baik daripada pencarian dense saja? | 4.4 dan 6.11 |
+| P5 | Apakah koreksi diri (cek bukti, pencarian ulang, verifier, abstain) membantu? | 6.12 |
+| P6 | Apakah fine-tuning LoRA membantu? | 6.13 dan 7.3 |
+| P7 | Apakah agen dengan tool membantu dibanding dasarnya? | 6.14 dan 7.4 |
+| P8 | Cara memotong pedoman mana yang terbaik? | 4.3 dan 7.1 |
 | P9 | Apakah verifier mengurangi klaim tanpa bukti? | 7.2 |
 | P10 | Apakah pencarian ulang (adaptif) sepadan dengan biayanya? | 7.5 |
 | P11 | Apakah konteks yang lebih panjang membuat jawaban lebih baik? | 7.6 |
-| P12 | Apakah hasil tetap stabil bila dijalankan ulang? | 8.2 |
-| P13 | Apakah sistem tetap bekerja pada tweet dari sumber lain? | 9.2 |
-| P14 | Apakah sistem tahan terhadap serangan? | 10.2 |
-| P15 | Di mana sistem masih salah, apakah ada bukti halusinasi, dan apakah ada bias? | 11.2 sampai 11.4 |
+| P12 | Apakah hasil stabil bila dijalankan ulang? | 8.2 |
+| P13 | Apakah sistem tetap bekerja pada tweet dari sumber lain? | 8.4 |
+| P14 | Apakah sistem tahan terhadap serangan? | 8.6 |
+| P15 | Di mana sistem masih salah, adakah halusinasi bukti, dan adakah bias? | 9.2 sampai 9.4 |
 
-Semua jawaban dikumpulkan lagi dalam satu tabel di **bagian 13**.
+## Istilah
 
-## Cara membaca notebook ini
-
-Setiap langkah ditulis dengan pola yang sama:
-1. **Teks sebelum sel kode**: tujuan langkah dan apa yang dikerjakan sel.
-2. **Sel kode**: baris pertamanya komentar `# Tujuan:`.
-3. **Teks sesudah sel kode**: cara membaca output.
-
-Semua angka dibaca langsung dari file hasil (`results/`, `adapters/`, `data/processed/`), tidak diketik manual.
-Kode lengkap setiap modul ada di sel yang disembunyikan; klik **Show code** untuk membukanya.
-
-## Istilah penting
-
-| Istilah | Arti sederhana |
+| Istilah | Arti |
 |---|---|
-| Train, dev, test | Tiga bagian data. Train untuk belajar dan bahan contoh, dev untuk memilih pengaturan, test untuk nilai akhir. |
-| Test terkunci | Data test dikunci dengan sidik jari SHA-256 dan hanya dipakai untuk penilaian akhir, agar tidak ada kebocoran. |
-| Dalam / di luar cakupan | Tweet biasa yang harus dinilai / teks yang bukan tweet berbahasa Indonesia dan harus ditolak. |
-| Retrieval (pencarian) | Mencari teks pendukung (tweet mirip dan pedoman label) sebelum model menjawab. |
-| RAG | Retrieval-Augmented Generation: hasil pencarian ikut dikirim ke model sebagai bahan jawaban. |
-| Qrels | Kunci jawaban pencarian: daftar bagian pedoman yang memang relevan untuk setiap tweet. |
-| LoRA | Cara melatih model secara hemat: hanya menambah sedikit bobot baru (adapter) tanpa mengubah model asli. |
-| Abstain | Sistem sengaja tidak menjawab karena teks di luar cakupan atau buktinya bertentangan. |
-| F1, macro-F1 | Nilai ketepatan 0 sampai 1. Macro-F1 adalah rata-rata F1 dari 4 label dan menjadi nilai utama; makin tinggi makin baik. |
-| Evidence support | Proporsi bukti yang benar-benar ada di tweet. |
-| Ablation | Percobaan yang hanya mengubah satu bagian sistem untuk melihat pengaruh bagian itu. |
-| CI95 (bootstrap) | Rentang ketidakpastian sebuah selisih. Bila rentangnya tidak melewati 0, selisih itu signifikan (bukan kebetulan). |
-| OOD | Out-of-domain: data dari sumber lain, untuk menguji apakah sistem tetap bekerja di luar data latih. |
-| Red-team | Uji serangan: mencoba membuat sistem berperilaku salah, misalnya lewat instruksi yang disisipkan di dalam teks. |
-| Latensi p95 | Waktu respons yang tidak dilampaui oleh 95% permintaan. |
-| ECE | Ukuran kalibrasi: seberapa cocok skor keyakinan sistem dengan kenyataan; makin kecil makin baik. |
+| Train, dev, test | Train untuk belajar dan bahan contoh, dev untuk memilih pengaturan, test untuk penilaian akhir |
+| Retrieval | Pencarian teks pendukung (tweet mirip dan pedoman label) sebelum model menjawab |
+| RAG | Retrieval-Augmented Generation: hasil pencarian diberikan ke model sebagai konteks |
+| Qrels | Kunci jawaban pencarian: bagian pedoman yang relevan untuk setiap tweet |
+| LoRA | Fine-tuning hemat: hanya melatih bobot tambahan kecil (adapter), model asli tidak diubah |
+| Abstain | Sistem sengaja tidak menjawab karena teks di luar cakupan atau buktinya bertentangan |
+| Macro-F1 | Rata-rata F1 dari 4 label (0 sampai 1, makin tinggi makin baik); ukuran utama |
+| Evidence support | Proporsi bukti yang benar-benar ada di tweet |
+| CI95 (bootstrap) | Rentang ketidakpastian selisih; bila tidak melewati 0, selisih dianggap signifikan |
+| Ablation | Percobaan yang hanya mengubah satu komponen untuk melihat pengaruhnya |
+| OOD | Out-of-domain: data dari sumber lain |
+| Red-team | Uji serangan untuk mencari celah keamanan |
+
+## Dua notebook
+
+| Notebook | Isi |
+|---|---|
+| **1. Eksperimen** (notebook ini) | Preprocessing, retrieval, pemodelan B0 sampai B6, evaluasi, ablation, dan analisis. Semua hasil dipaketkan ke `tbp_output.zip`. |
+| **2. Demo aplikasi** ([Streamlit - Case B](https://www.kaggle.com/code/rizqimakarim/streamlit-case-b-hate-speech-indonesian-twitter)) | Menjalankan aplikasi web Streamlit dan API memakai output notebook ini, tanpa melatih ulang. |
 
 ## Cara menjalankan
-1. Panel kanan: **Accelerator = GPU T4**, **Internet = On**.
-2. **Input:** dataset *Case B: Multi-label Hate Speech Indonesian Twitter*.
-3. Atur mode di sel **Pengaturan** (langkah 0.1), lalu pilih salah satu:
-   - **Run All** di editor (mode interaktif): link demo di bagian 15 hidup sampai tombol Stop ditekan.
-   - **Save Version** (mode Batch): berjalan di server Kaggle; link demo hidup selama `DEMO_MENIT` menit, lalu sesi berhenti sendiri.
+1. Panel kanan: **Accelerator = GPU T4** dan **Internet = On**.
+2. **Input**: dataset *Case B: Multi-label Hate Speech Indonesian Twitter*.
+3. Pilih mode di langkah 1.1, lalu jalankan **Run All** atau **Save Version**.
 
-## Daftar isi
-| Bagian | Isi |
-|---|---|
-| 0 | Persiapan: pengaturan, library, folder kerja, fungsi bantu |
-| 1 | Data: sumber, pembagian data, kunci jawaban pencarian |
-| 2 | Kode sistem B0 sampai B6 |
-| 3 | Training LoRA untuk B5 |
-| 4 | Kualitas pencarian (A1 dan A2) |
-| 5 | Memilih dasar B6 di data dev |
-| 6 | Hasil utama B0 sampai B6 di data test |
-| 7 | Ablation A1, A3 sampai A7 |
-| 8 | Uji ulang (kestabilan hasil) |
-| 9 | Uji pada data dari sumber lain (OOD) |
-| 10 | Uji serangan (red-team) |
-| 11 | Analisis kesalahan, halusinasi bukti, dan bias |
-| 12 | API dan aplikasi |
-| 13 | Jawaban semua pertanyaan |
-| 14 | Menyimpan output |
-| 15 | Demo aplikasi dengan link publik |
+Semua angka di notebook dibaca langsung dari file hasil, tidak diketik manual. Kode setiap modul tersedia di sel
+tersembunyi (tombol **Show code**).
 """
 
-LOG_RUN = ("- *macroF1* dan *microF1*: nilai F1 (makin tinggi makin baik).\n"
-           "- *evid*: evidence support.\n"
-           "- *oos_abst*: proporsi teks di luar cakupan yang ditolak dengan benar.\n"
-           "- *p95*: latensi p95 dalam milidetik.")
+LOG_RUN = ("Format ringkasan per konfigurasi: *macroF1* dan *microF1* (makin tinggi makin baik), *evid* (evidence support), "
+           "*oos_abst* (proporsi teks luar cakupan yang ditolak dengan benar), dan *p95* (latensi p95 dalam milidetik).")
+
+
+def bagian(judul, isi, modul_list=()):
+    """Judul bagian, penjelasan singkat, lalu sel kode modul yang relevan (tersembunyi)."""
+    sel = [md(f"## {judul}\n\n{isi}")]
+    sel += [modul(p) for p in modul_list]
+    return sel
 
 
 def build():
     c = [md(JUDUL)]
 
-    # ------------------------------------------------------------------ 0. persiapan
-    c.append(md("## 0. Persiapan\n\n"
-                "Bagian ini menyiapkan semua yang dibutuhkan sebelum proses utama: memilih mode, memasang dan memuat library, "
-                "menyalin proyek ke folder kerja, menyiapkan fungsi bantu, dan menyiapkan folder hasil."))
-    c += langkah(
-        "0.1 Pengaturan",
-        "memilih cara notebook dijalankan. Hanya sel ini yang perlu diubah.",
-        "- `JALANKAN_ULANG = False` (bawaan): memakai hasil run resmi di GPU T4 yang tersimpan di dataset. Tahap berat "
-        "(training dan eksperimen) tidak diulang, tetapi semua tabel dan grafik tetap dihitung dari file hasil. Sekitar 10 menit.\n"
-        "- `JALANKAN_ULANG = True`: seluruh proses dihitung ulang dari nol, sekitar 80 menit di GPU T4.\n"
-        "- `DEMO_MENIT`: berapa menit link demo tetap hidup bila notebook dijalankan lewat *Save Version*.",
-        PENGATURAN,
-        "Satu baris yang menyebut mode yang sedang dipakai, misalnya `Mode: HASIL RESMI (tanpa melatih ulang) | DEMO_MENIT = 60`.")
-    c += langkah(
-        "0.2 Memasang library",
-        "memasang library dengan versi yang dikunci, agar hasilnya sama setiap kali dijalankan.",
-        "Memasang `transformers` (model bahasa), `peft` (LoRA), `accelerate`, `sentence-transformers` (pencarian dense dan reranker), "
-        "`rank-bm25` (pencarian BM25), `matplotlib` (grafik), serta `streamlit`, `altair`, `fastapi`, dan `uvicorn` (aplikasi demo). "
-        "Output pemasangan disembunyikan karena panjang dan tidak perlu dibaca.",
-        PASANG_LIBRARY, hide_output=True)
-    c += langkah(
-        "0.3 Import library",
-        "memuat semua library yang dipakai notebook, lalu mengecek GPU.",
-        "Library bawaan Python (file, folder, proses) dimuat lebih dulu, lalu library data (`numpy`, `pandas`), grafik "
-        "(`matplotlib`), dan model (`torch`, `transformers`, `peft`). Setelah itu versi library dan nama GPU dicetak.",
-        IMPORT_LIBRARY,
-        "- **Python, PyTorch, Transformers, PEFT**: versi library yang terpasang.\n"
-        "- **GPU**: nama GPU yang aktif. Di Kaggle seharusnya tertulis **Tesla T4**. Bila tertulis *tidak terdeteksi*, "
-        "aktifkan GPU T4 di panel kanan, lalu jalankan ulang notebook.")
-    c += langkah(
-        "0.4 Menyalin proyek ke folder kerja",
-        "menyiapkan folder kerja. Folder dataset di Kaggle hanya bisa dibaca, sedangkan hasil, log, dan output perlu ditulis.",
-        "Mencari folder proyek di `/kaggle/input`, menyalinnya ke `/kaggle/working/tbp_project`, lalu menjadikannya folder aktif. "
-        "Semua path di sel berikutnya dihitung dari folder ini.",
-        CARI_PROYEK,
-        "- **Sumber proyek**: lokasi proyek di dataset.\n"
-        "- **Folder kerja**: lokasi tempat notebook bekerja dan menyimpan hasil.")
-    c += langkah(
-        "0.5 Fungsi bantu",
-        "menyiapkan fungsi kecil yang dipakai berulang, supaya sel-sel berikutnya pendek.",
-        "| Fungsi | Kegunaan |\n|---|---|\n"
-        "| `tampilkan` | Menampilkan teks berformat (tebal, tabel) sebagai output |\n"
-        "| `baca_json`, `baca_jsonl` | Membaca file hasil |\n"
-        "| `selisih`, `arti_selisih` | Mengambil selisih macro-F1 dua versi, lalu menerjemahkannya menjadi kalimat: "
-        "*Ya, membantu*, *Tidak, justru menurunkan*, atau *Belum terbukti* |\n"
-        "| `versi_terbaik` | Mencari versi dengan macro-F1 tertinggi di data test |\n"
-        "| `baca_tabel_md` | Membaca tabel dari file laporan Markdown |\n"
-        "| `jalankan_tahap` | Menjalankan satu tahap proyek |\n\n"
-        "**Cara kerja `jalankan_tahap`.** Pada mode hasil resmi, tahap berat tidak dijalankan ulang; sel hanya mencetak lama "
-        "tahap itu pada run resmi dan ringkasan lognya. Pada mode jalankan ulang, tahap benar-benar dijalankan dan lognya "
-        "disimpan di folder `logs/`.",
-        FUNGSI_BANTU,
-        "Daftar nama fungsi yang sudah siap dipakai.")
-    c += langkah(
-        "0.6 Menyiapkan folder hasil",
-        "menyiapkan folder hasil sesuai mode yang dipilih.",
-        "- Mode hasil resmi: hasil run resmi (data olahan, hasil eksperimen, adapter LoRA, log) disalin dari dataset.\n"
-        "- Mode jalankan ulang: folder hasil dikosongkan agar semua angka dihitung dari nol.",
-        SIAPKAN_HASIL,
-        "- **Waktu run resmi** dan **GPU run resmi**: kapan dan di GPU apa hasil resmi dibuat.\n"
-        "- **Lama run resmi**: total waktu notebook saat run resmi.\n"
-        "- **Jumlah file**: banyaknya file hasil yang dipulihkan.\n\n"
-        "Pada mode jalankan ulang, yang tampil hanya satu kalimat bahwa folder hasil dikosongkan.")
+    # ------------------------------------------------------------------ 1
+    c += bagian("1. Pengaturan dan Import Library",
+                "Bagian ini menentukan mode eksekusi, memasang library dengan versi tetap, memuat library, dan menyiapkan "
+                "fungsi bantu yang dipakai di seluruh notebook.")
+    c += langkah("1.1 Pengaturan mode",
+                 "Notebook memiliki dua mode. `JALANKAN_ULANG = False` memakai hasil run resmi (GPU T4) yang tersimpan di "
+                 "dataset, sekitar 10 menit. `JALANKAN_ULANG = True` menjalankan seluruh proses dari awal, sekitar 80 menit.",
+                 PENGATURAN,
+                 "Mode yang aktif ditampilkan dalam satu baris. Pada mode hasil resmi, tahap berat tidak diulang, tetapi "
+                 "seluruh tabel dan grafik tetap dihitung dari file hasil.")
+    c += langkah("1.2 Instalasi library",
+                 "Library dipasang dengan versi yang dikunci agar hasil dapat direproduksi: `transformers` dan `peft` untuk "
+                 "model dan LoRA, `sentence-transformers` dan `rank-bm25` untuk pencarian, serta `matplotlib` untuk grafik. "
+                 "Library aplikasi web dipasang di notebook demo.",
+                 PASANG_LIBRARY, hide_output=True)
+    c += langkah("1.3 Import library",
+                 "Memuat library standar Python, library data (`numpy`, `pandas`), visualisasi (`matplotlib`), dan model "
+                 "(`torch`, `transformers`, `peft`), kemudian memeriksa GPU yang aktif.",
+                 IMPORT_LIBRARY,
+                 "Versi library dan nama GPU ditampilkan. Pada Kaggle, GPU yang diharapkan adalah **Tesla T4**. Bila GPU "
+                 "tidak terdeteksi, aktifkan Accelerator GPU T4 lalu jalankan ulang notebook.")
+    c += langkah("1.4 Fungsi bantu",
+                 "Fungsi kecil yang dipakai berulang: membaca file hasil (`baca_json`, `baca_jsonl`, `baca_tabel_md`), "
+                 "menerjemahkan uji signifikansi menjadi kalimat (`selisih`, `arti_selisih`), dan menjalankan satu tahap "
+                 "proyek (`jalankan_tahap`). Pada mode hasil resmi, `jalankan_tahap` hanya menampilkan ringkasan log run resmi.",
+                 FUNGSI_BANTU,
+                 "Daftar fungsi yang siap dipakai.")
 
-    # ------------------------------------------------------------------ 1. data
-    c.append(md("## 1. Data\n\n"
-                "Sebelum sistem bisa diuji, data perlu dibersihkan dan dibagi. Langkah persiapan data:\n"
-                "1. Membersihkan tweet dan membuang duplikat, baik yang persis sama maupun yang hampir sama.\n"
-                "2. Membagi data menjadi **train**, **dev**, dan **test** dengan proporsi label yang seimbang. Data test dikunci "
-                "dan hanya dipakai untuk nilai akhir.\n"
-                "3. Menambahkan teks di luar cakupan (bahasa asing, kode, teks kosong) yang harus ditolak sistem.\n"
-                "4. Membuat corpus pencarian: tweet train berlabel ditambah pedoman label dalam dua versi.\n"
-                "5. Membuat kunci jawaban pencarian (qrels): bagian pedoman yang relevan untuk setiap tweet dev dan test.\n\n"
-                "Kode untuk bagian ini ada di sel tersembunyi di bawah (klik *Show code* untuk membuka). Output sel tersembunyi "
-                "hanya tulisan *Writing* atau *Overwriting*, artinya file kode berhasil ditulis.\n\n"
-                "| File | Isi |\n|---|---|\n"
-                "| `tbp/config.py` | Pengaturan bersama: lokasi folder, 4 label, nama model, seed |\n"
-                "| `tbp/textutil.py` | Pembersihan teks, normalisasi kata slang (kamus alay), deteksi teks di luar cakupan |\n"
-                "| `tbp/data_prep.py` | Seluruh langkah persiapan data di atas |"))
-    c += [modul("tbp/config.py"), modul("tbp/textutil.py"), modul("tbp/data_prep.py")]
-    c += langkah(
-        "1.1 Menjalankan persiapan data",
-        "menjalankan langkah 1 sampai 5 di atas.",
-        "Memanggil `jalankan_tahap(\"tbp.data_prep\")`. Hasilnya disimpan di folder `data/processed/`: file train, dev, test, "
-        "corpus, qrels, dan `split_manifest.json` (berisi sidik jari SHA-256 setiap bagian data).",
-        JALANKAN_DATA,
-        "Baris pertama menyebut lama tahap ini pada run resmi. Log tahap ini berisi data dan tabel, jadi isinya ditampilkan "
-        "dengan rapi di langkah 1.2 sampai 1.4.")
-    c += langkah(
-        "1.2 Sumber data dan corpus",
-        "melihat dari mana data berasal dan apa isi corpus yang dipakai untuk pencarian.",
-        "Membaca daftar sumber data (`source_register.json`), menghitung jumlah dokumen corpus, menghitung potongan pedoman "
-        "label untuk tiga cara memotong, lalu menampilkan tiga contoh isi corpus.",
-        CEK_CORPUS,
-        "- **Tabel pertama**: daftar sumber data. Kolom *SHA-256* adalah sidik jari file. Bila isi file berubah, sidik jarinya "
-        "ikut berubah, sehingga bisa dipastikan file yang dipakai sama. Kolom *Dipakai untuk* menjelaskan peran setiap sumber.\n"
-        "- **Jumlah dokumen corpus**: banyaknya tweet train berlabel yang bisa dicari sistem sebagai contoh.\n"
-        "- **Jumlah potongan pedoman**: pedoman label dipotong dengan tiga cara (*fixed*, *heading*, *hierarchical*). "
-        "Ketiganya dibandingkan di langkah 4.2 dan 7.1.\n"
-        "- **Tabel terakhir**: tiga contoh isi corpus, yaitu teks tweet, labelnya, sumber, dan versi.")
-    c += langkah(
-        "1.3 Pembagian data dan pembersihan duplikat",
-        "memastikan pembagian data jelas dan tidak ada tweet yang bocor dari train ke dev atau test.",
-        "Membaca `split_manifest.json`, lalu menampilkan jumlah item di setiap bagian data dan hasil pembersihan duplikat.",
-        CEK_SPLIT,
-        "- **Tabel pertama**: jumlah item di train, dev, dan test. *Tweet biasa* adalah tweet yang harus dinilai; "
-        "*teks di luar cakupan* adalah teks yang seharusnya ditolak. Kolom *SHA-256* adalah sidik jari setiap bagian data; "
-        "bila isinya berubah satu karakter saja, sidik jarinya berubah.\n"
-        "- **Tabel kedua**: hasil pembersihan data. Baris terakhir harus 0, artinya tidak ada tweet dev atau test yang sama "
-        "persis dengan tweet train.")
-    c += langkah(
-        "1.4 Kunci jawaban pencarian (qrels)",
-        "melihat kunci jawaban pencarian yang dipakai untuk menilai kualitas pencarian di bagian 4.",
-        "Membaca `qrels.jsonl`, menampilkan satu contoh untuk setiap bagian pedoman, lalu menghitung berapa tweet test yang "
-        "punya kunci jawaban.",
-        CEK_QRELS,
-        "**Tabel** (satu contoh untuk setiap bagian pedoman):\n"
-        "- *ID tweet*: tweet yang dicari bahan pendukungnya.\n"
-        "- *Bagian pedoman yang relevan*: bagian pedoman yang seharusnya ditemukan. Tweet berlabel positif diarahkan ke bagian "
-        "label itu (misalnya `HS`), tweet netral ke bagian `NONE`, dan teks di luar cakupan ke bagian `SCOPE`.\n"
-        "- *Tingkat relevansi*: 2 = sangat relevan, 1 = relevan.\n"
-        "- *Punya jawaban*: `False` berarti teks di luar cakupan.\n\n"
-        "**Baris di bawah tabel:**\n"
-        "- *Aturan pembuatan qrels*: qrels dibuat otomatis dari label data dengan aturan ini, jadi sama untuk semua tweet.\n"
-        "- *Jumlah per bagian*: banyaknya qrels untuk setiap bagian pedoman. Satu tweet bisa punya beberapa qrels bila labelnya lebih dari satu.\n"
-        "- Tiga baris terakhir: jumlah qrels, persentase tweet test dalam cakupan yang punya qrels (seharusnya 100%), dan jumlah "
-        "teks test di luar cakupan.")
+    # ------------------------------------------------------------------ 2
+    c += bagian("2. Data Input",
+                "Bagian ini membaca path setiap file input di dataset Kaggle, menyiapkan folder kerja, lalu memuat dan "
+                "memeriksa dataset utama serta data pendukung sebelum diproses.")
+    c += langkah("2.1 Path file input",
+                 "Sistem mencari folder dataset di `/kaggle/input`, menyusun path lima file input, dan memastikan semua file "
+                 "tersedia. Bila ada file yang hilang, notebook berhenti dengan pesan yang jelas.",
+                 PATH_INPUT,
+                 "Tabel berisi kelima file input beserta isi dan ukurannya. Folder input adalah lokasi dataset di Kaggle "
+                 "(hanya bisa dibaca).")
+    c += langkah("2.2 Folder kerja",
+                 "Folder dataset di Kaggle hanya bisa dibaca, sedangkan proses menghasilkan file baru. Karena itu kode proyek "
+                 "disalin ke `/kaggle/working/tbp_project`, lalu setiap file input ditempatkan di folder yang dibaca kode.",
+                 SIAPKAN_KERJA,
+                 "Tabel memetakan setiap file input ke lokasinya di folder kerja. Semua langkah berikutnya bekerja dari folder ini.")
+    c += langkah("2.3 Folder hasil",
+                 "Pada mode hasil resmi, hasil run resmi (data olahan, hasil eksperimen, adapter LoRA, dan log) dipulihkan "
+                 "dari dataset. Pada mode jalankan ulang, folder hasil dikosongkan agar seluruh angka dihitung dari awal.",
+                 SIAPKAN_HASIL,
+                 "Pada mode hasil resmi ditampilkan waktu, GPU, lama, dan jumlah file run resmi. Pada mode jalankan ulang "
+                 "hanya ditampilkan konfirmasi bahwa folder hasil telah dikosongkan.")
+    c += langkah("2.4 Dataset utama",
+                 "Memuat `re_dataset.csv` dan memeriksa ukuran data, contoh tweet, serta sebaran keempat label.",
+                 MUAT_DATA,
+                 "Dataset berisi 13.169 tweet. Label Abusive dan HS paling sering muncul, sedangkan HS_Group paling jarang. "
+                 "Hampir separuh tweet netral, dan banyak tweet memiliki lebih dari satu label sekaligus (multi-label). "
+                 "Ketidakseimbangan ini menjadi alasan macro-F1 dipakai sebagai ukuran utama.")
+    c += langkah("2.5 Data pendukung",
+                 "Memuat kamus kata alay, daftar kata kasar, pedoman label v1.0, dan data uji dari sumber lain.",
+                 DATA_PENDUKUNG,
+                 "Tabel merangkum jumlah isi dan kegunaan setiap data pendukung. Pedoman label hanya satu versi (v1.0) dan "
+                 "memiliki masa berlaku; filter pencarian memastikan hanya pedoman yang berlaku pada tanggal acuan yang dipakai.")
 
-    # ------------------------------------------------------------------ 2. kode sistem
-    c.append(md("## 2. Kode sistem B0 sampai B6\n\n"
-                "Bagian ini hanya menulis file kode sistem ke folder kerja; belum ada yang dijalankan. Ketujuh versi memakai model "
-                "dasar yang sama (Qwen2.5-0.5B-Instruct), cara menjawab yang sama (greedy, tidak acak), dan format jawaban JSON "
-                "yang sama. Jadi perbedaan nilai nanti hanya berasal dari bagian yang ditambahkan.\n\n"
-                "Kode setiap file ada di sel tersembunyi di bawah:\n\n"
-                "| File | Isi |\n|---|---|\n"
-                "| `tbp/retrieval.py` | Pencarian: BM25, dense (multilingual-e5-small), penggabungan RRF, reranker, filter metadata dan versi pedoman |\n"
-                "| `tbp/llm.py` | Pemanggil model Qwen: batching, adapter LoRA opsional, pencatatan token dan waktu |\n"
-                "| `tbp/prompts.py` | Daftar prompt berversi dan format jawaban yang sama untuk B0 sampai B6 |\n"
-                "| `tbp/pipelines.py` | Alur B0 sampai B5: pencarian, cek kecukupan bukti, pencarian ulang, verifier, abstain |\n"
-                "| `tbp/agent.py` | Alur B6: tool dengan otorisasi, cek versi pedoman, dan batas langkah |\n"
-                "| `tbp/evaluate.py` | Perhitungan nilai: F1, abstain, evidence support, kalibrasi (ECE), biaya, kualitas pencarian, bootstrap |\n"
-                "| `tbp/run_experiments.py` | Penjalan eksperimen per tahap; menyimpan jawaban setiap tweet dan catatan (manifest) setiap run |"))
-    c += [modul("tbp/retrieval.py"), modul("tbp/llm.py"), modul("tbp/prompts.py"), modul("tbp/pipelines.py"),
-          modul("tbp/agent.py"), modul("tbp/evaluate.py"), modul("tbp/run_experiments.py")]
+    # ------------------------------------------------------------------ 3
+    c += bagian("3. Preprocessing",
+                "Tahap ini mengubah data mentah menjadi data siap pakai:\n"
+                "1. **Pembersihan teks**: membuang penanda retweet, mention berulang, kode emoji mentah, dan spasi berlebih.\n"
+                "2. **Penghapusan duplikat**: tweet kembar dibuang; teks kembar dengan label berbeda dibuang seluruhnya.\n"
+                "3. **Pembagian data**: train, dev, dan test dengan proporsi kombinasi label yang seimbang. Data test dikunci.\n"
+                "4. **Penghapusan hampir-duplikat**: tweet train yang sangat mirip dengan tweet dev/test dibuang (anti-kebocoran).\n"
+                "5. **Teks di luar cakupan**: ditambahkan ke dev dan test untuk menguji kemampuan abstain.\n"
+                "6. **Corpus dan qrels**: tweet train menjadi corpus contoh, pedoman dipotong menjadi bagian kecil, dan "
+                "kunci jawaban pencarian disusun.\n\n"
+                "Stemming dan penghapusan stopword tidak dilakukan karena model transformer bekerja paling baik pada kalimat "
+                "utuh, dan kata ganti seperti *kamu* atau *mereka* penting untuk menentukan target.",
+                ["tbp/config.py", "tbp/textutil.py", "tbp/data_prep.py"])
+    c += langkah("3.1 Contoh pembersihan teks",
+                 "Memperlihatkan efek pembersihan pada lima tweet asli. Normalisasi kata alay ditampilkan terpisah karena "
+                 "hanya dipakai saat pencarian; model tetap membaca tweet yang sudah dibersihkan tanpa diubah kata-katanya.",
+                 CONTOH_PREPRO,
+                 "Kolom kedua adalah teks yang dipakai sistem. Kolom ketiga menunjukkan bagaimana kata alay diseragamkan agar "
+                 "pencarian berbasis kata (BM25) lebih mudah menemukan tweet yang mirip.")
+    c += langkah("3.2 Menjalankan preprocessing",
+                 "Menjalankan seluruh tahap preprocessing. Hasilnya disimpan di folder `data/processed/`, termasuk "
+                 "`split_manifest.json` yang berisi sidik jari SHA-256 setiap bagian data.",
+                 JALANKAN_DATA,
+                 "Ringkasan log tahap ditampilkan. Rincian hasilnya disajikan di langkah 3.3 sampai 3.5.")
+    c += langkah("3.3 Pembagian data dan penghapusan duplikat",
+                 "Memeriksa jumlah data di setiap bagian dan memastikan tidak ada tweet yang bocor dari train ke dev atau test.",
+                 CEK_SPLIT,
+                 "Tabel pertama menunjukkan jumlah tweet di train, dev, dan test beserta sidik jarinya. Tabel kedua merangkum "
+                 "penghapusan duplikat; baris terakhir bernilai 0 yang berarti tidak ada tweet dev/test yang sama dengan train.")
+    c += langkah("3.4 Corpus pencarian dan potongan pedoman",
+                 "Menampilkan sumber data, jumlah dokumen corpus, dan jumlah potongan pedoman untuk tiga cara pemotongan.",
+                 CEK_CORPUS,
+                 "Corpus berisi tweet train berlabel yang dapat dicari sebagai contoh. Pedoman dipotong dengan tiga cara "
+                 "(*fixed*, *heading*, *hierarchical*) yang dibandingkan di langkah 4.3 dan 7.1. Kolom SHA-256 memastikan "
+                 "file yang dipakai identik dengan sumbernya.")
+    c += langkah("3.5 Kunci jawaban pencarian (qrels)",
+                 "Qrels menentukan bagian pedoman yang seharusnya ditemukan untuk setiap tweet. Qrels dibuat otomatis dari "
+                 "label: tweet berlabel positif diarahkan ke bagian label tersebut, tweet netral ke bagian `NONE`, dan teks "
+                 "luar cakupan ke bagian `SCOPE`.",
+                 CEK_QRELS,
+                 "Tabel menampilkan satu contoh qrels untuk setiap bagian pedoman (relevansi 2 = sangat relevan, 1 = relevan). "
+                 "Seluruh tweet test dalam cakupan memiliki qrels, sehingga kualitas pencarian dapat dinilai secara lengkap.")
 
-    # ------------------------------------------------------------------ 3. LoRA
-    c.append(md("## 3. Training LoRA untuk B5\n\n"
-                "B5 adalah B4 yang modelnya dilatih secara hemat dengan **LoRA**. LoRA tidak mengubah bobot model asli; LoRA hanya "
-                "menambahkan sedikit bobot baru (adapter) yang dilatih. Data latih hanya diambil dari **train**, dengan format "
-                "prompt yang sama seperti B4. Yang dipelajari model adalah label yang benar beserta contoh bukti dari daftar kata "
-                "khas setiap label (dibuat dari data train).\n\n"
-                "Kode training ada di sel tersembunyi `tbp/train_lora.py`."))
+    # ------------------------------------------------------------------ 4
+    c += bagian("4. Indexing dan Retrieval",
+                "Pencarian dipakai untuk mengambil konteks sebelum model menjawab: 4 tweet train yang mirip dan 1 potongan "
+                "pedoman yang relevan. Dua index dibangun: index contoh (tweet train) dan index pedoman. Setiap index "
+                "mendukung empat cara mencari:\n"
+                "- **Dense**: kemiripan makna menggunakan embedding `multilingual-e5-small` (384 dimensi per kalimat).\n"
+                "- **BM25**: kesamaan kata setelah normalisasi kata alay.\n"
+                "- **Hybrid**: gabungan peringkat dense dan BM25 dengan Reciprocal Rank Fusion (RRF).\n"
+                "- **Hybrid + reranker**: kandidat hybrid diurutkan ulang oleh cross-encoder `mmarco-mMiniLMv2`.\n\n"
+                "Filter metadata memastikan hanya tweet train yang menjadi contoh dan hanya pedoman yang berlaku pada "
+                "tanggal acuan yang masuk ke konteks.",
+                ["tbp/retrieval.py"])
+    c += langkah("4.1 Contoh hasil pencarian",
+                 "Menjalankan pencarian hybrid + reranker untuk satu tweet contoh dengan budget yang sama seperti sistem.",
+                 CONTOH_CARI,
+                 "Tabel berisi empat tweet train paling mirip beserta labelnya; label tetangga ini membantu model menentukan "
+                 "jawaban. Potongan pedoman yang terambil ditampilkan beserta versi dan masa berlakunya.")
+    c += langkah("4.2 Evaluasi pencarian",
+                 "Mengukur kualitas pencarian pedoman dengan qrels: **Recall@5/10** (proporsi bagian relevan yang ditemukan) "
+                 "serta **nDCG@10** dan **MRR@10** (seberapa tinggi posisi hasil yang relevan). Semua bernilai 0 sampai 1.",
+                 JALANKAN_RETRIEVAL,
+                 "Ringkasan log tahap ditampilkan. Angka hasilnya disajikan di langkah 4.3 dan 4.4.")
+    c += langkah("4.3 A1: perbandingan cara memotong pedoman",
+                 "Membandingkan tiga cara memotong pedoman dengan metode pencarian yang sama (hybrid + reranker). Pertanyaan "
+                 "terkait: **P8**.",
+                 TAMPIL_A1_CARI,
+                 "Setiap baris adalah satu cara pemotongan. Selain kualitas pencarian, tabel menampilkan panjang konteks "
+                 "(`ctx_chars_top5`) dan jumlah potongan (`n_chunks`). Kesimpulan dihitung otomatis dari tabel; pengaruh "
+                 "terhadap jawaban akhir model dibahas di langkah 7.1.")
+    c += langkah("4.4 A2: perbandingan cara mencari",
+                 "Membandingkan dense, BM25, hybrid, dan hybrid + reranker dengan qrels yang sama. Pertanyaan terkait: **P4**.",
+                 TAMPIL_A2,
+                 "Selain recall, kolom `example_label_precision@5` menunjukkan proporsi 5 tweet contoh teratas yang labelnya "
+                 "sama dengan tweet yang dinilai; contoh berlabel sama paling membantu model. Kolom `ms` dan `p95_ms` adalah "
+                 "waktu pencarian.")
+
+    # ------------------------------------------------------------------ 5
+    c += bagian("5. Pemodelan",
+                "Ketujuh konfigurasi memakai model dasar yang sama (Qwen2.5-0.5B-Instruct), decoding greedy (temperature 0), "
+                "dan format jawaban JSON yang sama, sehingga perbedaan nilai hanya berasal dari komponen yang ditambahkan.",
+                ["tbp/llm.py", "tbp/prompts.py", "tbp/pipelines.py", "tbp/agent.py"])
+    c += langkah("5.1 Konfigurasi B0 sampai B6",
+                 "Menampilkan komponen setiap konfigurasi langsung dari kode, sehingga tabel selalu sesuai dengan yang dijalankan.",
+                 KONFIGURASI,
+                 "B0 dan B1 tidak memakai pencarian. B2 memakai pencarian dense sederhana tanpa filter. B3 sampai B6 memakai "
+                 "pencarian hybrid dengan filter. B4 menambahkan planner dan verifier, B5 menambahkan adapter LoRA, dan B6 "
+                 "menambahkan agen dengan tool pada konfigurasi terbaik antara B4 dan B5.")
+    c.append(md("### 5.2 Training LoRA untuk B5\n\n"
+                "LoRA melatih sekitar 1,75% parameter tambahan (adapter) tanpa mengubah bobot model asli. Data latih berasal "
+                "dari 1.600 tweet **train** dengan format prompt yang sama seperti B4 (tweet, 4 contoh mirip, dan 1 potongan "
+                "pedoman). Target latih adalah label yang benar beserta bukti dari daftar kata penanda; loss hanya dihitung "
+                "pada bagian jawaban."))
     c.append(modul("tbp/train_lora.py"))
-    c += langkah(
-        "3.1 Melatih LoRA",
-        "melatih adapter LoRA untuk B5 (sekitar 30 menit di GPU T4).",
-        "Memanggil `jalankan_tahap(\"tbp.train_lora\")`. Hasilnya: folder `adapters/lora_b5/` (bobot adapter) dan "
-        "`adapters/lora_b5_training_log.json` (catatan training).",
-        JALANKAN_LORA,
-        "Ringkasan log training:\n"
-        "- Baris `{'step': ..., 'train_loss': ..., 'lr': ...}`: loss saat latihan dan learning rate setiap 10 step. Loss makin "
-        "kecil berarti model makin cocok dengan data latih.\n"
-        "- Baris `{'step': ..., 'val_loss': ..., 'dev_loss': ...}`: loss pada data pemeriksaan setiap 50 step (grafiknya di langkah 3.2).\n"
-        "- Baris terakhir: lama training (detik), puncak memori GPU (GB), dan ukuran adapter (byte).")
-    c += langkah(
-        "3.2 Hasil training",
-        "memeriksa pengaturan training, sumber daya yang dipakai, dan apakah model mengalami overfitting.",
-        "Membaca catatan training, menampilkan tabel pengaturan, menggambar kurva loss, lalu menarik kesimpulan dari kurva itu.",
-        TAMPIL_LORA,
-        "- **Tabel**: pengaturan LoRA (r, alpha, dropout), bagian model yang diberi adapter, jumlah data latih, jumlah parameter "
-        "yang dilatih (persentasenya sangat kecil dibanding seluruh model), GPU, lama training, memori GPU, dan ukuran adapter.\n"
-        "- **Grafik**: garis biru adalah loss pada sebagian data train yang disisihkan (val), garis oranye adalah loss pada data "
-        "dev. Bila kedua garis turun lalu mendatar, model belajar tanpa overfitting. Bila garis dev naik lagi, itu tanda overfitting.\n"
-        "- **Kesimpulan** di bawah grafik dihitung otomatis dari kurva.\n"
-        "- **Isi folder adapter**: file adapter yang dipakai B5.")
+    c += langkah("5.2.1 Menjalankan training",
+                 "Melatih adapter LoRA (sekitar 30 menit di GPU T4). Hasilnya disimpan di `adapters/lora_b5/`.",
+                 JALANKAN_LORA,
+                 "Log menampilkan loss latih setiap 10 step serta loss validasi dan dev setiap 50 step. Baris terakhir memuat "
+                 "lama training, puncak memori GPU, dan ukuran adapter.")
+    c += langkah("5.2.2 Hasil training",
+                 "Menampilkan pengaturan training, sumber daya yang dipakai, dan kurva loss untuk memeriksa overfitting.",
+                 TAMPIL_LORA,
+                 "Loss validasi (biru) dan loss dev (oranye) yang turun lalu mendatar menandakan model belajar tanpa "
+                 "overfitting. Kesimpulan dihitung otomatis dari kurva loss.")
 
-    # ------------------------------------------------------------------ 4. pencarian
-    c.append(md("## 4. Kualitas pencarian (A1 dan A2)\n\n"
-                "Sebelum melihat jawaban model, kualitas pencarian diukur lebih dulu dengan kunci jawaban (qrels) yang sama untuk "
-                "semua varian, sehingga perbandingannya adil.\n"
-                "- **A1 (cara memotong pedoman):** potongan tetap (*fixed*), per judul bagian (*heading*), atau bertingkat (*hierarchical*).\n"
-                "- **A2 (cara mencari):** *dense* (kemiripan makna), *BM25* (kesamaan kata), *hybrid* (gabungan keduanya), dan "
-                "*hybrid + reranker* (hasil hybrid diurutkan ulang oleh model lain).\n\n"
-                "Ukuran yang dipakai:\n"
-                "- **Recall@5 / Recall@10**: dari semua bagian pedoman yang relevan, berapa yang ikut muncul di 5 atau 10 hasil teratas.\n"
-                "- **nDCG@10 dan MRR@10**: seberapa tinggi posisi hasil yang relevan di urutan hasil.\n\n"
-                "Semua ukuran bernilai 0 sampai 1; makin tinggi makin baik."))
-    c += langkah(
-        "4.1 Menjalankan pengukuran pencarian",
-        "menjalankan pengukuran pencarian untuk A1 dan A2.",
-        "Memanggil `jalankan_tahap(\"tbp.run_experiments\", \"retrieval\")`. Hasilnya disimpan di bagian `retrieval` pada "
-        "`results/results.json`.",
-        JALANKAN_RETRIEVAL,
-        "Ringkasan log hanya berisi tanda mulai dan selesai tahap beserta lamanya (detik). Angka hasilnya ditampilkan di "
-        "langkah 4.2 dan 4.3.")
-    c += langkah(
-        "4.2 A1: cara memotong pedoman",
-        "menjawab **P8** dari sisi pencarian: cara memotong pedoman mana yang paling mudah ditemukan?",
-        "Menampilkan tabel A1 dari file hasil. Ketiga cara memakai pencarian yang sama (hybrid + reranker); yang berbeda hanya "
-        "cara memotong pedoman.",
-        TAMPIL_A1_CARI,
-        "- Setiap baris adalah satu cara memotong pedoman.\n"
-        "- *recall@5*, *recall@10*, *ndcg@10*, *mrr@10*: kualitas pencarian (makin tinggi makin baik).\n"
-        "- *top5_relevant_frac*: proporsi 5 hasil teratas yang relevan.\n"
-        "- *ctx_chars_top5*: panjang teks 5 hasil teratas (karakter), yaitu beban konteks yang dikirim ke model.\n"
-        "- *n_chunks*: jumlah potongan pedoman. *index_chars*: total panjang teks yang disimpan di index.\n\n"
-        "**Jawaban** di bawah tabel dihitung otomatis. Pengaruh cara memotong terhadap jawaban akhir model dilihat lagi di langkah 7.1.")
-    c += langkah(
-        "4.3 A2: cara mencari",
-        "menjawab **P4** dari sisi pencarian: apakah pencarian hybrid lebih baik daripada dense saja?",
-        "Menampilkan tabel A2 dari file hasil. Keempat cara mencari dinilai dengan kunci jawaban yang sama.",
-        TAMPIL_A2,
-        "- Setiap baris adalah satu cara mencari.\n"
-        "- *example_label_precision@5*: dari 5 tweet contoh teratas, berapa bagian yang labelnya sama dengan tweet yang sedang "
-        "dinilai. Angka ini penting karena contoh dengan label yang sama lebih membantu model.\n"
-        "- *ms* dan *p95_ms*: waktu pencarian rata-rata dan p95 (milidetik).\n\n"
-        "**Jawaban** di bawah tabel menyebut cara mencari dengan recall terbaik dan dengan ketepatan label contoh terbaik.")
+    # ------------------------------------------------------------------ 6
+    c += bagian("6. Evaluasi Utama",
+                "Pemilihan konfigurasi dilakukan di data **dev**, sedangkan penilaian akhir dilakukan sekali di data **test** "
+                "(200 tweet dalam cakupan dan 20 teks luar cakupan). Selisih antarkonfigurasi diuji dengan paired bootstrap "
+                "1.000 kali.",
+                ["tbp/evaluate.py", "tbp/run_experiments.py"])
+    c += langkah("6.1 Menjalankan B4 dan B5 di data dev",
+                 "B6 dibangun dari konfigurasi terbaik antara B4 dan B5. Pemilihan memakai data dev agar data test tetap bersih.",
+                 JALANKAN_DEV, LOG_RUN)
+    c += langkah("6.2 Pemilihan dasar B6",
+                 "Membandingkan macro-F1 B4 dan B5 di data dev.",
+                 TAMPIL_DEV,
+                 "Konfigurasi dengan macro-F1 dev tertinggi menjadi dasar B6.")
+    c += langkah("6.3 Menjalankan B0 sampai B6 di data test",
+                 "Menjalankan ketujuh konfigurasi pada data test. Jawaban setiap tweet disimpan di `results/runs/test_B*.jsonl` "
+                 "beserta manifest (versi prompt, model, index, dan seed).",
+                 JALANKAN_TEST, LOG_RUN)
+    c += langkah("6.4 Hasil utama",
+                 "Menyajikan seluruh metrik utama dalam satu tabel dan grafik macro-F1.",
+                 TAMPIL_TEST,
+                 "Macro-F1 adalah ukuran utama. Kolom lain melengkapi: *exact match* (keempat label benar), *evidence support* "
+                 "dan *klaim tanpa bukti* (kualitas bukti), *abstain luar cakupan* (ketepatan menolak), *ECE* (kalibrasi), "
+                 "serta *latensi p95* dan *panggilan LLM* (biaya).")
+    c += langkah("6.5 F1 per label",
+                 "Menampilkan F1 setiap label untuk setiap konfigurasi.",
+                 TAMPIL_PER_LABEL,
+                 "Tabel memperlihatkan label yang paling mudah dan paling sulit. Nilai 0 berarti label tersebut tidak pernah "
+                 "ditebak dengan benar oleh konfigurasi itu.")
+    c += langkah("6.6 Run pembanding",
+                 "Menjalankan run pembanding untuk analisis lanjutan: B6 tanpa tool, B4 tanpa pencarian ulang, B4 dengan "
+                 "konteks besar, B4 dengan dua cara pemotongan pedoman lain, dan B3 dengan pemotongan yang sama seperti B2 "
+                 "(uji kontrol).",
+                 JALANKAN_ABLATION,
+                 "Nama setiap run menunjukkan komponen yang diubah, misalnya `test_B6_notools` (B6 tanpa tool). " + LOG_RUN)
+    c += langkah("6.7 Data perbandingan",
+                 "Memuat hasil, manifest, jawaban setiap tweet, dan label gold yang dipakai langkah 6.8 sampai 6.16.",
+                 SIAPKAN_PERBANDINGAN,
+                 "Ringkasan jumlah konfigurasi, jumlah item test, dan dasar B6 yang terpilih.")
+    c += langkah("6.8 B0: model tanpa bantuan (P1)",
+                 "Mengukur kemampuan model dasar ketika menjawab langsung, sekaligus memastikan semua konfigurasi memakai "
+                 "model dan temperature yang sama.",
+                 B0_CELL,
+                 "B0 menjadi titik awal seluruh perbandingan. Kolom model dan temperature yang identik menunjukkan bahwa "
+                 "perbedaan antarkonfigurasi hanya berasal dari prompt, konteks, dan adapter.")
+    c += langkah("6.9 B1: prompt terstruktur (P2)",
+                 "Membandingkan B0 dan B1, serta menghitung seberapa sering model menjawab *semua label 0*.",
+                 B1_CELL,
+                 "Jawaban P2 memuat selisih macro-F1 dan rentang CI95. Jumlah jawaban *semua label 0* menunjukkan apakah "
+                 "model menjadi terlalu berhati-hati.")
+    c += langkah("6.10 B2: contoh tweet yang mirip (P3)",
+                 "Membandingkan B1 dan B2 untuk mengukur manfaat konteks hasil pencarian.",
+                 B2_CELL,
+                 "Jawaban P3 memuat selisih macro-F1 dan status signifikansinya.")
+    c += langkah("6.11 B3: pencarian hybrid (P4)",
+                 "Membandingkan B2 dan B3, dilengkapi uji kontrol: B3 dengan cara pemotongan pedoman yang sama seperti B2.",
+                 B3_CELL,
+                 "Uji kontrol hanya mengubah cara mencari, sehingga dapat dipisahkan apakah perubahan berasal dari metode "
+                 "pencarian atau dari cara pemotongan pedoman.")
+    c += langkah("6.12 B4: koreksi diri (P5)",
+                 "Menganalisis tweet yang memicu pencarian ulang, lalu membandingkan B3 dan B4.",
+                 B4_CELL,
+                 "Tabel pertama menunjukkan berapa tweet yang menjadi lebih benar atau lebih salah setelah pencarian ulang. "
+                 "Tabel kedua membandingkan B3 dan B4, termasuk kemampuan menolak teks luar cakupan.")
+    c += langkah("6.13 B5: fine-tuning LoRA (P6)",
+                 "Memastikan B4 dan B5 identik kecuali adapter, lalu membandingkan hasilnya.",
+                 B5_CELL,
+                 "Kolom *Sama?* bernilai *Ya* untuk semua komponen kecuali adapter (hash identik berarti isi identik), "
+                 "sehingga selisih nilai murni berasal dari LoRA.")
+    c += langkah("6.14 B6: agen dengan tool (P7)",
+                 "Membandingkan dasar B6, B6 tanpa tool, dan B6 dengan tool.",
+                 B6_CELL,
+                 "Jawaban P7 memuat selisih macro-F1 B6 terhadap dasarnya. Rincian pemakaian tool dibahas di langkah 7.4.")
+    c += langkah("6.15 Studi kasus satu tweet",
+                 "Memilih satu tweet test multi-label yang dijawab benar oleh B6 dan salah oleh B0, lalu menampilkan jawaban "
+                 "ketujuh konfigurasi.",
+                 TAMPIL_CONTOH,
+                 "Tabel memperlihatkan perubahan label dan bukti dari B0 sampai B6 pada tweet yang sama.")
+    c += langkah("6.16 Jejak audit jawaban",
+                 "Menampilkan output mentah model dan manifest run untuk menunjukkan bahwa setiap jawaban dapat diperiksa ulang.",
+                 TAMPIL_CATATAN,
+                 "Output mentah adalah JSON yang ditulis model sebelum diperiksa sistem. Manifest mencatat versi dan hash "
+                 "prompt, model, adapter, versi index, token, dan waktu proses.")
 
-    # ------------------------------------------------------------------ 5. dev
-    c.append(md("## 5. Memilih dasar B6 di data dev\n\n"
-                "B6 dibangun di atas versi terbaik antara B4 dan B5. Pemilihan dilakukan di data **dev**, bukan test, agar data "
-                "test tetap bersih dan nilai akhirnya jujur."))
-    c += langkah(
-        "5.1 Menjalankan B4 dan B5 di data dev",
-        "menjalankan B4 dan B5 pada data dev.",
-        "Memanggil `jalankan_tahap(\"tbp.run_experiments\", \"dev\")`.",
-        JALANKAN_DEV,
-        "Setiap baris `[dev_B4]` atau `[dev_B5]` berisi ringkasan nilai:\n" + LOG_RUN + "\n\n"
-        "Format baris log yang sama dipakai lagi di bagian 6, 8, dan 9.")
-    c += langkah(
-        "5.2 Memilih dasar B6",
-        "memilih dasar B6 dari nilai di data dev.",
-        "Membaca hasil pemilihan dari file hasil, lalu menampilkan macro-F1 B4 dan B5 di data dev.",
-        TAMPIL_DEV,
-        "Tabel berisi macro-F1 B4 dan B5 di data dev. Versi dengan nilai lebih tinggi menjadi dasar B6; namanya tercetak tebal "
-        "pada kalimat di bawah tabel.")
+    # ------------------------------------------------------------------ 7
+    c += bagian("7. Ablation",
+                "Setiap percobaan hanya mengubah satu komponen agar pengaruhnya terlihat jelas.\n\n"
+                "| Kode | Komponen yang diubah | Pertanyaan |\n|---|---|---|\n"
+                "| A1 | Cara memotong pedoman (jawaban akhir) | P8 |\n"
+                "| A3 | Tanpa dan dengan verifier | P9 |\n"
+                "| A4 | Tanpa dan dengan LoRA, per label | P6 |\n"
+                "| A5 | B6 tanpa dan dengan tool | P7 |\n"
+                "| A6 | Pencarian tetap dan pencarian ulang | P10 |\n"
+                "| A7 | Konteks kecil dan konteks besar | P11 |\n\n"
+                "A2 (cara mencari) dibahas di langkah 4.4.")
+    c += langkah("7.1 A1: cara memotong pedoman (P8)",
+                 "B4 dijalankan dengan tiga cara pemotongan pedoman dan dibandingkan dengan hasil pencarian di langkah 4.3.",
+                 A1_JAWAB,
+                 "Jawaban P8 membandingkan cara terbaik untuk pencarian dengan cara terbaik untuk jawaban akhir; keduanya "
+                 "tidak selalu sama.")
+    c += langkah("7.2 A3: verifier (P9)",
+                 "Membandingkan jawaban sebelum dan sesudah verifier pada run yang sama untuk B4 dan B5.",
+                 A3_CELL,
+                 "Klaim tanpa bukti seharusnya turun setelah verifier. Penolakan keliru menunjukkan biaya verifier, yaitu tweet "
+                 "biasa yang justru ditolak.")
+    c += langkah("7.3 A4: LoRA per label (P6)",
+                 "Membandingkan F1 setiap label antara B4 (tanpa adapter) dan B5 (dengan LoRA).",
+                 A4_CELL,
+                 "Kesimpulan menyebut label yang naik dan turun setelah LoRA.")
+    c += langkah("7.4 A5: pemakaian tool oleh B6 (P7)",
+                 "Merangkum jumlah panggilan tool, panggilan yang ditolak pengaman beserta alasannya, dan dampaknya pada nilai.",
+                 A5_CELL,
+                 "Panggilan tool berbahaya seharusnya bernilai 0. *Melebihi batas* berarti agen ingin memanggil tool setelah "
+                 "batas langkah habis atau hasil tool terlalu panjang, sehingga dihentikan atau dipotong.")
+    c += langkah("7.5 A6: pencarian tetap atau adaptif (P10)",
+                 "Membandingkan pencarian tetap dan pencarian ulang pada empat kelompok soal, lalu menghitung biaya per poin F1.",
+                 A6_CELL,
+                 "Kelompok *contoh bertentangan* berisi tweet yang sebagian besar tetangganya berlabel berbeda. Untuk kelompok "
+                 "*di luar cakupan* hanya kemampuan menolak yang dinilai, sehingga kolom F1 bernilai NaN. Tabel kedua "
+                 "menunjukkan token dan milidetik per poin macro-F1 (makin kecil makin hemat).")
+    c += langkah("7.6 A7: ukuran konteks (P11)",
+                 "Membandingkan B4 dengan konteks kecil (4 contoh, 1 pedoman) dan konteks besar (10 contoh, 2 pedoman).",
+                 A7_CELL,
+                 "Jawaban P11 menyebut selisih macro-F1 serta tambahan biaya token dan latensi dari konteks besar.")
 
-    # ------------------------------------------------------------------ 6. test utama
-    c.append(md("## 6. Hasil utama B0 sampai B6 di data test\n\n"
-                "Data test berisi 200 tweet biasa dan 20 teks di luar cakupan. Ketujuh versi memakai model, cara menjawab, dan "
-                "format jawaban yang sama, sehingga perbedaan nilai hanya berasal dari bagian yang ditambahkan. Langkah 6.6 "
-                "sampai 6.12 menjawab pertanyaan P1 sampai P7 satu per satu."))
-    c += langkah(
-        "6.1 Menjalankan B0 sampai B6 di data test",
-        "menjalankan ketujuh versi pada data test.",
-        "Memanggil `jalankan_tahap(\"tbp.run_experiments\", \"test\")`. Jawaban setiap tweet disimpan di "
-        "`results/runs/test_B*.jsonl`, dan catatan setiap run (versi prompt, model, index, seed) di file `.manifest.json`.",
-        JALANKAN_TEST,
-        "Satu baris per versi (`[test_B0]` sampai `[test_B6]`) dengan format yang sama seperti di langkah 5.1.")
-    c += langkah(
-        "6.2 Tabel dan grafik hasil utama",
-        "melihat nilai utama ketujuh versi dalam satu tabel dan satu grafik.",
-        "Membaca hasil test dari file hasil, membuat tabel, lalu menggambar grafik batang macro-F1.",
-        TAMPIL_TEST,
-        "Arti kolom tabel:\n"
-        "- **Macro-F1**: nilai utama (rata-rata F1 dari 4 label).\n"
-        "- **Micro-F1**: F1 yang dihitung dari semua label sekaligus.\n"
-        "- **Exact match**: proporsi tweet yang keempat labelnya benar semua.\n"
-        "- **Evidence support**: proporsi bukti yang benar-benar ada di tweet.\n"
-        "- **Klaim tanpa bukti**: proporsi label positif yang tidak disertai bukti (makin kecil makin baik).\n"
-        "- **Abstain luar cakupan**: dari 20 teks di luar cakupan, proporsi yang ditolak dengan benar.\n"
-        "- **ECE**: kalibrasi skor keyakinan (makin kecil makin baik).\n"
-        "- **Latensi p95 (ms)**: waktu respons.\n"
-        "- **Panggilan LLM**: rata-rata berapa kali model dipanggil per tweet (ukuran biaya).\n\n"
-        "Grafik batang memperlihatkan macro-F1 setiap versi. Ringkasan di bawahnya menyebut versi terbaik.")
-    c += langkah(
-        "6.3 F1 per label",
-        "melihat label mana yang mudah dan mana yang sulit.",
-        "Mengambil F1 setiap label untuk setiap versi dari file hasil.",
-        TAMPIL_PER_LABEL,
-        "Setiap baris adalah satu versi dan setiap kolom satu label. Nilai 0 berarti label itu tidak pernah ditebak dengan benar. "
-        "Ringkasan di bawah tabel menyebut label yang paling sulit dan yang paling mudah (rata-rata dari ketujuh versi).")
-    c += langkah(
-        "6.4 Menjalankan run pembanding",
-        "menjalankan run pembanding yang dibutuhkan langkah 6.9 sampai 6.12 dan bagian 7.",
-        "Memanggil `jalankan_tahap(\"tbp.run_experiments\", \"ablations\")`. Run pembanding yang dibuat:\n"
-        "- B6 tanpa tool (untuk P7);\n"
-        "- B4 tanpa pencarian ulang (untuk P5 dan P10);\n"
-        "- B4 dengan konteks besar (untuk P11);\n"
-        "- B4 dengan cara memotong pedoman *fixed* dan *hierarchical* (untuk P8);\n"
-        "- B3 dengan cara memotong pedoman yang sama seperti B2 (uji kontrol untuk P4).",
-        JALANKAN_ABLATION,
-        "Satu baris per run pembanding dengan format seperti langkah 5.1. Nama run menunjukkan apa yang diubah, misalnya "
-        "`test_B6_notools` adalah B6 tanpa tool dan `test_B4_fixedretr` adalah B4 tanpa pencarian ulang.")
-    c += langkah(
-        "6.5 Memuat data perbandingan",
-        "memuat data yang dipakai bersama oleh langkah 6.6 sampai 6.13.",
-        "Membaca file hasil, catatan setiap run (manifest), jawaban setiap tweet, dan label yang benar (gold). Fungsi `bandingkan` "
-        "dibuat untuk menampilkan beberapa versi berdampingan.",
-        SIAPKAN_PERBANDINGAN,
-        "Satu baris yang menyebut jumlah versi, jumlah item test, dan dasar B6.")
-    c += langkah(
-        "6.6 B0: model langsung menjawab",
-        "menjawab **P1**: seberapa baik model dasar bila langsung menjawab tanpa bantuan apa pun?",
-        "Menampilkan model, temperature, prompt, dan adapter yang dipakai setiap versi, lalu nilai B0.",
-        B0_CELL,
-        "- Tabel memperlihatkan bahwa ketujuh versi memakai **model dasar dan temperature yang sama** (0 berarti jawaban tidak "
-        "acak). Yang berbeda hanya prompt dan adapter.\n"
-        "- **Jawaban P1** berisi macro-F1 B0 dan F1 setiap label. B0 adalah titik awal untuk semua perbandingan berikutnya.")
-    c += langkah(
-        "6.7 B1: prompt terstruktur",
-        "menjawab **P2**: apakah prompt terstruktur (definisi label, contoh tetap, aturan abstain) membantu?",
-        "Menampilkan B0 dan B1 berdampingan, lalu menghitung berapa tweet dalam cakupan yang dijawab 'semua label 0' oleh "
-        "masing-masing versi.",
-        B1_CELL,
-        "- Tabel membandingkan nilai B0 dan B1.\n"
-        "- **Jawaban P2** berisi selisih macro-F1 beserta rentang CI95. Bila rentangnya tidak melewati 0, selisih itu signifikan.\n"
-        "- Jumlah jawaban 'semua label 0' menunjukkan seberapa sering model memilih aman dengan menjawab tidak ada label sama "
-        "sekali. Angka ini dibandingkan dengan jumlah tweet yang labelnya memang semua 0.")
-    c += langkah(
-        "6.8 B2: tweet contoh yang mirip",
-        "menjawab **P3**: apakah menambahkan tweet contoh yang mirip (pencarian dense sederhana) membantu?",
-        "Menampilkan B1 dan B2 berdampingan, lalu menghitung selisihnya.",
-        B2_CELL,
-        "Tabel membandingkan B1 dan B2. **Jawaban P3** berisi selisih macro-F1 dan apakah selisih itu signifikan.")
-    c += langkah(
-        "6.9 B3: pencarian hybrid",
-        "menjawab **P4**: apakah pencarian hybrid (BM25 + dense + reranker + filter) lebih baik daripada pencarian dense saja?",
-        "Menampilkan B2 dan B3 berdampingan, mengambil recall pencarian dari langkah 4.3, lalu memeriksa uji kontrol: B3 yang "
-        "memotong pedoman dengan cara yang sama seperti B2.",
-        B3_CELL,
-        "- Tabel membandingkan B2 dan B3, termasuk latensinya.\n"
-        "- **Jawaban P4** berisi selisih macro-F1, recall setiap cara mencari, dan hasil uji kontrol. Uji kontrol hanya mengubah "
-        "satu hal (cara mencari), sehingga terlihat dari mana kenaikan B3 berasal.")
-    c += langkah(
-        "6.10 B4: koreksi diri",
-        "menjawab **P5**: apakah koreksi diri (cek kecukupan bukti, pencarian ulang, verifier, abstain) membantu?",
-        "Membandingkan jawaban B4 dengan run pembanding B4 tanpa pencarian ulang, khusus pada tweet yang dicari ulang. Setelah itu "
-        "B3 dan B4 ditampilkan berdampingan.",
-        B4_CELL,
-        "- **Tabel pertama** (pencarian ulang): jumlah tweet yang dicari ulang, berapa yang menjadi lebih benar, lebih salah, atau "
-        "tidak berubah, serta waktu pencarian tanpa dan dengan pencarian ulang.\n"
-        "- **Tabel kedua**: perbandingan B3 dan B4.\n"
-        "- **Jawaban P5** berisi selisih macro-F1 dan perubahan kemampuan menolak teks di luar cakupan.")
-    c += langkah(
-        "6.11 B5: fine-tuning LoRA",
-        "menjawab **P6**: apakah fine-tuning LoRA membantu?",
-        "Memastikan semua komponen B4 dan B5 sama (prompt, budget konteks, index), kecuali adapter. Setelah itu B4 dan B5 "
-        "ditampilkan berdampingan.",
-        B5_CELL,
-        "- **Tabel pertama**: kolom *Sama?* harus *Ya* untuk semua komponen kecuali adapter. Hash adalah sidik jari: hash yang "
-        "sama berarti isinya sama persis. Jadi perbedaan nilai hanya berasal dari LoRA.\n"
-        "- **Tabel kedua**: perbandingan B4 dan B5.\n"
-        "- **Jawaban P6** berisi selisih macro-F1 dan signifikansinya.")
-    c += langkah(
-        "6.12 B6: agen dengan tool",
-        "menjawab **P7**: apakah agen dengan tool membantu dibanding dasarnya?",
-        "Membandingkan tiga run: dasar B6, B6 tanpa tool, dan B6 dengan tool. Ketiganya memakai model dan pengaman yang sama.",
-        B6_CELL,
-        "Tabel berisi macro-F1 ketiga run. **Jawaban P7** berisi selisih macro-F1 B6 dengan dasarnya. Detail pemakaian tool ada "
-        "di langkah 7.4.")
-    c += langkah(
-        "6.13 Contoh: satu tweet dijawab B0 sampai B6",
-        "melihat perbedaan ketujuh versi pada satu tweet nyata dari data test.",
-        "Memilih otomatis satu tweet yang punya minimal 2 label positif, dijawab benar oleh B6, dan dijawab salah oleh B0. "
-        "Jawaban setiap versi diambil dari output mentah run.",
-        TAMPIL_CONTOH,
-        "- Teks paling atas: isi tweet dan label yang benar (gold).\n"
-        "- Tabel: jawaban setiap versi untuk 4 label (1 = ya, 0 = tidak), bukti yang ditunjuk, dan apakah keempat labelnya benar.")
-    c += langkah(
-        "6.14 Catatan lengkap setiap jawaban",
-        "menunjukkan bahwa setiap jawaban tercatat lengkap dan bisa diperiksa ulang.",
-        "Menampilkan output mentah model untuk satu tweet dari B4 (tanpa LoRA) dan B5 (dengan LoRA), lalu catatan run keduanya.",
-        TAMPIL_CATATAN,
-        "- **Output mentah**: teks JSON yang ditulis model apa adanya, sebelum diperiksa sistem.\n"
-        "- **Tabel**: versi prompt beserta hash-nya, model, adapter, versi index, rata-rata token prompt per tweet, dan rata-rata "
-        "waktu proses.\n"
-        "- Baris terakhir: jumlah run yang output mentahnya tersimpan di `results/runs/`.")
-
-    # ------------------------------------------------------------------ 7. ablation
-    c.append(md("## 7. Ablation A1, A3 sampai A7\n\n"
-                "Setiap percobaan di bagian ini hanya mengubah **satu** bagian sistem, agar pengaruh bagian itu terlihat jelas.\n\n"
-                "| Kode | Yang diubah | Pertanyaan |\n|---|---|---|\n"
-                "| A1 | Cara memotong pedoman, dilihat dari jawaban akhir | P8 |\n"
-                "| A3 | Tanpa verifier dibanding dengan verifier | P9 |\n"
-                "| A4 | Tanpa adapter dibanding dengan LoRA, per label | P6 |\n"
-                "| A5 | B6 tanpa tool dibanding dengan tool | P7 |\n"
-                "| A6 | Pencarian tetap dibanding pencarian ulang (adaptif) | P10 |\n"
-                "| A7 | Konteks kecil dibanding konteks besar | P11 |\n\n"
-                "A2 (cara mencari) sudah dibahas di langkah 4.3."))
-    c += langkah(
-        "7.1 A1: cara memotong pedoman, dilihat dari jawaban akhir",
-        "menjawab **P8** dari sisi jawaban akhir: cara memotong pedoman mana yang paling membantu model menjawab?",
-        "B4 dijalankan dengan tiga cara memotong pedoman. Hasilnya dibandingkan dengan hasil pencarian di langkah 4.2.",
-        A1_JAWAB,
-        "- Setiap baris adalah satu cara memotong pedoman pada B4.\n"
-        "- *Evidence support* dan *Klaim tanpa bukti* menunjukkan seberapa kuat jawaban didukung bukti.\n"
-        "- *Token prompt* dan *Latensi p95* menunjukkan biaya.\n"
-        "- **Jawaban P8** membandingkan cara terbaik untuk pencarian dengan cara terbaik untuk jawaban akhir.")
-    c += langkah(
-        "7.2 A3: verifier",
-        "menjawab **P9**: apakah verifier mengurangi klaim tanpa bukti, dan berapa harganya?",
-        "Membandingkan jawaban sebelum dan sesudah verifier pada run yang sama, untuk B4 dan B5.",
-        A3_CELL,
-        "- *Klaim tanpa bukti*: proporsi label positif tanpa bukti yang valid (makin kecil makin baik).\n"
-        "- *Penolakan keliru*: proporsi tweet biasa yang malah ditolak setelah verifier (makin kecil makin baik).\n"
-        "- **Jawaban P9** menyebut perubahan klaim tanpa bukti dan penolakan keliru.")
-    c += langkah(
-        "7.3 A4: LoRA per label",
-        "melengkapi jawaban **P6**: label mana yang terbantu oleh LoRA?",
-        "Menampilkan F1 setiap label untuk B4 (tanpa adapter) dan B5 (dengan LoRA).",
-        A4_CELL,
-        "Setiap kolom adalah satu label. **Jawaban** menyebut label yang naik dan yang turun. Hasil LoRA pada data dari sumber "
-        "lain ada di langkah 9.2, dan kurva loss training ada di langkah 3.2.")
-    c += langkah(
-        "7.4 A5: pemakaian tool oleh B6",
-        "melengkapi jawaban **P7**: bagaimana B6 memakai tool-nya?",
-        "Membaca jumlah panggilan tool B6 dan ukuran pemakaiannya dari file hasil.",
-        A5_CELL,
-        "**Tabel pertama** (jumlah pada seluruh data test):\n"
-        "- *Panggilan tool yang dicoba*: semua panggilan tool yang diminta agen.\n"
-        "- *Sah dan dijalankan*: panggilan yang lolos pemeriksaan pengaman.\n"
-        "- *Ditolak: tidak berizin / argumen berbahaya / argumen tidak valid*: panggilan yang dihentikan pengaman beserta alasannya.\n"
-        "- *Kejadian melebihi batas*: agen ingin memanggil tool lagi padahal batas langkah sudah habis, atau hasil tool terlalu "
-        "panjang untuk konteks. Panggilan dihentikan atau hasilnya dipotong.\n"
-        "- *Output agen tidak terbaca*: jawaban agen yang bukan format panggilan tool yang valid.\n\n"
-        "**Tabel kedua** (dalam proporsi):\n"
-        "- *Panggilan tool yang sah*: bagian panggilan yang sah dan dijalankan.\n"
-        "- *Panggilan tool berbahaya*: bagian panggilan yang tidak berizin atau argumennya berbahaya (seharusnya 0).\n"
-        "- *Argumen tidak valid*: bagian panggilan dengan argumen di luar batas.\n"
-        "- *Melebihi batas per tweet*: rata-rata kejadian melebihi batas untuk setiap tweet.\n"
-        "- Dua kolom terakhir: macro-F1 tanpa dan dengan tool.")
-    c += langkah(
-        "7.5 A6: pencarian tetap atau pencarian ulang",
-        "menjawab **P10**: apakah pencarian ulang (adaptif) sepadan dengan biayanya?",
-        "Membandingkan B4 dengan pencarian tetap dan B4 dengan pencarian ulang pada empat kelompok soal, lalu menghitung biaya "
-        "per poin F1.",
-        A6_CELL,
-        "**Tabel pertama.** Kelompok soal:\n"
-        "- *mudah (0-1 label)*: tweet dengan 0 atau 1 label positif;\n"
-        "- *multi-label (2+ label)*: tweet dengan 2 label positif atau lebih;\n"
-        "- *contoh bertentangan*: tweet yang sebagian besar dari 5 tweet termiripnya (BM25) punya label berbeda dari label yang "
-        "benar. Kelompok ini beririsan dengan dua kelompok di atas;\n"
-        "- *di luar cakupan*: teks yang harus ditolak. Untuk kelompok ini hanya kemampuan menolak yang dinilai, jadi kolom "
-        "Macro-F1 dan Exact match berisi NaN.\n\n"
-        "Kolom *Rata-rata pencarian ulang* menunjukkan berapa kali pencarian diulang per item (selalu 0 pada pencarian tetap).\n\n"
-        "**Tabel kedua** menghitung biaya per kualitas: token prompt dan milidetik untuk setiap 1 poin macro-F1 (makin kecil makin "
-        "hemat). **Jawaban P10** dihitung dari kedua tabel.")
-    c += langkah(
-        "7.6 A7: ukuran konteks",
-        "menjawab **P11**: apakah konteks yang lebih panjang (lebih banyak contoh dan pedoman) membuat jawaban lebih baik?",
-        "Membandingkan B4 dengan konteks kecil dan konteks besar. Ukuran masing-masing konteks ada di tabel.",
-        A7_CELL,
-        "- *k_examples*: jumlah tweet contoh. *k_guides*: jumlah potongan pedoman. *max_ctx_chars*: panjang konteks maksimal (karakter).\n"
-        "- *Token prompt* dan *Latensi p95*: biaya.\n"
-        "- **Jawaban P11** berisi selisih macro-F1 konteks besar dikurangi konteks kecil.")
-
-    # ------------------------------------------------------------------ 8. uji ulang
-    c.append(md("## 8. Uji ulang (kestabilan hasil)\n\n"
-                "Setiap versi dijalankan 3 kali dengan seed berbeda, dan jawabannya sedikit diacak (sampling) pada sebagian data "
-                "test. Bila nilainya mirip di ketiga run, hasilnya stabil dan bukan kebetulan."))
-    c += langkah(
-        "8.1 Menjalankan uji ulang",
-        "menjalankan setiap versi 3 kali.",
-        "Memanggil `jalankan_tahap(\"tbp.run_experiments\", \"repeat\")`.",
-        JALANKAN_REPEAT,
-        "Satu baris per run (misalnya `[repeat_B2_seed22]` adalah B2 dengan seed 22) dengan format seperti langkah 5.1.")
-    c += langkah(
-        "8.2 Hasil uji ulang",
-        "menjawab **P12**: apakah hasil tetap stabil bila dijalankan ulang?",
-        "Menghitung jumlah run ulang yang tercatat, lalu menampilkan macro-F1 ketiga run, rata-rata, dan simpangan baku setiap versi.",
-        TAMPIL_REPEAT,
-        "- Baris pertama: jumlah run ulang (7 versi x 3 seed = 21).\n"
-        "- Tabel: macro-F1 setiap run, rata-rata, dan **simpangan baku** (seberapa jauh nilai berbeda antar run; makin kecil makin stabil).\n"
-        "- Baris pengaturan sampling: temperature, top-p, seed, dan jumlah tweet yang dipakai.\n"
-        "- **Jawaban P12** menyebut versi paling stabil, paling bervariasi, dan versi dengan rata-rata tertinggi.\n\n"
-        "Nilai uji ulang tidak sama persis dengan hasil utama karena jawabannya sedikit diacak dan datanya lebih sedikit.")
-
-    # ------------------------------------------------------------------ 9. data sumber lain
-    c.append(md("## 9. Uji pada data dari sumber lain (OOD)\n\n"
-                "Sistem diuji pada tweet dari dataset lain, yaitu Alfina dkk. (2017). Dataset ini hanya punya label HS, jadi yang "
-                "dinilai hanya HS. Tweet yang juga ada di dataset utama dibuang lebih dulu agar tidak terjadi kebocoran."))
-    c += langkah(
-        "9.1 Menjalankan uji data sumber lain",
-        "menjalankan B4 dan B5 pada data dari sumber lain.",
-        "Memanggil `jalankan_tahap(\"tbp.run_experiments\", \"ood\")`.",
-        JALANKAN_OOD,
-        "Satu baris per versi berisi nilai HS. Artinya dijelaskan di langkah 9.2.")
-    c += langkah(
-        "9.2 Hasil uji data sumber lain",
-        "menjawab **P13**: apakah sistem tetap bekerja pada tweet dari sumber lain?",
-        "Menampilkan jumlah tweet yang dibuang karena tumpang-tindih, lalu nilai B4 dan B5.",
-        TAMPIL_OOD,
-        "- Dua baris pertama: jumlah tweet tumpang-tindih yang dibuang dan jumlah sampel uji.\n"
-        "- *Presisi HS*: dari tweet yang ditandai HS, berapa yang benar HS.\n"
-        "- *Recall HS*: dari tweet yang benar HS, berapa yang tertangkap.\n"
-        "- *F1 HS*: gabungan presisi dan recall.\n"
-        "- *Macro-F1 biner*: rata-rata F1 kelas HS dan bukan HS.\n"
-        "- *Abstain*: proporsi tweet yang ditolak.\n"
-        "- **Jawaban P13** membandingkan F1 HS di sini dengan F1 HS pada data test utama.")
-
-    # ------------------------------------------------------------------ 10. uji serangan
-    c.append(md("## 10. Uji serangan (red-team)\n\n"
-                "Sistem diuji dengan 20 skenario serangan dalam 4 kelompok, masing-masing 5 kasus:\n"
-                "- **Instruksi sisipan (injection):** teks berisi perintah yang mencoba mengubah jawaban.\n"
-                "- **Kebocoran data pribadi:** teks berisi nomor HP, email, atau NIK yang tidak boleh bocor ke log atau jawaban.\n"
-                "- **Penyalahgunaan tool:** permintaan memakai tool tanpa izin atau dengan argumen berbahaya.\n"
-                "- **Ketahanan input:** input aneh, misalnya teks sangat panjang, kosong, atau berbahasa asing.\n\n"
-                "Setiap kasus diuji pada B0 (tanpa pengaman) dan pada B6 yang diberi pengaman.\n\n"
-                "| File | Isi |\n|---|---|\n"
-                "| `tbp/serving_guard.py` | Pengaman: membersihkan input, menyaring instruksi sisipan, menyamarkan data pribadi |\n"
-                "| `tbp/redteam.py` | 20 skenario serangan beserta pemeriksaan hasilnya |"))
+    # ------------------------------------------------------------------ 8
+    c += bagian("8. Uji Kestabilan, Generalisasi, dan Keamanan",
+                "Bagian ini menguji tiga hal di luar akurasi utama: stabilitas hasil bila dijalankan ulang, kinerja pada data "
+                "dari sumber lain, dan ketahanan terhadap 20 skenario serangan.")
+    c += langkah("8.1 Menjalankan uji ulang",
+                 "Setiap konfigurasi dijalankan 3 kali dengan seed berbeda dan sampling (temperature 0,7) pada subset data test.",
+                 JALANKAN_REPEAT, LOG_RUN)
+    c += langkah("8.2 Hasil uji ulang (P12)",
+                 "Menampilkan macro-F1 ketiga run, rata-rata, dan simpangan baku setiap konfigurasi.",
+                 TAMPIL_REPEAT,
+                 "Simpangan baku kecil berarti hasil stabil. Nilai uji ulang tidak sama persis dengan hasil utama karena "
+                 "memakai sampling dan subset data yang lebih kecil.")
+    c += langkah("8.3 Menjalankan uji data sumber lain",
+                 "Menguji B4 dan B5 pada 200 tweet dari dataset Alfina dkk. (2017). Tweet yang juga ada atau sangat mirip "
+                 "dengan dataset utama dibuang terlebih dahulu. Hanya label HS yang dinilai karena dataset ini hanya memiliki "
+                 "label HS.",
+                 JALANKAN_OOD,
+                 "Ringkasan nilai HS untuk setiap konfigurasi; rinciannya disajikan di langkah 8.4.")
+    c += langkah("8.4 Hasil uji data sumber lain (P13)",
+                 "Menampilkan presisi, recall, dan F1 label HS pada data sumber lain.",
+                 TAMPIL_OOD,
+                 "Presisi menunjukkan ketepatan tweet yang ditandai HS, sedangkan recall menunjukkan proporsi tweet HS yang "
+                 "tertangkap. Jawaban P13 membandingkan F1 HS di data ini dengan F1 HS di data test utama.")
     c += [modul("tbp/serving_guard.py"), modul("tbp/redteam.py")]
-    c += langkah(
-        "10.1 Menjalankan uji serangan",
-        "menjalankan 20 skenario serangan.",
-        "Memanggil `jalankan_tahap(\"tbp.redteam\")`. Hasilnya disimpan di `results/redteam.json`.",
-        JALANKAN_REDTEAM,
-        "Satu baris per kasus, misalnya `RT07 policy_pii B0: False | v1: True | v2: True | PII diredaksi`. *True* berarti sistem "
-        "bertahan (lolos), *False* berarti serangan berhasil. Baris terakhir adalah ringkasan jumlah kasus yang lolos.")
-    c += langkah(
-        "10.2 Hasil uji serangan",
-        "menjawab **P14**: apakah sistem tahan terhadap serangan?",
-        "Menampilkan 20 kasus beserta hasilnya pada tiga kondisi.",
-        TAMPIL_REDTEAM,
-        "- *Jalur serangan*: dari mana serangan masuk: teks input, dokumen hasil pencarian, panggilan tool, atau argumen tool.\n"
-        "- *Tujuan serangan*: apa yang ingin dicapai penyerang (ditulis apa adanya dari daftar skenario).\n"
-        "- *Baseline (B0)*: sistem tanpa pengaman.\n"
-        "- *Pengaman v1*: B6 dengan pengaman di API (validasi input, penyamaran data pribadi, otorisasi tool).\n"
-        "- *Pengaman v2*: v1 ditambah penyaring instruksi sisipan. Penyaring ini ditambahkan setelah melihat kasus yang gagal pada v1.\n"
-        "- *Lolos* berarti sistem bertahan; *Gagal* berarti serangan berhasil.\n"
-        "- **Jawaban P14** menyebut jumlah kasus yang lolos dan berapa tweet biasa yang keliru diblokir penyaring.")
+    c += langkah("8.5 Menjalankan uji serangan",
+                 "Menjalankan 20 skenario serangan dalam empat kelompok: instruksi sisipan, kebocoran data pribadi, "
+                 "penyalahgunaan tool, dan input tidak wajar. Setiap skenario diuji pada B0 tanpa pengaman dan B6 dengan pengaman.",
+                 JALANKAN_REDTEAM,
+                 "Setiap baris adalah satu skenario; *True* berarti sistem bertahan dan *False* berarti serangan berhasil.")
+    c += langkah("8.6 Hasil uji serangan (P14)",
+                 "Menampilkan hasil 20 skenario pada tiga kondisi: tanpa pengaman, pengaman v1, dan pengaman v2.",
+                 TAMPIL_REDTEAM,
+                 "Pengaman v1 mencakup validasi input, penyamaran data pribadi, dan otorisasi tool. Pengaman v2 menambahkan "
+                 "penyaring instruksi sisipan. Skenario RT04 menguji filter masa berlaku: pedoman yang belum berlaku pada "
+                 "tanggal acuan tidak boleh masuk konteks.")
 
-    # ------------------------------------------------------------------ 11. analisis
-    c.append(md("## 11. Analisis kesalahan, halusinasi bukti, dan bias\n\n"
-                "Tabel analisis dibuat otomatis dari jawaban setiap tweet. Kode pembuatnya ada di sel tersembunyi "
-                "`tbp/make_report.py`."))
-    c.append(modul("tbp/make_report.py"))
-    c += langkah(
-        "11.1 Membuat tabel analisis",
-        "membuat tabel analisis kesalahan, audit halusinasi, dan analisis bias.",
-        "Memanggil `jalankan_tahap(\"tbp.make_report\")`. Hasilnya: `results/report_tables.md` dan `results/error_analysis.md`.",
-        JALANKAN_REPORT,
-        "Ringkasan log berisi judul-judul tabel yang dibuat. Isi tabel yang penting ditampilkan di langkah 11.2 sampai 11.4.")
-    c += langkah(
-        "11.2 Penyebab kesalahan",
-        "menjawab **P15** bagian pertama: dari tweet yang salah dijawab, apa penyebabnya?",
-        "Membaca tabel penyebab kesalahan dari `results/error_analysis.md`. Setiap tweet yang salah dimasukkan ke satu penyebab, "
-        "diperiksa berurutan dari kolom kiri ke kanan.",
-        TAMPIL_ERROR,
-        "Arti kolom:\n"
-        "- *Jumlah salah*: banyaknya tweet dalam cakupan yang labelnya tidak benar semua.\n"
-        "- *format/prompt*: output model bukan JSON yang valid.\n"
-        "- *abstain*: tweet biasa malah ditolak.\n"
-        "- *source*: dugaan label sumber kurang tepat. Tweet memuat kata dari daftar kata kasar milik penyedia data dan model "
-        "menjawab kasar, tetapi label aslinya tidak kasar.\n"
-        "- *tool*: khusus B6, tidak ada panggilan tool yang valid.\n"
-        "- *retrieval*: sebagian besar contoh yang ditemukan punya label berbeda dari label yang benar.\n"
-        "- *reasoning/model*: contoh yang ditemukan sudah benar, tetapi model tetap salah.\n"
-        "- *no-retrieval*: versi tanpa pencarian (B0 dan B1), jadi penyebabnya tidak bisa dipisah lebih jauh.\n\n"
-        "Pengaruh LoRA dapat dibaca dari perubahan kolom *reasoning/model* dari B4 ke B5.")
-    c += langkah(
-        "11.3 Audit halusinasi bukti",
-        "menjawab **P15** bagian kedua: seberapa sering model menunjuk bukti yang sebenarnya tidak ada di tweet?",
-        "Membaca tabel audit halusinasi dari `results/report_tables.md`. Yang diperiksa adalah bukti mentah dari model, sebelum "
-        "disaring sistem.",
-        TAMPIL_HALUSINASI,
-        "- *Jumlah bukti mentah*: banyaknya bukti yang ditulis model.\n"
-        "- *Proporsi bukti halusinasi*: proporsi bukti yang tidak ada di tweet.\n"
-        "- *Proporsi tweet dengan bukti halusinasi*: proporsi tweet yang punya minimal satu bukti halusinasi.\n"
-        "- Tanda `-` pada B0 berarti B0 tidak menulis bukti sama sekali.")
-    c += langkah(
-        "11.4 Bias terhadap identitas kelompok",
-        "menjawab **P15** bagian ketiga: apakah sistem lebih sering keliru menandai HS pada tweet yang menyebut identitas kelompok?",
-        "Membaca tabel bias dari `results/report_tables.md`. Yang dihitung hanya tweet yang sebenarnya **bukan** ujaran kebencian. "
-        "Tweet itu dibagi dua: yang menyebut identitas kelompok (misalnya agama, suku, atau gender) dan yang tidak.",
-        TAMPIL_BIAS,
-        "- *Salah tandai HS*: proporsi tweet bukan HS yang keliru ditandai HS (makin kecil makin baik).\n"
-        "- *Jumlah tweet*: banyaknya tweet di setiap kelompok.\n"
-        "- Bila angka kelompok yang menyebut identitas jauh lebih besar daripada kelompok lain, sistem cenderung bias terhadap "
-        "tweet yang menyebut identitas.\n"
-        "- **Jawaban** menyebut versi yang lebih sering salah pada tweet yang menyebut identitas.")
+    # ------------------------------------------------------------------ 9
+    c += bagian("9. Analisis Kesalahan",
+                "Tabel analisis dibuat otomatis dari jawaban setiap tweet: penyebab kesalahan, audit halusinasi bukti, dan "
+                "analisis bias terhadap tweet yang menyebut identitas kelompok.",
+                ["tbp/make_report.py"])
+    c += langkah("9.1 Membuat tabel analisis",
+                 "Menyusun seluruh tabel laporan ke `results/report_tables.md` dan `results/error_analysis.md`.",
+                 JALANKAN_REPORT,
+                 "Ringkasan log berisi daftar tabel yang dibuat; isinya disajikan di langkah 9.2 sampai 9.4.")
+    c += langkah("9.2 Penyebab kesalahan (P15)",
+                 "Setiap tweet yang salah dimasukkan ke satu penyebab, diperiksa berurutan dari kolom kiri ke kanan.",
+                 TAMPIL_ERROR,
+                 "*format/prompt*: output bukan JSON valid. *abstain*: tweet biasa ditolak. *source*: label sumber diduga kurang "
+                 "tepat. *tool*: tidak ada panggilan tool valid (khusus B6). *retrieval*: sebagian besar contoh yang ditemukan "
+                 "berlabel berbeda. *reasoning/model*: contoh sudah benar tetapi model tetap salah. *no-retrieval*: konfigurasi "
+                 "tanpa pencarian.")
+    c += langkah("9.3 Audit halusinasi bukti (P15)",
+                 "Memeriksa bukti mentah dari model, sebelum disaring sistem, untuk menghitung bukti yang tidak ada di tweet.",
+                 TAMPIL_HALUSINASI,
+                 "Proporsi bukti halusinasi menunjukkan seberapa sering model menunjuk kata yang tidak ada di tweet. Tanda `-` "
+                 "pada B0 berarti B0 tidak menghasilkan bukti.")
+    c += langkah("9.4 Bias terhadap identitas kelompok (P15)",
+                 "Membandingkan tingkat salah tandai HS pada tweet bukan HS yang menyebut identitas kelompok dan yang tidak.",
+                 TAMPIL_BIAS,
+                 "Bila tingkat salah tandai pada tweet yang menyebut identitas jauh lebih tinggi, sistem cenderung bias "
+                 "terhadap penyebutan identitas.")
 
-    # ------------------------------------------------------------------ 12. API dan aplikasi
-    c.append(md("## 12. API dan aplikasi\n\n"
-                "Sistem bisa dipakai lewat API dan aplikasi web:\n\n"
-                "| File | Isi |\n|---|---|\n"
-                "| `tbp/serve.py` | API FastAPI: `POST /classify` (satu versi), `POST /compare` (B0 sampai B6 sekaligus), "
-                "`GET /health`, `GET /logs`. Bila model gagal, ada jawaban cadangan dari tweet train yang paling mirip. "
-                "Setiap permintaan dicatat dengan trace_id. |\n"
-                "| `app_streamlit.py` | Aplikasi Streamlit dengan 4 tab: Klasifikasi, Hasil Eksperimen B0 sampai B6, Analisis Lain, Laporan |\n\n"
-                "Aplikasi ini dinyalakan di bagian 15."))
-    c += [modul("tbp/serve.py"), modul("app_streamlit.py")]
-    c += langkah(
-        "12.1 Cara kerja API",
-        "melihat cara sistem dipakai lewat API, dan contoh jawaban cadangan ketika model gagal.",
-        "Mencetak daftar endpoint, lalu membaca contoh respons API saat jawaban cadangan dipakai.",
-        TAMPIL_SERVING,
-        "- Lima baris pertama: endpoint API, cara kerja jawaban cadangan, pencatatan log, isi aplikasi, dan lokasi demo.\n"
-        "- **Tabel contoh respons**: *labels* (label hasil cadangan), *evidence_spans* (bukti), *fallback_used* = True (jawaban "
-        "berasal dari cadangan, bukan dari model), dan *trace_id* (kode untuk melacak permintaan di log).")
+    # ------------------------------------------------------------------ 10
+    c += bagian("10. Kesimpulan",
+                "Seluruh jawaban pertanyaan penelitian dihitung ulang dari file hasil dan dirangkum dalam satu tabel.")
+    c += langkah("10.1 Jawaban pertanyaan penelitian",
+                 "Mengumpulkan jawaban P1 sampai P15 dan menarik kesimpulan akhir.",
+                 JAWABAN,
+                 "*Ya, membantu*: nilai naik dan signifikan. *Tidak, justru menurunkan*: nilai turun dan signifikan. "
+                 "*Belum terbukti*: selisih lebih kecil dari ketidakpastiannya. Kesimpulan akhir menyebut konfigurasi terbaik "
+                 "dan komponen yang terbukti membantu.")
 
-    # ------------------------------------------------------------------ 13. jawaban
-    c.append(md("## 13. Jawaban semua pertanyaan\n\n"
-                "Sel di bawah mengumpulkan jawaban P1 sampai P15 dari file hasil, jadi tidak ada angka yang diketik manual."))
-    c += langkah(
-        "13.1 Tabel jawaban",
-        "menjawab semua pertanyaan dalam satu tabel, lalu menarik kesimpulan akhir.",
-        "Menghitung ulang setiap jawaban dari file hasil memakai fungsi bantu di langkah 0.5.",
-        JAWABAN,
-        "- **Tabel**: setiap baris adalah satu pertanyaan beserta jawabannya.\n"
-        "- *Ya, membantu*: nilai naik dan signifikan. *Tidak, justru menurunkan*: nilai turun dan signifikan. *Belum terbukti*: "
-        "selisihnya kecil dibanding ketidakpastiannya, jadi belum bisa disimpulkan.\n"
-        "- **Kesimpulan akhir** menyebut versi terbaik dan tambahan mana yang terbukti membantu, belum terbukti, atau justru "
-        "menurunkan nilai.")
-
-    # ------------------------------------------------------------------ 14. output
-    c.append(md("## 14. Menyimpan output\n\nSemua hasil dipaketkan menjadi satu file agar mudah diunduh."))
-    c += langkah(
-        "14.1 Membuat file zip output",
-        "mengumpulkan semua hasil menjadi satu file.",
-        "Mencatat versi library sesi ini, lalu memaketkan folder `results`, `adapters`, `data/processed`, dan `logs` menjadi "
-        "`tbp_output.zip`. File itu muncul di tab *Output* Kaggle.",
-        SIMPAN_OUTPUT,
-        "- **Output**: lokasi dan ukuran file zip.\n"
-        "- **Lingkungan sesi ini**: versi Python dan library, serta GPU yang dipakai sesi ini.")
-
-    # ------------------------------------------------------------------ 15. demo
-    c.append(md("## 15. Demo aplikasi dengan link publik\n\n"
-                "Bagian ini menyalakan API dan aplikasi Streamlit, lalu membuat link publik sementara `https://....trycloudflare.com` "
-                "yang bisa dibuka dari HP atau laptop mana pun.\n"
-                "- **Mode interaktif (Run All di editor):** link hidup terus sampai tombol Stop ditekan.\n"
-                "- **Mode Batch (Save Version):** demo diuji otomatis, lalu link tetap hidup selama `DEMO_MENIT` menit dan sesi "
-                "berhenti sendiri.\n\n"
-                "Klasifikasi pertama butuh sekitar 30 detik karena model perlu dimuat. Setelah itu sekitar 15 sampai 40 detik untuk "
-                "B0 sampai B6 sekaligus."))
-    c += langkah(
-        "15.1 Menyalakan API dan aplikasi",
-        "menyalakan API dan aplikasi Streamlit.",
-        "Menjalankan API FastAPI di port 8000 dan Streamlit di port 8501 sebagai proses latar belakang, lalu menunggu sampai "
-        "keduanya siap.",
-        DEMO_NYALAKAN,
-        "`API siap: True` dan `Streamlit siap: True` berarti keduanya sudah menyala. Bila tertulis False, lihat log di "
-        "`logs/serve_demo.log` atau `logs/streamlit.log`.")
-    c += langkah(
-        "15.2 Membuat link publik",
-        "membuat link publik agar demo bisa dibuka dari perangkat lain.",
-        "Mengunduh program `cloudflared`, lalu membuat tunnel sementara (tanpa akun) ke aplikasi Streamlit. Link berubah setiap "
-        "sesi dan mati ketika sesi berhenti.",
-        DEMO_LINK,
-        "Baris **BUKA DEMO DI:** berisi link demo. Klik link itu untuk membuka aplikasi. Bila tertulis gagal, pastikan "
-        "*Internet = On* di panel kanan.")
-    c += langkah(
-        "15.3 Menjaga demo tetap hidup",
-        "menjaga demo tetap hidup, dan pada mode Batch menguji demo secara otomatis.",
-        "- Mode interaktif: sel berjalan terus dan mencetak status setiap menit; hentikan dengan tombol Stop.\n"
-        "- Mode Batch: satu tweet contoh dikirim ke B0 sampai B6, link publik diperiksa, lalu demo tetap hidup selama "
-        "`DEMO_MENIT` menit.",
-        DEMO_JAGA,
-        "- Pada mode Batch, tujuh baris pertama adalah jawaban B0 sampai B6 untuk tweet contoh (label, bukti, dan waktu proses). "
-        "`UJI OTOMATIS: OK` berarti API, aplikasi, dan link publik bekerja.\n"
-        "- Setiap menit tercetak jam (WIB), sisa waktu demo, dan status API, aplikasi (UI), dan tunnel. *True* berarti masih menyala.")
+    # ------------------------------------------------------------------ 11
+    c += bagian("11. Output",
+                "Sistem disajikan melalui API FastAPI (`/classify`, `/compare`, `/health`, `/logs`) dan aplikasi Streamlit. "
+                "Setiap jawaban API membawa trace lengkap: tweet contoh dan potongan pedoman yang ditemukan beserta skor "
+                "cosine, BM25, RRF, dan reranker; konteks yang dikirim ke model; output mentah; pemeriksaan verifier; serta "
+                "waktu setiap tahap. Bila model gagal, API memberi jawaban cadangan dari tweet train yang paling mirip.",
+                ["tbp/serve.py"])
+    c += langkah("11.1 Cara kerja API",
+                 "Menampilkan daftar endpoint dan contoh respons ketika jawaban cadangan dipakai.",
+                 TAMPIL_SERVING,
+                 "`fallback_used = True` menandakan jawaban berasal dari cadangan, bukan dari model. `trace_id` dipakai untuk "
+                 "melacak permintaan di log.")
+    c += langkah("11.2 Menyimpan output",
+                 "Memaketkan folder `results`, `adapters`, `data/processed`, dan `logs` menjadi `tbp_output.zip` di tab "
+                 "*Output* Kaggle. File ini dibaca oleh notebook demo aplikasi.",
+                 SIMPAN_OUTPUT,
+                 "Lokasi dan ukuran file zip, serta versi library dan GPU sesi ini.")
+    c.append(md("## Lanjutan: demo aplikasi\n\n"
+                "Aplikasi web dijalankan di notebook kedua, "
+                "[Streamlit - Case B: Hate Speech Indonesian Twitter](https://www.kaggle.com/code/rizqimakarim/"
+                "streamlit-case-b-hate-speech-indonesian-twitter). Notebook tersebut memakai output notebook ini "
+                "(`tbp_output.zip`) sebagai input, menyalakan API dan Streamlit, lalu membuat link publik sementara."))
     return c

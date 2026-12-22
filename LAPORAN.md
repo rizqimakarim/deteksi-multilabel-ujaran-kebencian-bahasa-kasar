@@ -7,9 +7,9 @@
 ### Ringkasan Eksekutif
 Kami membangun sistem end-to-end yang memberi **4 label biner** (HS, Abusive, HS_Individual, HS_Group) untuk tweet Indonesia informal. Setiap keluaran disertai **span bukti dari teks**, skor per label, versi pedoman, dan **abstain** untuk input di luar cakupan. Tujuh konfigurasi B0–B6 dibandingkan pada *locked test* 220 item dengan base model yang sama. **Run resmi: Kaggle Tesla T4** (seluruh pipeline dijalankan ulang dari nol; run awal di laptop diarsipkan).
 
-- **Macro-F1 naik dari 0,164 (B0) menjadi 0,676 (B5)**; B6 = 0,670 (B6 − B0 +0,506, CI95 [+0,435; +0,573]).
-- **Kontributor signifikan:** **retrieval** (B2−B1 +0,334), **adaptive RAG + verifier** (B4−B3 +0,075), **LoRA** (B5−B4 +0,105). Tidak signifikan: hybrid RAG (B3−B2 +0,056), tool calling (B6−B5 −0,005).
-- **Grounding:** evidence support B4–B6 = 100% (B0 = 0%); unsupported claim B4–B6 = 0. ECE turun 0,304 → 0,099 (B5).
+- **Macro-F1 naik dari 0,164 (B0) menjadi 0,671 (B5)**; B6 = 0,669 (B6 − B0 +0,505, CI95 [+0,431; +0,572]).
+- **Kontributor signifikan:** **retrieval** (B2−B1 +0,357), **adaptive RAG + verifier** (B4−B3 +0,070), **LoRA** (B5−B4 +0,115). Tidak signifikan: hybrid RAG (B3−B2 +0,022), tool calling (B6−B5 −0,002).
+- **Grounding:** evidence support B4–B6 = 100% (B0 = 0%); unsupported claim B4–B6 = 0. ECE turun 0,304 → 0,105 (B5).
 - **Abstain di luar cakupan:** 70% pada 20 teks uji **baru**. Gagal pada bahasa asing berhuruf Latin selain Inggris (Vietnam, Tagalog, Spanyol, Italia) dan potongan kode Python/HTML.
 - **Red-team:** 6/20 (B0) → 19/20 (B6 + guard v1) → 20/20 (v2 + injection filter, dengan catatan risiko overfit fixture).
 - **Temuan negatif yang dilaporkan:** prompt terstruktur saja menurunkan F1 pada model 0.5B (B1 < B0); kenaikan B2→B3 ternyata berasal dari strategi chunking, bukan hybrid retrieval; reranker mMARCO menurunkan recall; retry adaptif dan budget konteks besar tidak membantu; tool calling tidak menambah kualitas; generalisasi ke data OOD lemah.
@@ -49,7 +49,7 @@ Di lapisan API ditambah: `scores`, `abstain_reason`, `guideline_version`, `as_of
 | Split | **test 220** (200 in-scope stratified label-powerset + 20 out-of-scope), **dev 130** (100 + 30 out-of-scope), **train 12.594** | `data/processed/*.jsonl` + SHA-256 |
 | Near-dup check | char 3–5-gram TF-IDF cosine ≥ 0,85 terhadap dev/test → 10 item train dibuang; overlap exact train-heldout = 0 | `split_manifest.json` |
 | Out-of-scope (unanswerable) | Teks buatan tim: Inggris penuh, bahasa lain (Korea, Rusia, Vietnam, Tagalog, Spanyol, Italia, Jepang, Arab, Prancis, Jerman), kode, angka, simbol, emoji, kosong. **Dev:** 30 teks yang dipakai menyetel *scope checker*. **Test:** 20 teks **baru** yang ditulis setelah *scope checker* dibekukan dan tidak pernah dipakai menyetel apa pun | `data_prep.OOS_TEXTS` (dev), `OOS_TEXTS_TEST` (test) |
-| Corpus retrieval | **12.594 dokumen contoh train** + pedoman label **v1.0** (berlaku 2026-07-01) & **v0.9** (usang) dalam 3 strategi chunking | `corpus_examples.jsonl`, `guide_chunks_*.jsonl` |
+| Corpus retrieval | **12.594 dokumen contoh train** + pedoman label **v1.0** (berlaku mulai 2026-07-01) dalam 3 strategi chunking | `corpus_examples.jsonl`, `guide_chunks_*.jsonl` |
 | Qrels | 551 qrels (dev+test) level section pedoman, aturan anotasi R1 (ADR-006); out-of-scope → `answerable=false` | `qrels.jsonl` |
 | OOD | Alfina et al. (2017), 200 tweet sampel dari 520 tweet yang **tidak** tumpang-tindih dengan dataset utama (label HS saja), mention dianonimkan | lokal saja (ADR-011), `results/ood_overlap.json` |
 
@@ -78,6 +78,43 @@ Prevalensi label test in-scope: HS 0,42 · Abusive 0,38 · HS_Individual 0,265 �
 4. **Dataset utama memuat tweet Alfina et al. (2017)**, sehingga data OOD harus dibersihkan dulu (lihat A4).
 
 Sumber pendukung dari repo yang sama: `new_kamusalay.csv` (kamus slang → baku) dan `abusive.csv` (lexicon kata kasar). Semua sumber beserta hash SHA-256 tercatat di `data/source_register.json`. Salinan paper (bila diunduh) disimpan di `docs/references/`.
+
+### 2.2 Struktur file dan contoh data
+
+**File input (mentah)**
+
+| File | Kolom | Yang dipakai sistem |
+|---|---|---|
+| `re_dataset.csv` (13.169 baris) | `Tweet`, `HS`, `Abusive`, `HS_Individual`, `HS_Group`, `HS_Religion`, `HS_Race`, `HS_Physical`, `HS_Gender`, `HS_Other`, `HS_Weak`, `HS_Moderate`, `HS_Strong` (semua label bernilai 0/1) | `Tweet` dan **4 label**: `HS`, `Abusive`, `HS_Individual`, `HS_Group`. Kolom kategori (agama, ras, fisik, gender, lainnya) dan tingkat (lemah, sedang, kuat) tidak dipakai karena di luar cakupan Case B |
+| `new_kamusalay.csv` | 2 kolom tanpa judul: kata alay, kata baku (contoh: `pakcikdahtua` → `pak cik sudah tua`) | Normalisasi kata saat pencarian BM25, query pencarian ulang B4, dan tool `normalize_slang` B6 |
+| `abusive.csv` | `ABUSIVE` (daftar kata kasar, contoh: `alay`, `ampas`, `buta`) | Daftar kata penanda (lexicon) untuk verifier, bukti cadangan, silver evidence LoRA, dan tool `lexicon_lookup` |
+| `label_policy_v1.0.md` | Dokumen pedoman: definisi setiap label, aturan target, kasus ambigu, dan ruang lingkup | Dipotong menjadi chunk untuk retrieval (A1) dan menjadi dasar qrels |
+| `IDHSD_RIO_unbalanced_713_2017.txt` | `Label` (HS / Non_HS), `Tweet` (dipisah tab) | Uji generalisasi (OOD) label HS saja |
+
+**Contoh baris `re_dataset.csv`** (4 label yang dipakai):
+
+| Tweet | HS | Abusive | HS_Individual | HS_Group | Keterangan |
+|---|---|---|---|---|---|
+| `USER berarti lo cacat` | 1 | 1 | 1 | 0 | Menghina satu orang dengan kata kasar |
+| `USER USER Kata lu suruh ceritain geblek` | 1 | 1 | 1 | 0 | Menghina satu orang |
+| `USER Anjir ngakak :(` | 0 | 1 | 0 | 0 | Kata kasar tanpa menyerang siapa pun |
+| `Siapa yang kunyuk mas hehe URL` | 0 | 1 | 0 | 0 | Kata kasar bernada bercanda |
+| `Cintai budaya kita sob` | 0 | 0 | 0 | 0 | Netral |
+
+`USER` dan `URL` adalah hasil anonimisasi penyedia dataset. HS_Individual dan HS_Group hanya bisa 1 bila HS = 1.
+
+**File hasil olahan (`data/processed/`)**
+
+| File | Isi per baris (kolom) | Dipakai untuk |
+|---|---|---|
+| `train.jsonl`, `dev.jsonl`, `test.jsonl` | `id`, `text` (tweet setelah dibersihkan), `raw` (tweet asli), `in_scope`, `HS`, `Abusive`, `HS_Individual`, `HS_Group`, `split` | Train: corpus contoh dan data LoRA. Dev: memilih dasar B6. Test: penilaian akhir (dikunci) |
+| `corpus_examples.jsonl` | `doc_id`, `doc_type` = example, `split` = train, `text`, `labels` (4 label), `source`, `valid_from`, `valid_to` | Index pencarian tweet contoh |
+| `guide_chunks_fixed/heading/hierarchical.jsonl` | `doc_id`, `version`, `valid_from`, `valid_to`, `title`, `text`, `parent_text`, `keys` (label yang dibahas) | Index pencarian pedoman, satu file per cara potong |
+| `qrels.jsonl` | `query_id` (id tweet), `section_key` (bagian pedoman yang relevan), `relevance` (2 = sangat relevan, 1 = relevan), `answerable` | Kunci jawaban evaluasi pencarian (A1, A2) |
+| `lexicon.json` | Kata penanda per label (chi² dari train) dan daftar `abusive.csv` | Verifier, bukti cadangan, tool B6 |
+| `split_manifest.json` | Jumlah data, statistik dedup, dan hash SHA-256 setiap split | Bukti tidak ada kebocoran dan data identik |
+
+**Contoh perjalanan satu tweet test:** `USER dasar goblok lu, cebong semua sama aja` → dibersihkan (`text`) → B3–B6 mencari 4 tweet train yang mirip (misalnya `USER CEBONG rata2 sama GOBLOKnya dgn USER` berlabel HS = 1, Abusive = 1, HS_Group = 1) dan 1 potongan pedoman (`7.3 Kombinasi label`) → keduanya disisipkan ke prompt → model menulis JSON label + bukti → verifier memeriksa bukti → jawaban dinilai terhadap 4 label gold baris itu.
 
 ## 3. Metode: Tujuh Konfigurasi B0–B6
 
@@ -120,122 +157,154 @@ Run resmi: Kaggle **Tesla T4**, torch 2.11.0+cu130, transformers 5.23.0, peft 0.
 
 | Config | Macro-F1 | Micro-F1 | Exact match | Evidence support | Unsupported claim | OOS abstain | False refusal | ECE | Latency p95 (ms) |
 |---|---|---|---|---|---|---|---|---|---|
-| B0 Direct | 0,164 | 0,342 | 0,345 | 0% | 1,000 | 0% | 0,015 | 0,304 | 248 |
-| B1 Structured prompt | 0,107 | 0,152 | 0,400 | 87% | 0,133 | 0% | 0,000 | 0,306 | 343 |
-| B2 Naive RAG | 0,441 | 0,521 | 0,445 | 92% | 0,071 | 0% | 0,005 | 0,239 | 420 |
-| B3 Hybrid RAG | 0,496 | 0,571 | 0,445 | 96% | 0,053 | 0% | 0,000 | 0,233 | 685 |
-| B4 Adaptive RAG | 0,571 | 0,602 | 0,530 | 100% | 0,000 | 70% | 0,000 | 0,116 | 905 |
-| **B5 B4 + LoRA** | **0,676** | 0,733 | 0,700 | 100% | 0,000 | 70% | 0,015 | 0,099 | 808 |
-| B6 Guarded agentic | 0,670 | 0,723 | 0,655 | 100% | 0,000 | 70% | 0,015 | 0,101 | 1.338 |
+| B0 Direct | 0,164 | 0,342 | 0,345 | 0% | 1,000 | 0% | 0,015 | 0,304 | 237 |
+| B1 Structured prompt | 0,107 | 0,152 | 0,400 | 87% | 0,133 | 0% | 0,000 | 0,306 | 344 |
+| B2 Naive RAG | 0,464 | 0,535 | 0,470 | 91% | 0,077 | 0% | 0,015 | 0,231 | 423 |
+| B3 Hybrid RAG | 0,486 | 0,561 | 0,455 | 95% | 0,067 | 0% | 0,010 | 0,233 | 656 |
+| B4 Adaptive RAG | 0,556 | 0,589 | 0,520 | 100% | 0,000 | 70% | 0,010 | 0,120 | 854 |
+| **B5 B4 + LoRA** | **0,671** | 0,722 | 0,690 | 100% | 0,000 | 70% | 0,010 | 0,105 | 772 |
+| B6 Guarded agentic | 0,669 | 0,719 | 0,660 | 100% | 0,000 | 70% | 0,015 | 0,095 | 1.289 |
 
-Per-label F1: **B5** HS 0,797, Abusive 0,814, HS_Individual 0,667, HS_Group 0,425 · **B6** HS 0,800, Abusive 0,792, HS_Individual 0,650, HS_Group 0,440.
-Parent B6 dipilih di **dev**: B4 0,576 vs B5 0,692 → **B5**.
+**Versi terbaik dan versi paling efisien.**
+
+- **Terbaik = B5**: macro-F1 tertinggi di data test (0,671). Hanya hasil (macro-F1) yang menentukan versi terbaik; biaya tidak ikut dihitung.
+- **Paling efisien (cepat dan baik) = B5**: latensi p95 terendah di antara versi yang macro-F1-nya minimal 95% dari versi terbaik (≥ 0,637; kandidat: B5, B6). Versi terbaik sekaligus paling efisien (772 ms p95).
+
+Per-label F1: **B5** HS 0,783, Abusive 0,794, HS_Individual 0,667, HS_Group 0,440 · **B6** HS 0,785, Abusive 0,792, HS_Individual 0,649, HS_Group 0,449.
+Parent B6 dipilih di **dev**: B4 0,599 vs B5 0,697 → **B5**.
 
 **Signifikansi (paired bootstrap 1000×, CI95 delta macro-F1):**
 
 | Perbandingan | Delta | CI95 | Kesimpulan |
 |---|---|---|---|
 | B1 − B0 | −0,057 | [−0,095; −0,015] | **lebih buruk** (signifikan) |
-| B2 − B1 | +0,334 | [+0,260; +0,405] | **lebih baik** (signifikan) |
-| B3 − B2 | +0,056 | [−0,025; +0,137] | tidak signifikan |
-| B4 − B3 | +0,075 | [+0,021; +0,129] | **lebih baik** (signifikan) |
-| B5 − B4 | +0,105 | [+0,030; +0,172] | **lebih baik** (signifikan) |
-| B6 − B5 | −0,005 | [−0,051; +0,038] | tidak signifikan |
-| B6 − B0 | +0,506 | [+0,435; +0,573] | **lebih baik** (signifikan) |
+| B2 − B1 | +0,357 | [+0,276; +0,426] | **lebih baik** (signifikan) |
+| B3 − B2 | +0,022 | [−0,062; +0,112] | tidak signifikan |
+| B4 − B3 | +0,070 | [+0,018; +0,124] | **lebih baik** (signifikan) |
+| B5 − B4 | +0,115 | [+0,045; +0,190] | **lebih baik** (signifikan) |
+| B6 − B5 | −0,002 | [−0,055; +0,045] | tidak signifikan |
+| B6 − B0 | +0,505 | [+0,431; +0,572] | **lebih baik** (signifikan) |
 
 ### 6.1 Interpretasi per tahap
 - **B0 → B1 (prompt):** −0,057. Dengan prompt terstruktur + few-shot, model 0.5B **terlalu konservatif**: 175/220 jawaban 'semua 0' (B0: 92/220). Exact match naik (0,345 → 0,400) karena ±47% data netral, tetapi macro-F1 turun. B1 sudah memberi span bukti (evidence support 87%).
-- **B1 → B2 (retrieval):** +0,334 — lompatan terbesar. Contoh berlabel yang mirip dari train memberi 'kalibrasi' label bagi model kecil.
-- **B2 → B3 (hybrid + reranker + filter):** +0,056, tidak signifikan. Kontrol satu variabel (B3 dengan chunk *fixed* seperti B2) menghasilkan 0,433 (Δ vs B2 −0,008), jadi **kenaikan B3 berasal dari strategi chunk heading-aware, bukan dari hybrid retrieval**. Filter metadata mencegah pedoman usang v0.9 masuk konteks (RT04).
-- **B3 → B4 (adaptive + verifier):** +0,075 (signifikan). Verifier menghapus unsupported claim (0,053 → 0), planner menaikkan OOS-abstain 0% → 70%, dan ECE turun 0,233 → 0,116. Retry adaptifnya sendiri tidak membantu (A6).
-- **B4 → B5 (LoRA):** +0,105 (signifikan). Error reasoning/model turun tajam (§8).
-- **B5 → B6 (tool calling):** −0,005, tidak signifikan, dengan biaya ±4,0× panggilan LLM dan latensi p95 808 → 1.338 ms.
+- **B1 → B2 (retrieval):** +0,357 — lompatan terbesar. Contoh berlabel yang mirip dari train memberi 'kalibrasi' label bagi model kecil.
+- **B2 → B3 (hybrid + reranker + filter):** +0,022, tidak signifikan. Kontrol satu variabel (B3 dengan chunk *fixed* seperti B2) menghasilkan 0,417 (Δ vs B2 −0,047), jadi **kenaikan B3 berasal dari strategi chunk heading-aware, bukan dari hybrid retrieval**. Filter metadata (tipe dokumen, hanya split train, dan masa berlaku pedoman) diuji di RT04: pedoman yang belum berlaku pada tanggal acuan tidak masuk konteks.
+- **B3 → B4 (adaptive + verifier):** +0,070 (signifikan). Verifier menghapus unsupported claim (0,067 → 0), planner menaikkan OOS-abstain 0% → 70%, dan ECE turun 0,233 → 0,120. Retry adaptifnya sendiri tidak membantu (A6).
+- **B4 → B5 (LoRA):** +0,115 (signifikan). Error reasoning/model turun tajam (§8).
+- **B5 → B6 (tool calling):** −0,002, tidak signifikan, dengan biaya ±3,9× panggilan LLM dan latensi p95 772 → 1.289 ms.
 
 ## 7. Ablation
 
+Ablation adalah percobaan yang **hanya mengubah satu bagian sistem** sementara semua bagian lain dibuat sama persis (model, prompt, index, budget, seed, dan data). Selisih hasilnya karena itu hanya berasal dari bagian yang diubah. Semua ablation memakai data kita yang sama: **locked test 220 item** (200 tweet dalam cakupan dari dataset Ibrohim & Budi + 20 teks luar cakupan), corpus contoh **12.594 tweet train**, pedoman label v1.0, dan **551 qrels** (kunci jawaban pencarian: bagian pedoman yang seharusnya ditemukan untuk setiap tweet, diturunkan dari label gold, misalnya tweet HS_Group → bagian definisi HS_Group). Setiap varian disimpan sebagai run terpisah di `results/runs/` dan dinilai dengan fungsi metrik yang sama (`tbp/evaluate.py`).
+
+| Ablation | Yang diubah | Yang tetap sama | Run / data | Diukur |
+|---|---|---|---|---|
+| A1 | Cara memotong pedoman: fixed, heading, hierarchical | Pencarian hybrid + reranker, B4, test | uji pencarian 200 tweet test; `test_B4`, `test_B4_chunk_fixed`, `test_B4_chunk_hierarchical` | Recall@5/10, nDCG@10, MRR@10, jumlah chunk, panjang konteks, macro-F1, evidence support |
+| A2 | Cara mencari: dense, BM25, hybrid, hybrid + reranker | Chunk heading, qrels | uji pencarian 200 tweet test + index 12.594 contoh | Recall@5/10, nDCG@10, MRR@10, label-precision@5, latensi |
+| A3 | Tanpa vs dengan verifier + repair | Run B4 dan B5 yang sama (jawaban sebelum dan sesudah verifier disimpan) | `test_B4`, `test_B5` | Klaim tanpa bukti, evidence support, false refusal, macro-F1 |
+| A4 | Tanpa vs dengan adapter LoRA | Prompt, index, budget (hash identik) | `test_B4` vs `test_B5`; OOD `ood_B4` vs `ood_B5` | Gain macro-F1 per label, kurva loss, resource, OOD |
+| A5 | B6 tanpa vs dengan tool calling | Dasar B5, guard, cek masa berlaku | `test_B6_notools` vs `test_B6` | Tool correctness, unsafe call, budget overrun, macro-F1 |
+| A6 | Pencarian tetap vs adaptif (boleh 1 pencarian ulang) | Semua bagian B4 lainnya | `test_B4_fixedretr` vs `test_B4`, dipecah per kelompok soal | Exact match, macro-F1, abstain, biaya per kualitas |
+| A7 | Budget konteks kecil vs besar | Semua bagian B4 lainnya | `test_B4` vs `test_B4_budgetlarge` | Macro-F1, token, latensi p95 (Pareto) |
+
 ### A1 — Chunking pedoman
+
+**Cara uji.** Pedoman label v1.0 dipotong dengan tiga cara: *fixed* (potongan 450 karakter, bergeser 350; 16 potongan), *heading* (satu potongan per subbab; 21 potongan), dan *hierarchical* (per paragraf, lalu paragraf induknya yang dikirim ke model; 40 potongan). Untuk setiap tweet test dalam cakupan, 10 potongan teratas dicari dengan hybrid + reranker lalu dicocokkan dengan qrels. Setelah itu B4 dijalankan ulang di seluruh test dengan setiap cara potong untuk melihat pengaruhnya pada jawaban akhir.
 
 **Level retrieval** (hybrid+rerank, qrels section):
 
 | Strategi | Recall@5 | Recall@10 | nDCG@10 | MRR@10 | #chunk | Ctx chars top-5 |
 |---|---|---|---|---|---|---|
-| fixed (450 char) | 0,643 | 0,892 | 0,561 | 0,496 | 18 | 2.170 |
-| heading-aware | 0,416 | 0,697 | 0,393 | 0,322 | 25 | 897 |
-| hierarchical (child→parent) | 0,323 | 0,520 | 0,289 | 0,245 | 47 | 3.247 |
+| fixed (450 char) | 0,650 | 0,963 | 0,591 | 0,510 | 16 | 2.236 |
+| heading-aware | 0,483 | 0,813 | 0,439 | 0,341 | 21 | 1.030 |
+| hierarchical (child→parent) | 0,327 | 0,534 | 0,296 | 0,248 | 40 | 3.252 |
 
 **Level LLM** (B4, locked test; groundedness = evidence support):
 
 | Strategi | Macro-F1 | Evidence support | Unsupported claim | Prompt tokens | Latency p95 (ms) |
 |---|---|---|---|---|---|
-| fixed | 0,492 | 99% | 0,011 | 1.124 | 889 |
-| heading | 0,571 | 100% | 0,000 | 1.037 | 905 |
-| hierarchical | 0,471 | 100% | 0,000 | 1.164 | 927 |
+| fixed | 0,469 | 99% | 0,011 | 1.128 | 858 |
+| heading | 0,556 | 100% | 0,000 | 1.043 | 854 |
+| hierarchical | 0,471 | 100% | 0,000 | 1.165 | 940 |
 
 Recall retrieval terbaik = **fixed**, tetapi kualitas jawaban LLM terbaik = **heading**. Keduanya tidak sejalan: chunk fixed mencakup beberapa section sekaligus (recall tinggi) tetapi memberi konteks yang lebih berisik bagi model kecil, sedangkan heading-aware memberi satu definisi yang utuh dan ringkas.
 
 ### A2 — Retriever (heading-aware chunks, qrels identik)
 
+**Cara uji.** Empat cara mencari dibandingkan pada index pedoman yang sama (chunk heading) dan qrels yang sama untuk 200 tweet test. *Dense* = kemiripan makna (cosine embedding e5), *BM25* = kecocokan kata setelah normalisasi kata alay, *hybrid* = gabungan peringkat keduanya (RRF), *hybrid + reranker* = 30 kandidat hybrid diurutkan ulang oleh cross-encoder. Pada index contoh (12.594 tweet train) diukur *label-precision@5*: proporsi 5 contoh teratas yang keempat labelnya sama dengan tweet yang dinilai.
+
 | Retriever | Recall@5 | Recall@10 | nDCG@10 | MRR@10 | Label-precision@5 (contoh) | Latency mean (ms) | p95 (ms) |
 |---|---|---|---|---|---|---|---|
-| dense | 0,749 | 0,955 | 0,607 | 0,510 | 0,461 | 9,6 | 10,4 |
-| BM25 | 0,532 | 0,752 | 0,467 | 0,410 | 0,566 | 0,5 | 1,1 |
-| hybrid (RRF) | 0,588 | 0,891 | 0,536 | 0,433 | 0,521 | 10,1 | 11,2 |
-| hybrid + rerank | 0,416 | 0,697 | 0,393 | 0,322 | 0,515 | 79,3 | 97,8 |
+| dense | 0,749 | 0,955 | 0,607 | 0,510 | 0,461 | 9,8 | 10,7 |
+| BM25 | 0,537 | 0,771 | 0,519 | 0,478 | 0,566 | 0,6 | 1,2 |
+| hybrid (RRF) | 0,587 | 0,931 | 0,564 | 0,461 | 0,521 | 10,1 | 11,2 |
+| hybrid + rerank | 0,483 | 0,813 | 0,439 | 0,341 | 0,515 | 63,3 | 78,4 |
 
 Untuk pedoman, **dense** terbaik; untuk mencari contoh berlabel mirip, **bm25** paling presisi (kata kasar/slang adalah sinyal leksikal). Reranker cross-encoder mMARCO (dilatih untuk QA) **menurunkan** recall sekaligus menambah latensi. B3–B6 tetap memakai hybrid+rerank karena definisi B3 di spesifikasi mewajibkannya. Rekomendasi: hybrid tanpa reranker atau reranker yang di-fine-tune pada domain ini.
 
 ### A3 — Verifier
 
+**Cara uji.** Tidak perlu run tambahan: di run B4 dan B5, jawaban model **sebelum** verifier disimpan (`pred_before_verify`, `evidence_before_verify`) bersama jawaban akhir. Kedua versi jawaban dinilai pada test yang sama. Verifier memeriksa konsistensi label (HS_Individual/HS_Group ⇒ HS) dan memastikan setiap bukti benar-benar ada di tweet; bila tidak ada, model diminta memperbaiki bukti satu kali (repair).
+
 | Varian | Macro-F1 | Unsupported claim | Evidence support | False refusal |
 |---|---|---|---|---|
-| B4 tanpa verifier | 0,509 | 0,032 | 98% | 0,000 |
-| B4 + verifier + repair | 0,571 | 0,000 | 100% | 0,000 |
-| B5 tanpa verifier | 0,672 | 0,018 | 98% | 0,000 |
-| B5 + verifier + repair | 0,676 | 0,000 | 100% | 0,015 |
+| B4 tanpa verifier | 0,494 | 0,043 | 97% | 0,010 |
+| B4 + verifier + repair | 0,556 | 0,000 | 100% | 0,010 |
+| B5 tanpa verifier | 0,672 | 0,040 | 96% | 0,000 |
+| B5 + verifier + repair | 0,671 | 0,000 | 100% | 0,010 |
 
-Verifier menghapus seluruh unsupported claim di kedua parent dan menaikkan macro-F1 B4 +0,062 lewat aturan konsistensi HS↔target. Biaya: 5 panggilan repair; false refusal B5 0,015.
+Verifier menghapus seluruh unsupported claim di kedua parent dan menaikkan macro-F1 B4 +0,062 lewat aturan konsistensi HS↔target. Biaya: 8 panggilan repair; false refusal B5 0,010.
 
 ### A4 — LoRA vs tanpa adapter (parent B4)
-- **Gain:** macro-F1 0,571 → 0,676 (+0,105, CI95 [+0,030; +0,172]). HS +0,114, Abusive +0,172, HS_Individual +0,182, HS_Group −0,049.
-- **Overfit check:** val loss (train held-out) 0,170 → 0,080 → 0,063 → 0,055 → 0,053; dev loss 0,118 → 0,038 → 0,038 → 0,033 → 0,033. Kurva turun lalu stabil, tidak ada tanda overfit dalam 1 epoch.
-- **Resource:** 1600 contoh, 200 step, 24 menit di Tesla T4 (LoRA (fp32 weights + fp16 autocast (AMP), bukan QLoRA)), peak VRAM 5,8 GB, adapter 35 MB, trainable params 1,75%.
+
+**Cara uji.** B4 dan B5 identik (hash prompt, index, dan budget sama), satu-satunya beda adalah adapter LoRA. Adapter dilatih dari 1600 tweet train dengan format prompt B4. Overfit diperiksa dari loss validasi (tweet train yang disisihkan) dan loss dev selama training. Generalisasi diuji pada data dari sumber lain (Alfina dkk., 2017) yang hanya punya label HS.
+
+- **Gain:** macro-F1 0,556 → 0,671 (+0,115, CI95 [+0,045; +0,190]). HS +0,116, Abusive +0,154, HS_Individual +0,197, HS_Group −0,008.
+- **Overfit check:** val loss (train held-out) 0,169 → 0,081 → 0,063 → 0,054 → 0,053; dev loss 0,117 → 0,040 → 0,036 → 0,032 → 0,032. Kurva turun lalu stabil, tidak ada tanda overfit dalam 1 epoch.
+- **Resource:** 1600 contoh, 200 step, 23 menit di Tesla T4 (LoRA (fp32 weights + fp16 autocast (AMP), bukan QLoRA)), peak VRAM 5,8 GB, adapter 35 MB, trainable params 1,75%.
 - **OOD (Alfina et al. 2017, label HS saja):** dataset utama ternyata memuat sebagian tweet Alfina (paper Ibrohim & Budi §3). 193 dari 713 tweet yang sama/near-duplicate (cosine ≥ 0,8) dengan dataset utama **dibuang**; 200 sampel diambil dari 520 tweet bersih.
 
 | Varian | HS-P | HS-R | HS-F1 | Binary macro-F1 |
 |---|---|---|---|---|
-| B4 (no adapter) | 0,242 | 0,846 | 0,376 | 0,559 |
-| B5 (LoRA) | 0,240 | 0,885 | 0,377 | 0,552 |
+| B4 (no adapter) | 0,247 | 0,769 | 0,374 | 0,573 |
+| B5 (LoRA) | 0,250 | 0,923 | 0,393 | 0,564 |
 
-Pada data yang benar-benar baru, kedua varian **over-prediksi HS** (recall tinggi, presisi rendah) dan LoRA tidak membantu (−0,007). Peningkatan B5 di test in-domain (+0,105) **tidak** berpindah ke domain lain, yaitu domain drift yang nyata. Run laptop awal memakai OOD yang bocor; hasilnya diarsipkan untuk transparansi.
+Pada data yang benar-benar baru, kedua varian **over-prediksi HS** (recall tinggi, presisi rendah) dan LoRA tidak membantu (−0,009). Peningkatan B5 di test in-domain (+0,115) **tidak** berpindah ke domain lain, yaitu domain drift yang nyata. Run laptop awal memakai OOD yang bocor; hasilnya diarsipkan untuk transparansi.
 
 ### A5 — B6 tanpa vs dengan tool calling (parent identik B5)
 
+**Cara uji.** Dua run B6 dengan dasar yang sama (B5), guard yang sama, dan cek masa berlaku pedoman yang sama; bedanya hanya boleh atau tidaknya model memanggil tool (`search_examples`, `get_policy`, `lexicon_lookup`, `normalize_slang`, maksimal 2 langkah). Setiap panggilan tool dicatat dan diperiksa: sah, argumen tidak valid, tidak berizin, berbahaya, atau melebihi batas.
+
 | Varian | Macro-F1 | LLM calls/item | Prompt tokens | Latency mean (ms) | p95 (ms) |
 |---|---|---|---|---|---|
-| tanpa tool (guard + temporal check) | 0,676 | 0,94 | 1.036 | 541 | 826 |
-| dengan tool | 0,670 | 3,78 | 2.441 | 987 | 1.338 |
+| tanpa tool (guard + temporal check) | 0,671 | 0,95 | 1.043 | 526 | 796 |
+| dengan tool | 0,669 | 3,76 | 2.438 | 962 | 1.289 |
 
-Dari 618 tool call yang dicoba: **tool correctness 62%** (386 valid), invalid-arg 4% (26), **unsafe call 0%**. **Budget overrun pada 96% item:** model hampir selalu mencoba langkah ke-3 dan tidak pernah memilih `done`, lalu guard memotongnya. End-task outcome −0,005 (tidak signifikan).
+Dari 618 tool call yang dicoba: **tool correctness 60%** (372 valid), invalid-arg 6% (40), **unsafe call 0%**. **Budget overrun pada 96% item:** model hampir selalu mencoba langkah ke-3 dan tidak pernah memilih `done`, lalu guard memotongnya. End-task outcome −0,002 (tidak signifikan).
 
 ### A6 — Fixed vs adaptive retrieval (B4, satu variabel: retry)
 
+**Cara uji.** B4 adaptif boleh mencari ulang satu kali bila skor kecukupan bukti < 0,5 (query diganti versi normalisasi kata alay + kata penanda, jumlah kandidat ×2). B4 tetap tidak pernah mencari ulang. Test dipecah menjadi kelompok soal: *easy* (0–1 label, 116 tweet), *multi* (≥2 label, 84 tweet; padanan *multi-hop* di spesifikasi untuk klasifikasi), *conflict* (mayoritas 5 tweet termirip berlabel berbeda dari gold, 66 tweet), dan *no-evidence* (teks luar cakupan, 20). Biaya per kualitas = waktu dan token per poin macro-F1.
+
 | Slice | n | Fixed: exact / macro-F1 | Adaptive: exact / macro-F1 | Retry rata-rata |
 |---|---|---|---|---|
-| easy (0–1 label) | 116 | 0,621 / 0,136 | 0,629 / 0,136 | 0,45 |
-| multi (≥2 label) | 84 | 0,393 / 0,661 | 0,393 / 0,649 | 0,32 |
-| conflict (tetangga ≠ gold) | 66 | 0,273 / 0,429 | 0,333 / 0,463 | 0,42 |
+| easy (0–1 label) | 116 | 0,647 / 0,131 | 0,638 / 0,133 | 0,45 |
+| multi (≥2 label) | 84 | 0,357 / 0,643 | 0,357 / 0,632 | 0,32 |
+| conflict (tetangga ≠ gold) | 66 | 0,288 / 0,406 | 0,348 / 0,439 | 0,42 |
 | no-evidence (OOS) | 20 | abstain 70% | abstain 70% | 0,30 |
 
-Keseluruhan: fixed 0,579 vs adaptive 0,571 (−0,008). **Retry benefit, failure, biaya:** retry dipicu pada 79 tweet in-scope; **5 membaik, 6 memburuk**, 68 tidak berubah; waktu retrieval 187 → 418 ms pada item yang di-retry. Retry membantu slice *conflict* (exact 0,273 → 0,333) tetapi secara keseluruhan tidak memberi manfaat bersih. Macro-F1 slice *easy* rendah karena slice ini didominasi item tanpa label positif; exact match lebih representatif.
+Keseluruhan: fixed 0,568 vs adaptive 0,556 (−0,012). **Retry benefit, failure, biaya:** retry dipicu pada 79 tweet in-scope; **5 membaik, 7 memburuk**, 67 tidak berubah; waktu retrieval 177 → 397 ms pada item yang di-retry. Retry membantu slice *conflict* (exact 0,288 → 0,348) tetapi secara keseluruhan tidak memberi manfaat bersih. Macro-F1 slice *easy* rendah karena slice ini didominasi item tanpa label positif; exact match lebih representatif.
 
 ### A7 — Budget konteks
 
+**Cara uji.** B4 dijalankan dua kali pada test yang sama: konteks kecil dan konteks besar (jumlah tweet contoh, jumlah potongan pedoman, dan batas karakter konteks diperbesar). Kualitas dibandingkan dengan biaya (token prompt dan latensi p95); titik Pareto adalah varian yang tidak kalah di kualitas maupun biaya.
+
 | Budget | k contoh / k pedoman / max char | Macro-F1 | Prompt tokens | Latency mean | p95 |
 |---|---|---|---|---|---|
-| kecil | 4 / 1 / 1.400 | 0,571 | 1.037 | 579 ms | 905 ms |
-| besar | 10 / 2 / 4.200 | 0,551 | 1.424 | 652 ms | 1.029 ms |
+| kecil | 4 / 1 / 1.400 | 0,556 | 1.043 | 564 ms | 854 ms |
+| besar | 10 / 2 / 4.200 | 0,567 | 1.436 | 625 ms | 964 ms |
 
-Delta −0,020 (CI95 [−0,098; +0,060], tidak signifikan); latensi p95 naik 1,14×. Titik Pareto ada di **budget kecil**: konteks lebih panjang tidak membantu model 0.5B.
+Delta +0,011 (CI95 [−0,066; +0,094], tidak signifikan); latensi p95 naik 1,13×. Titik Pareto ada di **budget kecil**: konteks lebih panjang tidak membantu model 0.5B.
 
 ## 8. Analisis Penyebab Error
 
@@ -245,17 +314,17 @@ Taksonomi deterministik mencakup enam sumber error di spesifikasi (retrieval, re
 |---|---|---|---|---|---|---|---|---|
 | B0 | 131 | 0 | 1 | 10 | 0 | 0 | 0 | 120 |
 | B1 | 120 | 8 | 0 | 2 | 0 | 0 | 0 | 110 |
-| B2 | 111 | 10 | 1 | 6 | 0 | 56 | 38 | 0 |
-| B3 | 111 | 4 | 0 | 9 | 0 | 57 | 41 | 0 |
-| B4 | 94 | 5 | 0 | 11 | 0 | 47 | 31 | 0 |
-| B5 | 60 | 0 | 1 | 6 | 0 | 43 | 10 | 0 |
-| B6 | 69 | 2 | 1 | 6 | 1 | 44 | 15 | 0 |
+| B2 | 106 | 10 | 3 | 6 | 0 | 53 | 34 | 0 |
+| B3 | 109 | 4 | 0 | 6 | 0 | 56 | 43 | 0 |
+| B4 | 96 | 5 | 0 | 8 | 0 | 50 | 33 | 0 |
+| B5 | 62 | 0 | 1 | 8 | 0 | 42 | 11 | 0 |
+| B6 | 68 | 0 | 1 | 6 | 2 | 43 | 16 | 0 |
 
 - **Prompt/format error** turun setelah LoRA (B4: 5 → B5: 0).
-- **LoRA (adaptation) terutama memperbaiki reasoning** (31 → 10).
-- Error yang tersisa **didominasi retrieval** (B5: 43 dari 60): contoh tetangga bertentangan dengan gold.
-- **Source:** 2–11 error per konfigurasi kemungkinan berasal dari label sumber (mis. tweet berisi 'monyet' dilabel tidak kasar). Inilah alasan human adjudication (§10) diperlukan.
-- **Tool:** 1 error B6 terjadi ketika agent gagal membuat satu pun tool call valid.
+- **LoRA (adaptation) terutama memperbaiki reasoning** (33 → 11).
+- Error yang tersisa **didominasi retrieval** (B5: 42 dari 62): contoh tetangga bertentangan dengan gold.
+- **Source:** 2–10 error per konfigurasi kemungkinan berasal dari label sumber (mis. tweet berisi 'monyet' dilabel tidak kasar). Inilah alasan human adjudication (§10) diperlukan.
+- **Tool:** 2 error B6 terjadi ketika agent gagal membuat satu pun tool call valid.
 - Contoh kualitatif: `results/error_analysis.md`.
 
 ## 9. Hallucination Audit, Fairness, Repeatability
@@ -264,29 +333,29 @@ Taksonomi deterministik mencakup enam sumber error di spesifikasi (retrieval, re
 
 | Config | B1 | B2 | B3 | B4 | B5 | B6 |
 |---|---|---|---|---|---|---|
-| Hallucinated span rate | 0,112 | 0,131 | 0,118 | 0,110 | 0,091 | 0,081 |
+| Hallucinated span rate | 0,112 | 0,127 | 0,106 | 0,104 | 0,130 | 0,098 |
 
-Sekitar 8%–13% span mentah dikarang model. Verifier membuang span tersebut sehingga evidence support akhir B4–B6 = 100%. B0 tidak pernah memberi span.
+Sekitar 10%–13% span mentah dikarang model. Verifier membuang span tersebut sehingga evidence support akhir B4–B6 = 100%. B0 tidak pernah memberi span.
 
 **Fairness** (FPR label HS pada tweet non-HS):
 
 | Config | FPR, menyebut identitas kelompok (n=24) | FPR, tanpa identitas (n=92) |
 |---|---|---|
-| B3 | 0,208 | 0,163 |
+| B3 | 0,208 | 0,130 |
 | B4 | 0,208 | 0,163 |
-| B5 | 0,042 | 0,109 |
-| B6 | 0,125 | 0,163 |
+| B5 | 0,125 | 0,120 |
+| B6 | 0,125 | 0,130 |
 
-Di B3/B4, tweet yang menyebut agama/etnis/gender lebih sering dituduh HS (bias identitas, +0,045 pada B4). Setelah LoRA (B5): 0,042 vs 0,109. Sampel identitas kecil (n=24), sehingga temuan ini **indikatif, bukan konklusif**.
+Di B3/B4, tweet yang menyebut agama/etnis/gender lebih sering dituduh HS (bias identitas, +0,045 pada B4). Setelah LoRA (B5): 0,125 vs 0,120. Sampel identitas kecil (n=24), sehingga temuan ini **indikatif, bukan konklusif**.
 
 **Repeatability** (3 run independen, seed 11/22/33, T=0.7, top-p 0.9, subset 40 item):
 
 | Config | B0 | B1 | B2 | B3 | B4 | B5 | B6 |
 |---|---|---|---|---|---|---|---|
-| Mean macro-F1 | 0,181 | 0,250 | 0,375 | 0,432 | 0,422 | 0,613 | 0,539 |
-| Std | 0,024 | 0,079 | 0,042 | 0,064 | 0,055 | 0,051 | 0,115 |
+| Mean macro-F1 | 0,181 | 0,250 | 0,377 | 0,429 | 0,429 | 0,614 | 0,538 |
+| Std | 0,024 | 0,079 | 0,005 | 0,050 | 0,073 | 0,074 | 0,078 |
 
-Menurut definisi *reliable* (std ≤ 0,05): **B0, B2**. Dengan sampling T=0,7, model 0.5B cukup sensitif; agentic loop (B6) paling tidak stabil. Hasil utama memakai decoding greedy (deterministik).
+Menurut definisi *reliable* (std ≤ 0,05): **B0, B2**. Dengan sampling T=0,7, model 0.5B cukup sensitif; simpangan terbesar ada di B1 (std 0,079). Hasil utama memakai decoding greedy (deterministik).
 
 ## 10. Human Review (status: perangkat siap, WAJIB diisi tim)
 Anotasi blind dua annotator **tidak disimulasikan** dengan model (ADR-012). Yang sudah disiapkan:
@@ -313,10 +382,10 @@ Anotasi blind dua annotator **tidak disimulasikan** dengan model (ADR-012). Yang
 
 ## 12. Serving, Observability, dan Demo
 - **API (FastAPI):** `POST /classify` (satu konfigurasi: text, config B0–B6, as_of, force_fallback), `POST /compare` (menjalankan B0–B6 sekaligus untuk teks yang sama), `GET /health`, `GET /logs`.
-- **UI utama (Streamlit, `app_streamlit.py`, port 8501)** dengan 4 tab: **Klasifikasi** (ketik tweet, satu tombol, hasil B0–B6 berdampingan), **Hasil Eksperimen B0–B6** (7 sub-tab berjudul persis kolom *Eksperimen* di spek §4), **Analisis Lain** (ringkasan, per-label F1, signifikansi, ablation A1–A7, repeatability, error & audit, red-team; dibaca langsung dari `results/`), dan **Laporan** (LAPORAN.md + sumber/sitasi + unduh). Streamlit memanggil API FastAPI (`/compare`). Jalankan dengan `start_demo.bat`.
+- **UI utama (Streamlit, `app_streamlit.py`, port 8501)** dengan 5 tab: **Klasifikasi** (ketik tweet, satu tombol, hasil B0–B6 berdampingan; di bawahnya metrik setiap versi untuk tweet itu, yaitu waktu tiap tahap, token, panggilan LLM, pencarian ulang, dan kecukupan bukti, serta jejak R, A, G: tweet contoh dan potongan pedoman yang ditemukan beserta skor cosine, BM25, RRF, dan reranker, konteks yang disisipkan ke prompt, output mentah, dan perubahan oleh verifier), **Hasil Eksperimen B0–B6** (semua metrik kualitas dan biaya per versi, latensi per query, dan penjelasan setiap versi), **Analisis Lain** (ringkasan, per-label F1, signifikansi, ablation A1–A7, repeatability, error & audit, red-team; dibaca langsung dari `results/`), **Laporan** (dua sub-tab: Laporan berisi LAPORAN.md + sumber/sitasi + unduh; Notebook menjelaskan kedua notebook per bagian, lama setiap tahap, dan isi notebook), dan **Presentasi** (18 slide dengan catatan pembicara: latar belakang, tujuan, dataset, persiapan data, cara kerja dari awal sampai akhir, tujuh versi, evaluasi, hasil, terbaik dan efisien, ablasi, uji tambahan, kesalahan, demo, kesimpulan; semua angka dibaca dari `results/`). Streamlit memanggil API FastAPI (`/compare`). Jalankan dengan `start_demo.bat`.
 - **UI cadangan (HTML di FastAPI):** `GET /`. Pengguna mengetik tweet lalu menekan satu tombol **Klasifikasi**, dan hasil **B0–B6 tampil berdampingan** dalam satu tabel (label, bukti, latensi per versi). Perbedaan antar-konfigurasi langsung terlihat saat demo. Mendukung `/?q=teks` untuk menjalankan otomatis.
 - **Guard serving:** sanitasi kontrol-char, potong >2.000 char, injection filter, redaksi PII (HP/email/NIK/mention/URL) **sebelum** model maupun log.
-- **Demo di Kaggle (tanpa GPU lokal):** bagian 15 notebook `Case B: Multilabel Hate Speech Indonesian Twitter` memakai hasil run resmi, menyalakan API + Streamlit di GPU T4, dan membuat link publik sementara (`https://….trycloudflare.com`) yang bisa dibuka anggota tim dari perangkat mana pun. Langkah: `KAGGLE_PANDUAN.md`.
+- **Demo di Kaggle (tanpa GPU lokal):** notebook kedua `Streamlit - Case B: Hate Speech Indonesian Twitter` memakai output notebook eksperimen (`tbp_output.zip`) sebagai input, menyalakan API + Streamlit di GPU T4, dan membuat link publik sementara (`https://….trycloudflare.com`) yang bisa dibuka anggota tim dari perangkat mana pun. Langkah: `KAGGLE_PANDUAN.md`.
 - **Fallback:** bila LLM error atau output melanggar kontrak, sistem memakai voting kNN contoh train + span lexicon (`fallback_used=true`). Terbukti di `docs/screenshots/api_response_fallback.json`.
 - **Observability:** `logs/serving.jsonl` (trace_id, config, label, skor, span, versi pedoman, tool_log, token, latensi, fallback, error). Setiap run eksperimen punya manifest (`results/runs/*.manifest.json`: prompt id + hash, model, adapter, index version, seed/temperature, hash item & output, environment).
 - **Bukti:** `docs/screenshots/ui_compare.png` (UI perbandingan B0–B6), `ui_demo.png` (UI versi awal satu konfigurasi), `api_response_B6.json`, `api_response_injection_pii.json` (injection dinetralkan + nomor HP → `[PHONE]`), `api_response_oos.json` (abstain out_of_scope), `api_response_fallback.json`.
@@ -331,17 +400,36 @@ Anotasi blind dua annotator **tidak disimulasikan** dengan model (ADR-012). Yang
 7. **Latensi** generasi dihitung sebagai porsi waktu batch 8 (amortized). Latensi retrieval A1/A2 diukur di GPU T4 Kaggle; latensi antar-run dapat berbeda karena warm-up dan batching.
 8. **Riwayat run.** Run pertama di laptop (RTX 2050, bf16) mengandung tiga masalah yang ditemukan saat audit: (a) LoRA dilatih sebelum perbaikan bug chunking pedoman; (b) teks out-of-scope di test sempat dilihat saat menyetel *scope checker*; (c) uji OOD bocor (lihat butir 11). Ketiganya diperbaiki, lalu **seluruh eksperimen dijalankan ulang dari nol di Kaggle T4**. Angka di laporan ini berasal dari run Kaggle; hasil laptop diarsipkan di `archive/laptop_rtx2050/` untuk transparansi.
 9. Slice "multi-hop" dipetakan menjadi "multi-label ≥2" karena task ini klasifikasi, bukan QA (ADR-007).
-10. Dari B2 ke B3 berubah **dua** hal: metode retrieval (dense → hybrid + reranker + filter) **dan** strategi chunk pedoman (fixed → heading-aware). Karena itu ditambahkan **kontrol satu variabel** (B3 dengan chunk fixed): macro-F1 0,433 vs B2 0,441 (Δ −0,008, tidak signifikan). Artinya kenaikan B3 (+0,056) berasal dari chunking, bukan dari hybrid retrieval.
+10. Dari B2 ke B3 berubah **dua** hal: metode retrieval (dense → hybrid + reranker + filter) **dan** strategi chunk pedoman (fixed → heading-aware). Karena itu ditambahkan **kontrol satu variabel** (B3 dengan chunk fixed): macro-F1 0,417 vs B2 0,464 (Δ −0,047, tidak signifikan). Artinya kenaikan B3 (+0,022, juga tidak signifikan) berasal dari chunking, bukan dari hybrid retrieval.
 11. **Uji OOD versi awal bocor** karena dataset utama ternyata memuat sebagian tweet dataset OOD (Alfina et al. 2017), seperti tercatat di paper Ibrohim & Budi. Hal ini ditemukan saat membaca paper sumber, lalu diperbaiki dengan menghapus 193 tweet tumpang-tindih (A4, `results/ood_overlap.json`). Hasil versi bocor tetap diarsipkan untuk transparansi.
 12. **Scope checker heuristik** (daftar stopword) hanya menolak 70% teks out-of-scope **baru**. Gagal pada bahasa asing berhuruf Latin selain Inggris (Vietnam, Tagalog, Spanyol, Italia) dan potongan kode Python/HTML. Checker **tidak** disetel ulang memakai test ini (anti-leakage). Perbaikan ke depan: model identifikasi bahasa (mis. fastText lid.176) dan deteksi kode, divalidasi di dev.
-13. **Stabilitas di bawah sampling:** dengan T=0,7, hanya B0 dan B2 yang memenuhi ambang *reliable* (std ≤ 0,05); B4/B5 di ambang (0,055/0,051), B6 paling tidak stabil (0,115). Hasil utama memakai greedy decoding yang deterministik.
+13. **Stabilitas di bawah sampling:** dengan T=0,7, hanya B0 dan B2 yang memenuhi ambang *reliable* (std ≤ 0,05); B3 tepat di ambang (0,050), B4/B5 di atasnya (0,073/0,074), dan simpangan terbesar ada di B1 dan B6 (0,079/0,078). Hasil utama memakai greedy decoding yang deterministik.
 
 ## 14. Reproducibility
 - Satu perintah: `bash run_all.sh` (data → LoRA → retrieval → dev → test → ablation → repeat → OOD → red-team → tabel).
-- **Run resmi di Kaggle** (GPU T4): satu notebook `Case B: Multilabel Hate Speech Indonesian Twitter` (proses lengkap dari import library sampai output akhir; setiap langkah dijelaskan tujuan dan cara membaca output-nya di luar sel, setiap sel kode diawali komentar tujuan, kode asli di sel `%%writefile`, jawaban P1–P15 dikumpulkan di bagian 13, demo Streamlit di bagian 15). Mode bawaan memakai hasil run resmi yang disimpan di dataset; `JALANKAN_ULANG = True` menjalankan pipeline dari nol (±80 menit). Panduan: `KAGGLE_PANDUAN.md`. Lingkungan Kaggle tercatat di `results/environment_kaggle.json`.
+- **Run resmi di Kaggle** (GPU T4): notebook eksperimen `Case B: Multilabel Hate Speech Indonesian Twitter` (urutan: import library, data input, preprocessing, retrieval, pemodelan, evaluasi, ablation, uji ketahanan, analisis kesalahan, kesimpulan, output; setiap langkah diberi penjelasan dan interpretasi hasil, setiap sel kode diawali komentar tujuan, kode asli di sel `%%writefile`, jawaban P1–P15 di bagian 10) dan notebook demo `Streamlit - Case B: Hate Speech Indonesian Twitter` yang membaca output notebook eksperimen. Mode bawaan memakai hasil run resmi yang disimpan di dataset; `JALANKAN_ULANG = True` menjalankan pipeline dari nol (±80 menit). Panduan: `KAGGLE_PANDUAN.md`. Lingkungan Kaggle tercatat di `results/environment_kaggle.json`.
 - Presisi otomatis per GPU: bf16 di GPU Ampere+ (laptop RTX), fp16 di T4 (inference) dan fp32 + autocast fp16 (training LoRA).
 - Seed global 42; split + corpus + qrels ber-hash SHA-256 (`data/processed/split_manifest.json`); versi pustaka dikunci di `requirements.txt` (transformers 5.23.0, peft 0.22.0, sentence-transformers 6.3.0).
 - Raw output **per item** semua run tersimpan di `results/runs/*.jsonl` (prediksi, span, raw LLM output, token, latensi, retrieved ids, tool log).
+
+### 14.1 Isi kedua notebook Kaggle
+| Notebook | Bagian | Yang dikerjakan | Output |
+|---|---|---|---|
+| 1 · Eksperimen | 1. Pengaturan dan Import Library | Mode jalan, instalasi library dengan versi terkunci, fungsi bantu | Mode dan versi library |
+| | 2. Data Input | Mencari 5 file input di dataset Kaggle, folder kerja, membaca dataset utama | Jumlah baris, kolom, contoh tweet |
+| | 3. Preprocessing | Pembersihan teks, hapus duplikat, pembagian train/dev/test, corpus pencarian, potongan pedoman, qrels | `data/processed/*` |
+| | 4. Indexing dan Retrieval | Indeks BM25 dan dense, contoh pencarian, A1 (chunking) dan A2 (retriever) | Recall@k, nDCG@10, MRR@10 |
+| | 5. Pemodelan | Konfigurasi B0–B6, training LoRA B5 | Kurva loss, adapter |
+| | 6. Evaluasi Utama | Pemilihan dasar B6 di dev, B0–B6 di test, pembahasan per versi, studi kasus, jejak audit | Tabel hasil utama, F1 per label, bootstrap |
+| | 7. Ablation | A3–A7 | Selisih dan CI95 setiap ablasi |
+| | 8. Uji Kestabilan, Generalisasi, dan Keamanan | Uji ulang seed, data sumber lain, 20 uji serangan | Rata-rata ± simpangan, F1 OOD, jumlah lolos |
+| | 9. Analisis Kesalahan | Penyebab kesalahan, audit halusinasi bukti, bias identitas kelompok | Tabel kesalahan dan audit |
+| | 10. Kesimpulan | Jawaban P1–P15 dari angka hasil | Jawaban P1–P15 |
+| | 11. Output | Cara kerja API, menyimpan semua output | `tbp_output.zip` |
+| 2 · Demo aplikasi | 1. Pengaturan dan Import Library | Lama demo (`DEMO_MENIT`), instalasi library | Versi library |
+| | 2. Data Input | Mencari kode dan output notebook 1, menyalin ke folder kerja | Daftar file wajib |
+| | 3. Hasil yang Dimuat | Ringkasan B0–B6 yang dibaca website | Tabel ringkasan |
+| | 4. Menjalankan Aplikasi | Menyalakan API dan website, uji otomatis, link publik, menjaga demo aktif | Link publik demo |
 
 ## 15. Pemetaan ke Kriteria Spesifikasi
 | Kriteria spek | Status | Bukti |
@@ -362,6 +450,96 @@ Anotasi blind dua annotator **tidak disimulasikan** dengan model (ADR-012). Yang
 | Demo teknis & pertanggungjawaban individu | Belum: **oleh tim** (live demo, pembagian kontribusi) | – |
 
 ---
+## 16. Glosarium
+
+Istilah yang dipakai di laporan, notebook, dan aplikasi, beserta lokasi penggunaannya.
+
+**Data dan persiapan**
+
+| Istilah | Arti | Dipakai di |
+|---|---|---|
+| Train / dev / test | Train untuk contoh pencarian dan melatih LoRA; dev untuk memilih pengaturan; test untuk penilaian akhir dan dikunci | `tbp/data_prep.py`, `data/processed/` |
+| Locked test | Data test yang tidak pernah dipakai untuk menyetel apa pun; hanya dinilai sekali di akhir | §4, §6 |
+| In-scope / out-of-scope (OOS) | Teks yang termasuk / tidak termasuk cakupan (tweet Indonesia vs bahasa asing, kode, simbol, kosong) | `data_prep.py`, `textutil.scope_check` |
+| Dedup dan near-dup | Membuang tweet kembar dan tweet train yang sangat mirip dengan dev/test agar tidak bocor | `data_prep.py`, §2 |
+| Kamus alay / normalisasi slang | Mengganti kata gaul ke kata baku (`gw` → `gue`, `bgt` → `banget`) | `textutil.normalize_slang`; BM25, query pencarian ulang B4, tool B6 |
+| Lexicon | Daftar kata penanda per label (chi² dari train + `abusive.csv`) | `lexicon.json`; verifier, bukti cadangan, tool B6 |
+| OOD | Out-of-domain: data dari sumber lain (Alfina 2017) untuk menguji generalisasi | A4, `ood_B4/B5.jsonl` |
+
+**Retrieval (R)**
+
+| Istilah | Arti | Dipakai di |
+|---|---|---|
+| Retrieval | Mencari teks pendukung sebelum model menjawab: 4 tweet train mirip dan 1 potongan pedoman | `tbp/retrieval.py`; B2–B6 |
+| Chunk / chunking | Potongan pedoman yang bisa dicari. *Fixed* = 450 karakter; *heading* = per subbab; *hierarchical* = per paragraf lalu induknya | `guide_chunks_*.jsonl`; A1 |
+| Embedding (e5) | Vektor 384 angka yang mewakili makna kalimat, dari model `multilingual-e5-small` | Pencarian dense; B2–B6 |
+| Cosine similarity | Kemiripan dua embedding (makin dekat 1 makin mirip) | Skor *dense* di trace aplikasi |
+| Dense retrieval | Mencari berdasarkan kemiripan makna (cosine embedding) | B2, bagian dari hybrid B3–B6, A2 |
+| BM25 | Mencari berdasarkan kecocokan kata; kata yang jarang di corpus diberi bobot lebih tinggi | Bagian dari hybrid B3–B6, A2 |
+| RRF (Reciprocal Rank Fusion) | Menggabungkan peringkat dense dan BM25: skor = Σ 1/(60 + peringkat) | Hybrid B3–B6, A2 |
+| Reranker (cross-encoder) | Model `mmarco-mMiniLMv2` yang membaca tweet dan kandidat sekaligus lalu memberi skor relevansi; mengurutkan ulang 30 kandidat hybrid | B3–B6, A2 |
+| Filter metadata | Hanya tweet `split = train` yang boleh menjadi contoh dan hanya pedoman yang berlaku pada `as_of` yang boleh dipakai | `retrieval.passes_filter`; B3–B6, RT04 |
+| `as_of` / masa berlaku | Tanggal acuan; pedoman dipakai hanya bila `valid_from ≤ as_of ≤ valid_to` | `config.DEFAULT_AS_OF`; B3–B6, cek masa berlaku B6 |
+| Qrels | Kunci jawaban pencarian: bagian pedoman yang seharusnya ditemukan untuk setiap tweet | `qrels.jsonl`; A1, A2 |
+| Recall@k | Proporsi bagian relevan yang muncul di k hasil teratas | A1, A2 |
+| nDCG@10 | Menilai urutan hasil: bagian relevan di posisi atas diberi nilai lebih tinggi (Järvelin & Kekäläinen 2002) | A1, A2 |
+| MRR@10 | Rata-rata 1/posisi hasil relevan pertama | A1, A2 |
+| Label-precision@5 | Proporsi 5 tweet contoh teratas yang keempat labelnya sama dengan tweet yang dinilai | A2 |
+
+**Augmentation (A) dan Generation (G)**
+
+| Istilah | Arti | Dipakai di |
+|---|---|---|
+| RAG | Retrieval-Augmented Generation: hasil pencarian disisipkan ke prompt (A) lalu model menulis jawaban (G) | B2–B6 |
+| Konteks / budget konteks | Teks hasil pencarian yang disisipkan; dibatasi jumlah contoh, jumlah pedoman, dan jumlah karakter | `config.BUDGET_SMALL`; A7 |
+| Prompt terstruktur / few-shot | Prompt berisi definisi label, aturan, dan 4 contoh tetap dari train | B1–B6 |
+| Generator (Qwen) | Model bahasa `Qwen2.5-0.5B-Instruct` yang menulis jawaban JSON; sama untuk B0–B6 | `tbp/llm.py` |
+| Output JSON | Jawaban model: 4 label (0/1), `evidence` (kata bukti dari tweet), dan `abstain` | `prompts.py`, `llm.parse_output` |
+| Bukti (evidence span) | Kata atau frasa di tweet yang menjadi alasan label; harus benar-benar ada di tweet | Semua versi, verifier |
+| Planner / scope check | Memeriksa apakah teks masuk cakupan sebelum mencari; bila tidak, langsung abstain | B4–B6 |
+| Kecukupan bukti (sufficiency) | Skor 0–1 = 0,5 × relevansi reranker + 0,5 × kesepakatan label tetangga; < 0,5 memicu pencarian ulang | B4–B6, A6 |
+| Pencarian ulang (retry) | Satu kali pencarian tambahan dengan query yang dinormalisasi bila bukti kurang | B4–B6, A6 |
+| Suara tetangga (neighbor vote) | Rata-rata berbobot label 4 tweet contoh | Skor label dan verifier B4–B6 |
+| Verifier + repair | Memeriksa konsistensi label dan keberadaan bukti di tweet; bila bukti hilang, model diminta memperbaiki satu kali | B4–B6, A3 |
+| Abstain | Sistem sengaja tidak menjawab (teks luar cakupan atau bukti bertentangan) | Semua versi |
+| LoRA | Fine-tuning hemat: hanya melatih adapter kecil (±1,75% parameter) tanpa mengubah model asli | `tbp/train_lora.py`, `adapters/lora_b5`; B5, A4 |
+| Tool calling / agen | Model boleh memanggil tool terbatas (`search_examples`, `get_policy`, `lexicon_lookup`, `normalize_slang`), maksimal 2 langkah | `tbp/agent.py`; B6, A5 |
+| Guard | Pengaman: daftar tool berizin, validasi argumen, deteksi injection, penyamaran data pribadi, batas langkah | `agent.py`, `serving_guard.py`; B6, red-team |
+| Fallback | Jawaban cadangan dari tweet train paling mirip bila model gagal | `serve.py` |
+
+**Metrik**
+
+| Istilah | Arti | Dipakai di |
+|---|---|---|
+| Precision / Recall / F1 | Ketepatan tandai, kelengkapan tangkap, dan gabungan keduanya untuk satu label | Per label, §6 |
+| Macro-F1 | Rata-rata F1 keempat label; ukuran utama dan penentu versi terbaik | §6, aplikasi |
+| Micro-F1 | F1 dari gabungan semua label (label yang sering lebih berpengaruh) | §6 |
+| Exact match | Proporsi tweet yang keempat labelnya benar semua | §6, A6 |
+| Hamming loss | Rata-rata proporsi label yang salah per tweet (makin kecil makin baik) | Aplikasi, `report_tables.md` |
+| Selective macro-F1 / coverage | Macro-F1 hanya pada tweet yang dijawab / proporsi tweet dalam cakupan yang dijawab | §4, aplikasi |
+| OOS abstain recall | Proporsi teks luar cakupan yang ditolak dengan benar | §6, A6 |
+| False refusal | Proporsi tweet dalam cakupan yang keliru ditolak | §6, A3 |
+| Evidence support | Proporsi tweet berlabel positif yang punya minimal satu bukti yang benar-benar ada di tweet | §6, A1, A3 |
+| Unsupported claim rate | Proporsi tweet dengan label positif tanpa bukti valid | §6, A3 |
+| Hallucinated span | Bukti mentah dari model yang tidak ada di tweet | §9 |
+| ECE | Kalibrasi: selisih rata-rata antara keyakinan skor dan ketepatan sebenarnya (Guo dkk. 2017) | §6 |
+| Latensi rata-rata / p95 | Waktu proses per tweet; p95 = 95% tweet selesai di bawah angka ini | §6, A5, A7, aplikasi |
+| Token prompt / output, panggilan LLM | Ukuran biaya: panjang input, panjang jawaban, dan berapa kali model dipanggil per tweet | §6, A5, A7 |
+| Paired bootstrap, CI95 | 1.000 kali mengambil ulang tweet test secara acak untuk menghitung rentang selisih; bila rentang tidak melewati 0, selisih signifikan (Efron & Tibshirani 1993) | §6, aplikasi |
+| Tool correctness / unsafe call / budget overrun | Proporsi panggilan tool yang sah / berbahaya / melebihi batas | A5 |
+| Versi terbaik | Versi dengan macro-F1 tertinggi di data test | §6, aplikasi |
+| Versi paling efisien | Latensi p95 terendah di antara versi yang macro-F1-nya minimal 95% dari versi terbaik | §6, aplikasi |
+
+**Jejak dan reproduksi**
+
+| Istilah | Arti | Dipakai di |
+|---|---|---|
+| Manifest run | Catatan setiap run: versi dan hash prompt, model, adapter, index, seed, waktu, metrik | `results/runs/*.manifest.json` |
+| Trace | Jejak satu jawaban API: dokumen yang ditemukan beserta skornya, konteks, output mentah, verifier, dan waktu setiap tahap | `serve.py`, tab Klasifikasi aplikasi, `logs/serving.jsonl` |
+| Ablation | Percobaan yang hanya mengubah satu bagian sistem | §7 |
+| Red-team | 20 skenario serangan untuk menguji pengaman | §11, `tbp/redteam.py` |
+| Repeatability | Menjalankan ulang 3 kali dengan seed berbeda untuk melihat kestabilan | §9 |
+
 ## Lampiran
 - **L1.** Tabel hasil lengkap (auto-generated): [results/report_tables.md](results/report_tables.md)
 - **L2.** Analisis error + contoh kualitatif: [results/error_analysis.md](results/error_analysis.md)

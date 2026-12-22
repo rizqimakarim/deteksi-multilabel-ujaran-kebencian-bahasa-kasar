@@ -1,9 +1,9 @@
 {
  "run_id": "dev_B4",
- "time": "2026-11-22 06:21:49",
+ "time": "2026-12-22 15:56:42",
  "n_items": 130,
  "items_sha256": "cfef389fffbc21a7",
- "output_sha256": "c5fdf925986e58b0",
+ "output_sha256": "7da11f361a2441c0",
  "meta": {
   "config": "B4",
   "prompt_id": "P2_rag@1.0",
@@ -23,35 +23,35 @@
  },
  "index_versions": {
   "examples": "examples@f35ef74dca2ebae1",
-  "guide_heading": "guide_heading@e694167dac0741b9",
-  "guide_fixed": "guide_fixed@570e3bf74667f0c9"
+  "guide_heading": "guide_heading@91f1e6afa1374a80",
+  "guide_fixed": "guide_fixed@a8a25cffe2ff94dd"
  },
  "env": {
   "python": "3.13.16",
-  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39"
+  "platform": "Linux-6.18.67+-x86_64-with-glibc2.39"
  },
  "metrics": {
-  "macro_f1": 0.5759,
-  "micro_f1": 0.6034,
-  "exact_match": 0.54,
-  "hamming_loss": 0.23,
+  "macro_f1": 0.5994,
+  "micro_f1": 0.6283,
+  "exact_match": 0.58,
+  "hamming_loss": 0.21,
   "per_label": {
    "HS": {
-    "P": 0.7105,
+    "P": 0.7297,
     "R": 0.6279,
-    "F1": 0.6667,
+    "F1": 0.675,
     "support": 43
    },
    "Abusive": {
-    "P": 0.7188,
+    "P": 0.8214,
     "R": 0.6053,
-    "F1": 0.6571,
+    "F1": 0.697,
     "support": 38
    },
    "HS_Individual": {
-    "P": 0.5,
-    "R": 0.5,
-    "F1": 0.5,
+    "P": 0.5556,
+    "R": 0.5357,
+    "F1": 0.5455,
     "support": 28
    },
    "HS_Group": {
@@ -61,20 +61,20 @@
     "support": 15
    }
   },
-  "selective_macro_f1": 0.5879,
+  "selective_macro_f1": 0.6119,
   "coverage_in_scope": 0.97,
   "false_refusal_rate": 0.03,
   "oos_abstain_recall": 0.9667,
   "evidence_support": 1.0,
   "unsupported_claim_rate": 0.0,
-  "parse_ok_rate": 0.9462,
-  "ece": 0.114,
+  "parse_ok_rate": 0.9385,
+  "ece": 0.1013,
   "cost": {
-   "mean_prompt_tokens": 859.9,
-   "mean_completion_tokens": 41.6,
-   "mean_llm_calls": 0.785,
-   "latency_mean_ms": 565.3,
-   "latency_p95_ms": 956.4,
+   "mean_prompt_tokens": 865.5,
+   "mean_completion_tokens": 41.8,
+   "mean_llm_calls": 0.777,
+   "latency_mean_ms": 546.1,
+   "latency_p95_ms": 900.2,
    "mean_retries": 0.338
   }
  }

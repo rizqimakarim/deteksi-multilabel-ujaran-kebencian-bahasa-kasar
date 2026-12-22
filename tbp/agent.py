@@ -105,7 +105,7 @@ class AgentPipeline(Pipeline):
     def augment(self, states, gen, batch_size):
         for s in states:
             # temporal checking: pastikan semua pedoman di konteks berlaku pada as_of
-            s["temporal_check"] = "pass" if all(v == "1.0" for v in s["guide_versions"]) or not s["guide_versions"] else "fail"
+            s["temporal_check"] = "pass" if all(vf <= self.as_of <= vt for vf, vt in s.get("guide_windows", [])) else "fail"
             s["tool_log"], s["agent_ms"], s["agent_calls"] = [], 0.0, 0
             s["agent_prompt_tokens"] = s["agent_completion_tokens"] = 0
             s["tool_stats"] = {"attempted": 0, "ok": 0, "unauthorized": 0, "invalid_args": 0, "unsafe_args": 0,

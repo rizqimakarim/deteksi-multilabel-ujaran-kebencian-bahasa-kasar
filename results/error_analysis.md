@@ -6,15 +6,15 @@ Taksonomi deterministik, diperiksa berurutan: **format/prompt** = output bukan J
 |---|---|---|---|---|---|---|---|---|
 | B0 | 131 | 0 | 1 | 10 | 0 | 0 | 0 | 120 |
 | B1 | 120 | 8 | 0 | 2 | 0 | 0 | 0 | 110 |
-| B2 | 111 | 10 | 1 | 6 | 0 | 56 | 38 | 0 |
-| B3 | 111 | 4 | 0 | 9 | 0 | 57 | 41 | 0 |
-| B4 | 94 | 5 | 0 | 11 | 0 | 47 | 31 | 0 |
-| B5 | 60 | 0 | 1 | 6 | 0 | 43 | 10 | 0 |
-| B6 | 69 | 2 | 1 | 6 | 1 | 44 | 15 | 0 |
+| B2 | 106 | 10 | 3 | 6 | 0 | 53 | 34 | 0 |
+| B3 | 109 | 4 | 0 | 6 | 0 | 56 | 43 | 0 |
+| B4 | 96 | 5 | 0 | 8 | 0 | 50 | 33 | 0 |
+| B5 | 62 | 0 | 1 | 8 | 0 | 42 | 11 | 0 |
+| B6 | 68 | 0 | 1 | 6 | 2 | 43 | 16 | 0 |
 
 ## Contoh kualitatif
 
-### B6 benar, B5 salah (5 item) — 2 contoh
+### B6 benar, B5 salah (4 item) — 2 contoh
 
 - **T06905** `USER Presiden Threshold adalah upaya rezim untuk mempertahankan kekuasaannya yg cenderung otoriter`  
   gold={'HS': 0, 'Abusive': 0, 'HS_Individual': 0, 'HS_Group': 0}  
@@ -38,7 +38,7 @@ Taksonomi deterministik, diperiksa berurutan: **format/prompt** = output bukan J
   B4={'HS': 0, 'Abusive': 1, 'HS_Individual': 0, 'HS_Group': 0} · B5={'HS': 0, 'Abusive': 0, 'HS_Individual': 0, 'HS_Group': 0} · B6={'HS': 0, 'Abusive': 0, 'HS_Individual': 0, 'HS_Group': 0} · span B6=[]  
   tool B6: [('search_examples', 'ok'), ('get_policy', 'ok'), ('lexicon_lookup', 'budget_overrun')]
 
-### Semua salah (43 item) — 2 contoh
+### Semua salah (48 item) — 2 contoh
 
 - **T06535** `USER kalo USER gak laporin USER sekalian brarti fix klo satu gerbong... ð???ð???`  
   gold={'HS': 0, 'Abusive': 0, 'HS_Individual': 0, 'HS_Group': 0}  
@@ -47,6 +47,6 @@ Taksonomi deterministik, diperiksa berurutan: **format/prompt** = output bukan J
 
 - **T02633** `USER Bravo pk jokowi tekan freeport utk kembalikan hak rakyat kelihatan sangat pro rakyat. Yang antek asing oknum penguasa, partai masa lalu yg jual saham freep`  
   gold={'HS': 0, 'Abusive': 0, 'HS_Individual': 0, 'HS_Group': 0}  
-  B4={'HS': 1, 'Abusive': 0, 'HS_Individual': 0, 'HS_Group': 1} · B5={'HS': 1, 'Abusive': 1, 'HS_Individual': 0, 'HS_Group': 1} · B6={'HS': 1, 'Abusive': 1, 'HS_Individual': 0, 'HS_Group': 1} · span B6=['jokowi', 'rakyat']  
+  B4={'HS': 1, 'Abusive': 0, 'HS_Individual': 0, 'HS_Group': 1} · B5={'HS': 1, 'Abusive': 1, 'HS_Individual': 1, 'HS_Group': 0} · B6={'HS': 1, 'Abusive': 1, 'HS_Individual': 0, 'HS_Group': 1} · span B6=['jokowi', 'rakyat']  
   tool B6: [('search_examples', 'ok'), ('get_policy', 'ok'), ('lexicon_lookup', 'budget_overrun')]
 

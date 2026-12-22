@@ -79,14 +79,17 @@ class Index:
     def search(self, query, k=5, mode="hybrid_rerank", flt=None, n_cand=30, exclude_ids=()):
         t0 = time.perf_counter()
         mask = np.array([passes_filter(d, flt) and d["doc_id"] not in exclude_ids for d in self.docs])
+        # Dokumen yang tidak lolos filter tidak boleh dikembalikan sama sekali, termasuk saat index kecil
+        # (mis. potongan pedoman) sehingga semua dokumen masuk daftar kandidat.
+        jejak = {}   # skor setiap tahap per dokumen (untuk trace): cosine, bm25, rrf, rerank beserta peringkatnya
         if mode == "bm25":
             s = self._bm25(query); s[~mask] = -1e9
-            order = np.argsort(-s)[:k]
-            res = [(int(i), float(s[i])) for i in order]
+            res = [(int(i), float(s[i])) for i in np.argsort(-s) if mask[i]][:k]
+            jejak = {i: {"bm25": sc, "rank_bm25": r + 1} for r, (i, sc) in enumerate(res)}
         elif mode == "dense":
             s = self._dense(query); s[~mask] = -1e9
-            order = np.argsort(-s)[:k]
-            res = [(int(i), float(s[i])) for i in order]
+            res = [(int(i), float(s[i])) for i in np.argsort(-s) if mask[i]][:k]
+            jejak = {i: {"cosine": sc, "rank_dense": r + 1} for r, (i, sc) in enumerate(res)}
         else:
             sb = self._bm25(query); sb[~mask] = -1e9
             sd = self._dense(query); sd[~mask] = -1e9
@@ -97,17 +100,26 @@ class Index:
                 fused[int(i)] = fused.get(int(i), 0) + 1.0 / (60 + rank + 1)
             for rank, i in enumerate(rd):
                 fused[int(i)] = fused.get(int(i), 0) + 1.0 / (60 + rank + 1)
-            cand = sorted(fused.items(), key=lambda x: -x[1])
-            if mode == "hybrid":
+            cand = [c for c in sorted(fused.items(), key=lambda x: -x[1]) if mask[c[0]]]
+            if mode == "hybrid" or not cand:
                 res = cand[:k]
             else:  # hybrid_rerank
                 cand = cand[:n_cand]
                 scores = reranker().predict([(query, self.docs[i]["text"]) for i, _ in cand], show_progress_bar=False)
                 order = np.argsort(-np.asarray(scores))[:k]
                 res = [(cand[j][0], float(scores[j])) for j in order]
+            pos_b = {int(i): r + 1 for r, i in enumerate(rb)}
+            pos_d = {int(i): r + 1 for r, i in enumerate(rd)}
+            pos_f = {i: r + 1 for r, (i, _) in enumerate(cand)}
+            for i, sc in res:
+                jejak[i] = {"cosine": float(sd[i]), "rank_dense": pos_d.get(i), "bm25": float(sb[i]),
+                            "rank_bm25": pos_b.get(i), "rrf": fused[i], "rank_rrf": pos_f.get(i)}
+                if mode == "hybrid_rerank":
+                    jejak[i]["rerank"] = sc
         out = []
-        for i, sc in res:
+        for r, (i, sc) in enumerate(res):
             d = dict(self.docs[i]); d["score"] = sc
+            d["trace_scores"] = {**jejak.get(i, {}), "rank_final": r + 1}
             out.append(d)
         return out, (time.perf_counter() - t0) * 1000
 

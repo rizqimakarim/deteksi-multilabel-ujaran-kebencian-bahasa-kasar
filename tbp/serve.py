@@ -9,7 +9,8 @@ from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
-from .config import DEFAULT_AS_OF, LABELS, LOGS, RESULTS
+from .config import DEFAULT_AS_OF, GEN_MODEL, LABELS, LOGS, RESULTS
+from .llm import get_generator
 from .pipelines import Pipeline, lexicon_hits, neighbor_vote
 from .retrieval import get_index
 from .serving_guard import redact_pii, sanitize_input
@@ -27,6 +28,7 @@ def pipe(cfg):
             _PIPES[cfg] = AgentPipeline(parent(), use_tools=True)
         else:
             _PIPES[cfg] = Pipeline(cfg)
+        _PIPES[cfg].keep_trace = True          # setiap jawaban demo membawa trace R, A, G lengkap
     return _PIPES[cfg]
 
 
@@ -52,13 +54,23 @@ def classify(req: Req):
     t0 = time.perf_counter()
     text, note = sanitize_input(req.text)
     text = redact_pii(text)                         # PII tidak pernah masuk model/log
+    guard_ms = (time.perf_counter() - t0) * 1000
     cfg = req.config if req.config in ("B0", "B1", "B2", "B3", "B4", "B5", "B6") else "B6"
-    used_fallback, err = False, None
+    used_fallback, err, load_ms, p = False, None, 0.0, None
     try:
         if req.force_fallback:
             raise RuntimeError("force_fallback=true (simulasi LLM tidak tersedia)")
         p = pipe(cfg)
         p.as_of = req.as_of
+        t1 = time.perf_counter()
+        get_generator(p.adapter_path)               # memuat model bila belum ada di memori (dicatat terpisah)
+        if p.cfg["retrieval"]:                      # index, embedding, dan reranker juga dimuat sekali di sini
+            from .retrieval import emb_model, reranker
+            get_index("examples"); get_index("guide_" + ("fixed" if p.cfg["retrieval"] == "naive" else "heading"))
+            emb_model()
+            if p.cfg["retrieval"] != "naive":
+                reranker()
+        load_ms = (time.perf_counter() - t1) * 1000
         r = p.run([{"id": trace_id, "text": text}])[0]
         if not r.get("parse_ok", True):
             raise ValueError("output LLM tidak valid terhadap kontrak JSON")
@@ -71,11 +83,27 @@ def classify(req: Req):
             "retrieved_ids": r.get("retrieved_ids", [])[:8], "tool_log": r.get("tool_log"),
             "fallback_used": used_fallback, "input_note": note, "redacted_input": text,
             "latency_ms": round((time.perf_counter() - t0) * 1000, 1)}
+    resp["trace"] = ringkas_trace(r, p, guard_ms, load_ms, resp["latency_ms"], used_fallback, err)
     with open(LOG, "a", encoding="utf-8") as f:
         f.write(json.dumps({"ts": time.strftime("%Y-%m-%dT%H:%M:%S"), **resp, "error": err,
                             "prompt_tokens": r.get("prompt_tokens"), "completion_tokens": r.get("completion_tokens")},
                            ensure_ascii=False, default=str) + "\n")
     return resp
+
+
+def ringkas_trace(r, p, guard_ms, load_ms, total_ms, used_fallback, err):
+    """Trace satu permintaan: waktu setiap tahap, token, panggilan model, dan jejak R, A, G dari pipeline."""
+    t = dict(r.get("trace") or {})
+    tahap = {"guard": round(guard_ms, 1), "load_model": round(load_ms, 1), **t.pop("stage_ms", {})}
+    tahap["total"] = total_ms
+    return {**t, "stage_ms": tahap,
+            "tokens": {"prompt": r.get("prompt_tokens", 0), "completion": r.get("completion_tokens", 0)},
+            "n_llm_calls": r.get("n_llm_calls", 0), "temporal_check": r.get("temporal_check"),
+            "tool_stats": r.get("tool_stats"),
+            "model": {"id": GEN_MODEL, "adapter": p.meta()["adapter"] if p else None, "temperature": 0.0,
+                      "prompt_id": p.meta()["prompt_id"] if p else None, "prompt_hash": p.meta()["prompt_hash"] if p else None,
+                      "parent": getattr(p, "parent", None)},
+            "fallback": {"used": used_fallback, "error": err}}
 
 
 class CompareReq(BaseModel):

@@ -1,9 +1,9 @@
 {
  "run_id": "test_B4_chunk_hierarchical",
- "time": "2026-11-22 06:46:36",
+ "time": "2026-12-22 16:20:58",
  "n_items": 220,
  "items_sha256": "2bb987e924d91fd5",
- "output_sha256": "7758451b9b4ed13a",
+ "output_sha256": "a5f90bb1cc82eab1",
  "meta": {
   "config": "B4",
   "prompt_id": "P2_rag@1.0",
@@ -23,12 +23,12 @@
  },
  "index_versions": {
   "examples": "examples@f35ef74dca2ebae1",
-  "guide_heading": "guide_heading@e694167dac0741b9",
-  "guide_fixed": "guide_fixed@570e3bf74667f0c9"
+  "guide_heading": "guide_heading@91f1e6afa1374a80",
+  "guide_fixed": "guide_fixed@a8a25cffe2ff94dd"
  },
  "env": {
   "python": "3.13.16",
-  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39"
+  "platform": "Linux-6.18.67+-x86_64-with-glibc2.39"
  },
  "metrics": {
   "macro_f1": 0.4714,
@@ -67,14 +67,14 @@
   "oos_abstain_recall": 0.7,
   "evidence_support": 1.0,
   "unsupported_claim_rate": 0.0,
-  "parse_ok_rate": 0.9364,
+  "parse_ok_rate": 0.9318,
   "ece": 0.1206,
   "cost": {
-   "mean_prompt_tokens": 1164.4,
+   "mean_prompt_tokens": 1165.0,
    "mean_completion_tokens": 51.0,
    "mean_llm_calls": 0.941,
-   "latency_mean_ms": 591.2,
-   "latency_p95_ms": 927.3,
+   "latency_mean_ms": 582.0,
+   "latency_p95_ms": 940.4,
    "mean_retries": 0.386
   }
  }

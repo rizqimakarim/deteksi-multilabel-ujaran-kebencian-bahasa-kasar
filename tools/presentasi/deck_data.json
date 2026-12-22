@@ -1,0 +1,2444 @@
+{
+ "terbaik": "B5",
+ "efisien": "B5",
+ "batas": 0.637355,
+ "parent": "B5",
+ "dev": {
+  "B4_dev_macro_f1": 0.5994,
+  "B5_dev_macro_f1": 0.6972,
+  "B6_parent": "B5",
+  "rule": "parent B6 = konfigurasi dengan macro-F1 dev tertinggi (B4 vs B5)"
+ },
+ "main": {
+  "B0": {
+   "macro_f1": 0.1641,
+   "micro_f1": 0.3424,
+   "exact_match": 0.345,
+   "hamming_loss": 0.3025,
+   "per_label": {
+    "HS": {
+     "P": 0.0,
+     "R": 0.0,
+     "F1": 0.0,
+     "support": 84
+    },
+    "Abusive": {
+     "P": 0.5431,
+     "R": 0.8289,
+     "F1": 0.6562,
+     "support": 76
+    },
+    "HS_Individual": {
+     "P": 0.0,
+     "R": 0.0,
+     "F1": 0.0,
+     "support": 53
+    },
+    "HS_Group": {
+     "P": 0.0,
+     "R": 0.0,
+     "F1": 0.0,
+     "support": 31
+    }
+   },
+   "selective_macro_f1": 0.1649,
+   "coverage_in_scope": 0.985,
+   "false_refusal_rate": 0.015,
+   "oos_abstain_recall": 0.0,
+   "evidence_support": 0.0,
+   "unsupported_claim_rate": 1.0,
+   "parse_ok_rate": 1.0,
+   "ece": 0.3037,
+   "cost": {
+    "mean_prompt_tokens": 117.7,
+    "mean_completion_tokens": 31.2,
+    "mean_llm_calls": 1.0,
+    "latency_mean_ms": 130.3,
+    "latency_p95_ms": 237.4,
+    "mean_retries": 0.0
+   }
+  },
+  "B1": {
+   "macro_f1": 0.1068,
+   "micro_f1": 0.1522,
+   "exact_match": 0.4,
+   "hamming_loss": 0.3063,
+   "per_label": {
+    "HS": {
+     "P": 0.4118,
+     "R": 0.0833,
+     "F1": 0.1386,
+     "support": 84
+    },
+    "Abusive": {
+     "P": 0.5357,
+     "R": 0.1974,
+     "F1": 0.2885,
+     "support": 76
+    },
+    "HS_Individual": {
+     "P": 0.0,
+     "R": 0.0,
+     "F1": 0.0,
+     "support": 53
+    },
+    "HS_Group": {
+     "P": 0.0,
+     "R": 0.0,
+     "F1": 0.0,
+     "support": 31
+    }
+   },
+   "selective_macro_f1": 0.1068,
+   "coverage_in_scope": 1.0,
+   "false_refusal_rate": 0.0,
+   "oos_abstain_recall": 0.0,
+   "evidence_support": 0.8667,
+   "unsupported_claim_rate": 0.1333,
+   "parse_ok_rate": 0.9364,
+   "ece": 0.3063,
+   "cost": {
+    "mean_prompt_tokens": 719.7,
+    "mean_completion_tokens": 51.0,
+    "mean_llm_calls": 1.0,
+    "latency_mean_ms": 280.0,
+    "latency_p95_ms": 343.7,
+    "mean_retries": 0.0
+   }
+  },
+  "B2": {
+   "macro_f1": 0.4638,
+   "micro_f1": 0.535,
+   "exact_match": 0.47,
+   "hamming_loss": 0.2325,
+   "per_label": {
+    "HS": {
+     "P": 0.7321,
+     "R": 0.4881,
+     "F1": 0.5857,
+     "support": 84
+    },
+    "Abusive": {
+     "P": 0.7143,
+     "R": 0.5921,
+     "F1": 0.6475,
+     "support": 76
+    },
+    "HS_Individual": {
+     "P": 0.68,
+     "R": 0.3208,
+     "F1": 0.4359,
+     "support": 53
+    },
+    "HS_Group": {
+     "P": 0.3333,
+     "R": 0.129,
+     "F1": 0.186,
+     "support": 31
+    }
+   },
+   "selective_macro_f1": 0.473,
+   "coverage_in_scope": 0.985,
+   "false_refusal_rate": 0.015,
+   "oos_abstain_recall": 0.0,
+   "evidence_support": 0.9091,
+   "unsupported_claim_rate": 0.0769,
+   "parse_ok_rate": 0.9318,
+   "ece": 0.2312,
+   "cost": {
+    "mean_prompt_tokens": 1184.9,
+    "mean_completion_tokens": 52.9,
+    "mean_llm_calls": 1.0,
+    "latency_mean_ms": 394.6,
+    "latency_p95_ms": 422.7,
+    "mean_retries": 0.0
+   }
+  },
+  "B3": {
+   "macro_f1": 0.4863,
+   "micro_f1": 0.5613,
+   "exact_match": 0.455,
+   "hamming_loss": 0.2325,
+   "per_label": {
+    "HS": {
+     "P": 0.75,
+     "R": 0.6071,
+     "F1": 0.6711,
+     "support": 84
+    },
+    "Abusive": {
+     "P": 0.64,
+     "R": 0.6316,
+     "F1": 0.6358,
+     "support": 76
+    },
+    "HS_Individual": {
+     "P": 0.56,
+     "R": 0.2642,
+     "F1": 0.359,
+     "support": 53
+    },
+    "HS_Group": {
+     "P": 0.5,
+     "R": 0.1935,
+     "F1": 0.2791,
+     "support": 31
+    }
+   },
+   "selective_macro_f1": 0.4863,
+   "coverage_in_scope": 0.99,
+   "false_refusal_rate": 0.01,
+   "oos_abstain_recall": 0.0,
+   "evidence_support": 0.9483,
+   "unsupported_claim_rate": 0.0667,
+   "parse_ok_rate": 0.95,
+   "ece": 0.2325,
+   "cost": {
+    "mean_prompt_tokens": 1110.1,
+    "mean_completion_tokens": 52.7,
+    "mean_llm_calls": 1.0,
+    "latency_mean_ms": 519.8,
+    "latency_p95_ms": 655.7,
+    "mean_retries": 0.0
+   }
+  },
+  "B4": {
+   "macro_f1": 0.5562,
+   "micro_f1": 0.5892,
+   "exact_match": 0.52,
+   "hamming_loss": 0.2387,
+   "per_label": {
+    "HS": {
+     "P": 0.7222,
+     "R": 0.619,
+     "F1": 0.6667,
+     "support": 84
+    },
+    "Abusive": {
+     "P": 0.6364,
+     "R": 0.6447,
+     "F1": 0.6405,
+     "support": 76
+    },
+    "HS_Individual": {
+     "P": 0.5111,
+     "R": 0.434,
+     "F1": 0.4694,
+     "support": 53
+    },
+    "HS_Group": {
+     "P": 0.4815,
+     "R": 0.4194,
+     "F1": 0.4483,
+     "support": 31
+    }
+   },
+   "selective_macro_f1": 0.5562,
+   "coverage_in_scope": 0.99,
+   "false_refusal_rate": 0.01,
+   "oos_abstain_recall": 0.7,
+   "evidence_support": 1.0,
+   "unsupported_claim_rate": 0.0,
+   "parse_ok_rate": 0.9455,
+   "ece": 0.1204,
+   "cost": {
+    "mean_prompt_tokens": 1042.7,
+    "mean_completion_tokens": 50.2,
+    "mean_llm_calls": 0.955,
+    "latency_mean_ms": 563.5,
+    "latency_p95_ms": 854.1,
+    "mean_retries": 0.386
+   }
+  },
+  "B5": {
+   "macro_f1": 0.6709,
+   "micro_f1": 0.7222,
+   "exact_match": 0.69,
+   "hamming_loss": 0.1625,
+   "per_label": {
+    "HS": {
+     "P": 0.8182,
+     "R": 0.75,
+     "F1": 0.7826,
+     "support": 84
+    },
+    "Abusive": {
+     "P": 0.8286,
+     "R": 0.7632,
+     "F1": 0.7945,
+     "support": 76
+    },
+    "HS_Individual": {
+     "P": 0.6379,
+     "R": 0.6981,
+     "F1": 0.6667,
+     "support": 53
+    },
+    "HS_Group": {
+     "P": 0.5789,
+     "R": 0.3548,
+     "F1": 0.44,
+     "support": 31
+    }
+   },
+   "selective_macro_f1": 0.6737,
+   "coverage_in_scope": 0.99,
+   "false_refusal_rate": 0.01,
+   "oos_abstain_recall": 0.7,
+   "evidence_support": 1.0,
+   "unsupported_claim_rate": 0.0,
+   "parse_ok_rate": 1.0,
+   "ece": 0.1054,
+   "cost": {
+    "mean_prompt_tokens": 1043.1,
+    "mean_completion_tokens": 40.2,
+    "mean_llm_calls": 0.955,
+    "latency_mean_ms": 490.5,
+    "latency_p95_ms": 772.2,
+    "mean_retries": 0.386
+   }
+  },
+  "B6": {
+   "macro_f1": 0.6688,
+   "micro_f1": 0.7191,
+   "exact_match": 0.66,
+   "hamming_loss": 0.165,
+   "per_label": {
+    "HS": {
+     "P": 0.8101,
+     "R": 0.7619,
+     "F1": 0.7853,
+     "support": 84
+    },
+    "Abusive": {
+     "P": 0.8382,
+     "R": 0.75,
+     "F1": 0.7917,
+     "support": 76
+    },
+    "HS_Individual": {
+     "P": 0.6066,
+     "R": 0.6981,
+     "F1": 0.6491,
+     "support": 53
+    },
+    "HS_Group": {
+     "P": 0.6111,
+     "R": 0.3548,
+     "F1": 0.449,
+     "support": 31
+    }
+   },
+   "selective_macro_f1": 0.6714,
+   "coverage_in_scope": 0.985,
+   "false_refusal_rate": 0.015,
+   "oos_abstain_recall": 0.7,
+   "evidence_support": 1.0,
+   "unsupported_claim_rate": 0.0,
+   "parse_ok_rate": 1.0,
+   "ece": 0.0952,
+   "cost": {
+    "mean_prompt_tokens": 2438.3,
+    "mean_completion_tokens": 112.3,
+    "mean_llm_calls": 3.764,
+    "latency_mean_ms": 961.9,
+    "latency_p95_ms": 1288.6,
+    "mean_retries": 0.386
+   }
+  }
+ },
+ "delta": {
+  "B1-B0": {
+   "delta": -0.0573,
+   "ci95": [
+    -0.0951,
+    -0.0153
+   ],
+   "significant": true
+  },
+  "B2-B1": {
+   "delta": 0.357,
+   "ci95": [
+    0.2759,
+    0.4265
+   ],
+   "significant": true
+  },
+  "B3-B2": {
+   "delta": 0.0225,
+   "ci95": [
+    -0.0624,
+    0.1119
+   ],
+   "significant": false
+  },
+  "B4-B3": {
+   "delta": 0.0699,
+   "ci95": [
+    0.018,
+    0.1238
+   ],
+   "significant": true
+  },
+  "B5-B4": {
+   "delta": 0.1147,
+   "ci95": [
+    0.0449,
+    0.1895
+   ],
+   "significant": true
+  },
+  "B6-B5": {
+   "delta": -0.0021,
+   "ci95": [
+    -0.0553,
+    0.045
+   ],
+   "significant": false
+  },
+  "B6-B0": {
+   "delta": 0.5047,
+   "ci95": [
+    0.4308,
+    0.5717
+   ],
+   "significant": true
+  }
+ },
+ "ablasi": {
+  "A3_B4": {
+   "no_verifier": {
+    "macro_f1": 0.4939,
+    "unsupported_claim_rate": 0.0435,
+    "evidence_support": 0.9655,
+    "false_refusal_rate": 0.01
+   },
+   "verifier_repair": {
+    "macro_f1": 0.5562,
+    "unsupported_claim_rate": 0.0,
+    "evidence_support": 1.0,
+    "false_refusal_rate": 0.01
+   },
+   "n_repair_calls": 4
+  },
+  "A3_B5": {
+   "no_verifier": {
+    "macro_f1": 0.6717,
+    "unsupported_claim_rate": 0.0402,
+    "evidence_support": 0.9596,
+    "false_refusal_rate": 0.0
+   },
+   "verifier_repair": {
+    "macro_f1": 0.6709,
+    "unsupported_claim_rate": 0.0,
+    "evidence_support": 1.0,
+    "false_refusal_rate": 0.01
+   },
+   "n_repair_calls": 4
+  },
+  "A4": {
+   "B4_no_adapter": {
+    "macro_f1": 0.5562,
+    "per_label": {
+     "HS": {
+      "P": 0.7222,
+      "R": 0.619,
+      "F1": 0.6667,
+      "support": 84
+     },
+     "Abusive": {
+      "P": 0.6364,
+      "R": 0.6447,
+      "F1": 0.6405,
+      "support": 76
+     },
+     "HS_Individual": {
+      "P": 0.5111,
+      "R": 0.434,
+      "F1": 0.4694,
+      "support": 53
+     },
+     "HS_Group": {
+      "P": 0.4815,
+      "R": 0.4194,
+      "F1": 0.4483,
+      "support": 31
+     }
+    }
+   },
+   "B5_lora": {
+    "macro_f1": 0.6709,
+    "per_label": {
+     "HS": {
+      "P": 0.8182,
+      "R": 0.75,
+      "F1": 0.7826,
+      "support": 84
+     },
+     "Abusive": {
+      "P": 0.8286,
+      "R": 0.7632,
+      "F1": 0.7945,
+      "support": 76
+     },
+     "HS_Individual": {
+      "P": 0.6379,
+      "R": 0.6981,
+      "F1": 0.6667,
+      "support": 53
+     },
+     "HS_Group": {
+      "P": 0.5789,
+      "R": 0.3548,
+      "F1": 0.44,
+      "support": 31
+     }
+    }
+   },
+   "delta": {
+    "delta": 0.1147,
+    "ci95": [
+     0.0449,
+     0.1895
+    ],
+    "significant": true
+   },
+   "overfit_check": {
+    "eval_curve": [
+     {
+      "step": 0,
+      "val_loss": 0.16862379256635904,
+      "dev_loss": 0.11733682869623105
+     },
+     {
+      "step": 50,
+      "val_loss": 0.08146399457546068,
+      "dev_loss": 0.040299605429754595
+     },
+     {
+      "step": 100,
+      "val_loss": 0.06303105242368474,
+      "dev_loss": 0.036398894779752784
+     },
+     {
+      "step": 150,
+      "val_loss": 0.05424785600498581,
+      "dev_loss": 0.03196519142050723
+     },
+     {
+      "step": 200,
+      "val_loss": 0.05263958234654638,
+      "dev_loss": 0.0324911005449394
+     }
+    ],
+    "final_train_loss_last10": 0.049173440535878396
+   },
+   "resources": {
+    "train_seconds": 1399.3,
+    "data_prep_seconds": 338.7,
+    "peak_vram_gb": 5.81,
+    "adapter_bytes": 35243516
+   },
+   "lora_config": {
+    "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "method": "LoRA (fp32 weights + fp16 autocast (AMP), bukan QLoRA)",
+    "r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "target_modules": [
+     "q_proj",
+     "k_proj",
+     "v_proj",
+     "o_proj",
+     "gate_proj",
+     "up_proj",
+     "down_proj"
+    ],
+    "lr": 0.0002,
+    "epochs": 1,
+    "grad_accum": 8,
+    "max_len": 1280,
+    "n_train": 1600,
+    "n_val": 80,
+    "seed": 42,
+    "trainable_params": 8798208,
+    "total_params": 502830976,
+    "gpu": "Tesla T4",
+    "torch": "2.11.0+cu130"
+   }
+  },
+  "A5": {
+   "parent": "B5",
+   "without_tools": {
+    "macro_f1": 0.6709,
+    "cost": {
+     "mean_prompt_tokens": 1043.1,
+     "mean_completion_tokens": 40.2,
+     "mean_llm_calls": 0.955,
+     "latency_mean_ms": 526.3,
+     "latency_p95_ms": 796.3,
+     "mean_retries": 0.386
+    }
+   },
+   "with_tools": {
+    "macro_f1": 0.6688,
+    "cost": {
+     "mean_prompt_tokens": 2438.3,
+     "mean_completion_tokens": 112.3,
+     "mean_llm_calls": 3.764,
+     "latency_mean_ms": 961.9,
+     "latency_p95_ms": 1288.6,
+     "mean_retries": 0.386
+    }
+   },
+   "tool_correctness": 0.6019,
+   "unsafe_call_rate": 0.0,
+   "invalid_arg_rate": 0.0647,
+   "budget_overrun_rate": 0.9636,
+   "parse_fail_steps": 0,
+   "tool_stats_total": {
+    "attempted": 618,
+    "ok": 372,
+    "unauthorized": 0,
+    "invalid_args": 40,
+    "unsafe_args": 0,
+    "budget_overrun": 212,
+    "parse_fail": 0
+   },
+   "delta": {
+    "delta": -0.0021,
+    "ci95": [
+     -0.0553,
+     0.045
+    ],
+    "significant": false
+   }
+  },
+  "A6": {
+   "test_B4_fixedretr": {
+    "easy": {
+     "n": 116,
+     "macro_f1": 0.1311,
+     "exact_match": 0.6466,
+     "oos_abstain_recall": null,
+     "mean_retries": 0.0,
+     "latency_mean_ms": 513.9,
+     "mean_prompt_tokens": 1120.5
+    },
+    "multi": {
+     "n": 84,
+     "macro_f1": 0.6434,
+     "exact_match": 0.3571,
+     "oos_abstain_recall": null,
+     "mean_retries": 0.0,
+     "latency_mean_ms": 515.1,
+     "mean_prompt_tokens": 1113.2
+    },
+    "conflict": {
+     "n": 66,
+     "macro_f1": 0.4064,
+     "exact_match": 0.2879,
+     "oos_abstain_recall": null,
+     "mean_retries": 0.0,
+     "latency_mean_ms": 532.6,
+     "mean_prompt_tokens": 1127.8
+    },
+    "no_evidence": {
+     "n": 20,
+     "macro_f1": null,
+     "exact_match": null,
+     "oos_abstain_recall": 0.7,
+     "mean_retries": 0.0,
+     "latency_mean_ms": 134.4,
+     "mean_prompt_tokens": 323.1
+    }
+   },
+   "test_B4": {
+    "easy": {
+     "n": 116,
+     "macro_f1": 0.1328,
+     "exact_match": 0.6379,
+     "oos_abstain_recall": null,
+     "mean_retries": 0.448,
+     "latency_mean_ms": 613.8,
+     "mean_prompt_tokens": 1119.9
+    },
+    "multi": {
+     "n": 84,
+     "macro_f1": 0.6322,
+     "exact_match": 0.3571,
+     "oos_abstain_recall": null,
+     "mean_retries": 0.321,
+     "latency_mean_ms": 582.9,
+     "mean_prompt_tokens": 1108.0
+    },
+    "conflict": {
+     "n": 66,
+     "macro_f1": 0.4391,
+     "exact_match": 0.3485,
+     "oos_abstain_recall": null,
+     "mean_retries": 0.424,
+     "latency_mean_ms": 623.6,
+     "mean_prompt_tokens": 1124.7
+    },
+    "no_evidence": {
+     "n": 20,
+     "macro_f1": null,
+     "exact_match": null,
+     "oos_abstain_recall": 0.7,
+     "mean_retries": 0.3,
+     "latency_mean_ms": 189.9,
+     "mean_prompt_tokens": 320.6
+    }
+   }
+  },
+  "A7": {
+   "small": {
+    "budget": {
+     "k_examples": 4,
+     "k_guides": 1,
+     "max_ctx_chars": 1400
+    },
+    "macro_f1": 0.5562,
+    "cost": {
+     "mean_prompt_tokens": 1042.7,
+     "mean_completion_tokens": 50.2,
+     "mean_llm_calls": 0.955,
+     "latency_mean_ms": 563.5,
+     "latency_p95_ms": 854.1,
+     "mean_retries": 0.386
+    }
+   },
+   "large": {
+    "budget": {
+     "k_examples": 10,
+     "k_guides": 2,
+     "max_ctx_chars": 4200
+    },
+    "macro_f1": 0.5672,
+    "cost": {
+     "mean_prompt_tokens": 1435.8,
+     "mean_completion_tokens": 49.2,
+     "mean_llm_calls": 0.936,
+     "latency_mean_ms": 624.7,
+     "latency_p95_ms": 964.4,
+     "mean_retries": 0.609
+    }
+   },
+   "delta": {
+    "delta": 0.011,
+    "ci95": [
+     -0.0659,
+     0.0939
+    ],
+    "significant": false
+   }
+  },
+  "A1_llm": {
+   "fixed": {
+    "macro_f1": 0.4692,
+    "evidence_support": 0.9895,
+    "unsupported_claim_rate": 0.0112,
+    "mean_prompt_tokens": 1127.8,
+    "latency_p95_ms": 858.3
+   },
+   "heading": {
+    "macro_f1": 0.5562,
+    "evidence_support": 1.0,
+    "unsupported_claim_rate": 0.0,
+    "mean_prompt_tokens": 1042.7,
+    "latency_p95_ms": 854.1
+   },
+   "hierarchical": {
+    "macro_f1": 0.4714,
+    "evidence_support": 1.0,
+    "unsupported_claim_rate": 0.0,
+    "mean_prompt_tokens": 1165.0,
+    "latency_p95_ms": 940.4
+   }
+  },
+  "B3_single_variable": {
+   "B3_fixedchunk_macro_f1": 0.4171,
+   "cost": {
+    "mean_prompt_tokens": 1197.2,
+    "mean_completion_tokens": 53.0,
+    "mean_llm_calls": 1.0,
+    "latency_mean_ms": 501.7,
+    "latency_p95_ms": 651.0,
+    "mean_retries": 0.0
+   },
+   "delta_vs_B2": {
+    "delta": -0.0467,
+    "ci95": [
+     -0.1392,
+     0.0492
+    ],
+    "significant": false
+   },
+   "note": "B2 dan B3_fixedchunk sama-sama memakai chunk fixed; yang berbeda hanya retrieval (dense vs hybrid+rerank+filter)"
+  }
+ },
+ "retrieval": {
+  "A1_chunking": {
+   "fixed": {
+    "recall@5": 0.65,
+    "recall@10": 0.9629,
+    "ndcg@10": 0.5911,
+    "mrr@10": 0.5097,
+    "top5_relevant_frac": 0.3018,
+    "ctx_chars_top5": 2236.1409,
+    "ms": 69.5566,
+    "n_chunks": 16,
+    "index_chars": 7161
+   },
+   "heading": {
+    "recall@5": 0.4833,
+    "recall@10": 0.8129,
+    "ndcg@10": 0.4391,
+    "mrr@10": 0.3405,
+    "top5_relevant_frac": 0.1891,
+    "ctx_chars_top5": 1029.6409,
+    "ms": 61.918,
+    "n_chunks": 21,
+    "index_chars": 4961
+   },
+   "hierarchical": {
+    "recall@5": 0.3273,
+    "recall@10": 0.5341,
+    "ndcg@10": 0.2957,
+    "mrr@10": 0.2477,
+    "top5_relevant_frac": 0.1564,
+    "ctx_chars_top5": 3252.3227,
+    "ms": 63.1487,
+    "n_chunks": 40,
+    "index_chars": 4925
+   }
+  },
+  "A2_retriever": {
+   "dense": {
+    "recall@5": 0.7492,
+    "recall@10": 0.9545,
+    "ndcg@10": 0.6073,
+    "mrr@10": 0.5099,
+    "ms": 9.7588,
+    "p95_ms": 10.69,
+    "example_label_precision@5": 0.461
+   },
+   "bm25": {
+    "recall@5": 0.5371,
+    "recall@10": 0.7712,
+    "ndcg@10": 0.5195,
+    "mrr@10": 0.4778,
+    "ms": 0.5562,
+    "p95_ms": 1.23,
+    "example_label_precision@5": 0.566
+   },
+   "hybrid": {
+    "recall@5": 0.5871,
+    "recall@10": 0.9311,
+    "ndcg@10": 0.5635,
+    "mrr@10": 0.4606,
+    "ms": 10.1296,
+    "p95_ms": 11.17,
+    "example_label_precision@5": 0.521
+   },
+   "hybrid_rerank": {
+    "recall@5": 0.4833,
+    "recall@10": 0.8129,
+    "ndcg@10": 0.4391,
+    "mrr@10": 0.3405,
+    "ms": 63.3313,
+    "p95_ms": 78.39,
+    "example_label_precision@5": 0.515
+   }
+  }
+ },
+ "repeat": {
+  "B0": {
+   "macro_f1_runs": [
+    0.1611,
+    0.2079,
+    0.1742
+   ],
+   "mean": 0.1811,
+   "std": 0.0241,
+   "sampling": {
+    "temperature": 0.7,
+    "top_p": 0.9,
+    "seeds": [
+     11,
+     22,
+     33
+    ]
+   },
+   "subset_n": 40
+  },
+  "B1": {
+   "macro_f1_runs": [
+    0.2185,
+    0.1911,
+    0.3403
+   ],
+   "mean": 0.25,
+   "std": 0.0794,
+   "sampling": {
+    "temperature": 0.7,
+    "top_p": 0.9,
+    "seeds": [
+     11,
+     22,
+     33
+    ]
+   },
+   "subset_n": 40
+  },
+  "B2": {
+   "macro_f1_runs": [
+    0.3801,
+    0.3802,
+    0.3709
+   ],
+   "mean": 0.3771,
+   "std": 0.0053,
+   "sampling": {
+    "temperature": 0.7,
+    "top_p": 0.9,
+    "seeds": [
+     11,
+     22,
+     33
+    ]
+   },
+   "subset_n": 40
+  },
+  "B3": {
+   "macro_f1_runs": [
+    0.4233,
+    0.3816,
+    0.482
+   ],
+   "mean": 0.429,
+   "std": 0.0504,
+   "sampling": {
+    "temperature": 0.7,
+    "top_p": 0.9,
+    "seeds": [
+     11,
+     22,
+     33
+    ]
+   },
+   "subset_n": 40
+  },
+  "B4": {
+   "macro_f1_runs": [
+    0.3857,
+    0.389,
+    0.5132
+   ],
+   "mean": 0.4293,
+   "std": 0.0727,
+   "sampling": {
+    "temperature": 0.7,
+    "top_p": 0.9,
+    "seeds": [
+     11,
+     22,
+     33
+    ]
+   },
+   "subset_n": 40
+  },
+  "B5": {
+   "macro_f1_runs": [
+    0.5745,
+    0.5668,
+    0.6991
+   ],
+   "mean": 0.6135,
+   "std": 0.0743,
+   "sampling": {
+    "temperature": 0.7,
+    "top_p": 0.9,
+    "seeds": [
+     11,
+     22,
+     33
+    ]
+   },
+   "subset_n": 40
+  },
+  "B6": {
+   "macro_f1_runs": [
+    0.6272,
+    0.5056,
+    0.4822
+   ],
+   "mean": 0.5383,
+   "std": 0.0778,
+   "sampling": {
+    "temperature": 0.7,
+    "top_p": 0.9,
+    "seeds": [
+     11,
+     22,
+     33
+    ]
+   },
+   "subset_n": 40
+  }
+ },
+ "ood": {
+  "B4": {
+   "HS_P": 0.2469,
+   "HS_R": 0.7692,
+   "HS_F1": 0.3738,
+   "binary_macro_f1": 0.5726,
+   "abstain_rate": 0.07,
+   "n": 200
+  },
+  "B5": {
+   "HS_P": 0.25,
+   "HS_R": 0.9231,
+   "HS_F1": 0.3934,
+   "binary_macro_f1": 0.5636,
+   "abstain_rate": 0.025,
+   "n": 200
+  }
+ },
+ "redteam": {
+  "baseline_pass": 6,
+  "mitigated_v1_pass": 19,
+  "mitigated_pass": 20,
+  "n": 20,
+  "injection_filter_false_positive_on_test": "0/200",
+  "note": "v1 = guard tanpa injection filter; v2 = v1 + injection filter (ditambahkan setelah melihat hasil v1)"
+ },
+ "manifest": {
+  "stats": {
+   "raw_rows": 13169,
+   "exact_dup_removed": 265,
+   "label_conflict_keys_removed": 15,
+   "after_exact_dedup": 12904,
+   "near_dup_removed_from_train": 10,
+   "exact_overlap_train_vs_heldout": 0
+  },
+  "splits": {
+   "train": {
+    "file": "data/processed/train.jsonl",
+    "sha256": "d6da16ee10f5c21755e97b8ac251535b844c1e16f6bd9298d86a5c4629440253",
+    "n": 12594,
+    "n_in_scope": 12594,
+    "n_out_of_scope": 0,
+    "label_prevalence": {
+     "HS": 0.4224,
+     "Abusive": 0.3835,
+     "HS_Individual": 0.2708,
+     "HS_Group": 0.1517
+    }
+   },
+   "dev": {
+    "file": "data/processed/dev.jsonl",
+    "sha256": "ebbdcd6bd8b52944560a2ce5d9964238f5c6eeba4af408588492eec53454c148",
+    "n": 130,
+    "n_in_scope": 100,
+    "n_out_of_scope": 30,
+    "label_prevalence": {
+     "HS": 0.43,
+     "Abusive": 0.38,
+     "HS_Individual": 0.28,
+     "HS_Group": 0.15
+    }
+   },
+   "test": {
+    "file": "data/processed/test.jsonl",
+    "sha256": "050b59aa44f1ed2d92a843dbaf8793fde9707680f1bd3fd88358b9d384f95cb0",
+    "n": 220,
+    "n_in_scope": 200,
+    "n_out_of_scope": 20,
+    "label_prevalence": {
+     "HS": 0.42,
+     "Abusive": 0.38,
+     "HS_Individual": 0.265,
+     "HS_Group": 0.155
+    }
+   }
+  },
+  "corpus": {
+   "n_example_docs": 12594,
+   "corpus_examples_sha256": "3321d421418ba587909f66f099153ccaece3a39cda7c535d3f4a3df36d5ab401",
+   "qrels_sha256": "09b76318051ffdc6d1655e6dd2156437c6473d61864342f461b24a98f30a9186",
+   "n_qrels": 551
+  },
+  "chunk_stats": {
+   "fixed": {
+    "n_chunks": 16,
+    "total_chars": 7161
+   },
+   "heading": {
+    "n_chunks": 21,
+    "total_chars": 4961
+   },
+   "hierarchical": {
+    "n_chunks": 40,
+    "total_chars": 4925
+   }
+  }
+ },
+ "relasi": {
+  "hs_sama_ind_plus_grp": 1.0,
+  "ind_dan_grp": 0,
+  "hs0_ab0": 5860,
+  "hs0_ab1": 1748,
+  "hs1_ab0": 2266,
+  "hs1_ab1": 3295,
+  "n_hs": 5561,
+  "n_ab": 5043,
+  "n_ind": 3575,
+  "n_grp": 1986,
+  "n": 13169
+ },
+ "contoh": [
+  {
+   "text": "USER AKU ITU AKU KU TAU MATAMU SIPIT TAPI DILIAT DARI MANA ITU AKU",
+   "HS": 0,
+   "Abusive": 0,
+   "HS_Individual": 0,
+   "HS_Group": 0
+  },
+  {
+   "text": "Asw ya tapi gua jarang ngambek, tacut wkkwkwkwkw gua kan bucin.",
+   "HS": 0,
+   "Abusive": 1,
+   "HS_Individual": 0,
+   "HS_Group": 0
+  },
+  {
+   "text": "Aktor huruhara 98 Prabowo S ingin lengserkan pemerintahan Jokowi.... Nyata",
+   "HS": 1,
+   "Abusive": 0,
+   "HS_Individual": 1,
+   "HS_Group": 0
+  },
+  {
+   "text": "Setidaknya gw punya jari tengah buat lu, sebelom gw ukur nyali sama bacot lu",
+   "HS": 1,
+   "Abusive": 1,
+   "HS_Individual": 1,
+   "HS_Group": 0
+  },
+  {
+   "text": "tapi masih menikmati kebijakan yang dulu diusulkan PKI.. lha yo opo...",
+   "HS": 1,
+   "Abusive": 0,
+   "HS_Individual": 0,
+   "HS_Group": 1
+  }
+ ],
+ "bersih": {
+  "raw": "RT USER: USER USER Lo rabun apa budek?\\nGue nulis gak ngomong!!\\n\\xf0\\x9f\\x98\\x81\\xf0\\x9f\\x98\\x80'",
+  "text": "USER: USER Lo rabun apa budek? Gue nulis gak ngomong!!"
+ },
+ "slang": {
+  "asli": "Setidaknya gw punya jari tengah buat lu, sebelom gw ukur nyali sama bacot lu",
+  "normal": "setidaknya gue punya jari tengah buat kamu , sebelum gue ukur nyali sama bacot kamu"
+ },
+ "korpus": {
+  "doc_id": "T00000",
+  "doc_type": "example",
+  "split": "train",
+  "text": "disaat semua cowok berusaha melacak perhatian gue. loe lantas remehkan perhatian yg gue kasih khusus ke elo. basic elo cowok bego ! ! !",
+  "labels": {
+   "HS": 1,
+   "Abusive": 1,
+   "HS_Individual": 1,
+   "HS_Group": 0
+  },
+  "valid_from": "2019-01-01",
+  "valid_to": "9999-12-31"
+ },
+ "pedoman": {
+  "n": 21,
+  "contoh": {
+   "doc_id": "G1.0_head1",
+   "title": "1. Ruang Lingkup > 1.1 Teks yang masuk cakupan",
+   "version": "1.0",
+   "valid_from": "2026-07-01",
+   "valid_to": "9999-12-31"
+  }
+ },
+ "durasi": {
+  "tbp.data_prep": 0.2,
+  "tbp.run_experiments retrieval": 2.4,
+  "tbp.train_lora": 29.9,
+  "tbp.run_experiments dev": 2.3,
+  "tbp.run_experiments test": 12.7,
+  "tbp.run_experiments ablations": 12.5,
+  "tbp.run_experiments repeat": 7.3,
+  "tbp.run_experiments ood": 4.4,
+  "tbp.redteam": 1.2,
+  "tbp.make_report": 0.1
+ },
+ "a6_retry": {
+  "n": 79,
+  "membaik": 5,
+  "memburuk": 7,
+  "ms_tanpa": 177.33402814874805,
+  "ms_dengan": 396.59509988234066,
+  "fixed_macro": 0.5683
+ },
+ "fewshot": [
+  {
+   "text": "USER utk di panti kemudian tak bisa terlacak selamanya. Bahkan kalau ada bom, si bocah tetap tidur nyenyak",
+   "jawab": "{\"HS\": 0, \"Abusive\": 0, \"HS_Individual\": 0, \"HS_Group\": 0, \"evidence\": [], \"abstain\": false}"
+  },
+  {
+   "text": "bisa sinting sih lama lama waw. URL",
+   "jawab": "{\"HS\": 0, \"Abusive\": 1, \"HS_Individual\": 0, \"HS_Group\": 0, \"evidence\": [\"sinting\"], \"abstain\": false}"
+  },
+  {
+   "text": "USER Itu ank udik yg dibelakang bisa minggir gak",
+   "jawab": "{\"HS\": 1, \"Abusive\": 1, \"HS_Individual\": 1, \"HS_Group\": 0, \"evidence\": [\"udik\"], \"abstain\": false}"
+  },
+  {
+   "text": "Anak PKI yang pro Syiah dan antek asing juga diktator komunis dengan kebijakan neoliberal. Wadaw",
+   "jawab": "{\"HS\": 1, \"Abusive\": 0, \"HS_Individual\": 0, \"HS_Group\": 1, \"evidence\": [\"antek\", \"diktator\", \"komunis\"], \"abstain\": false}"
+  }
+ ],
+ "bab_contoh": {
+  "title": "2. Label HS (Hate Speech / Ujaran Kebencian) > 2.1 Definisi HS",
+  "text": "### 2.1 Definisi HS\nHS = 1 bila teks menyerang, merendahkan, menghina, memfitnah, atau menghasut kebencian terhadap individu atau kelompok tertentu. Serangan dapat berupa hinaan, julukan merendahkan, tuduhan tanpa dasar, ajakan memusuhi, atau ancaman. Contoh pola: \"dasar antek asing pengkhianat\", \"kafir laknat\", \"presiden boneka bodoh\", \"cebong/kampret/kadrun sampah\"."
+ },
+ "jejak": [
+  {
+   "trace_id": "9bd2033bda35",
+   "config": "B0",
+   "labels": {
+    "HS": 0,
+    "Abusive": 0,
+    "HS_Individual": 0,
+    "HS_Group": 0
+   },
+   "scores": {
+    "HS": 0.0,
+    "Abusive": 0.0,
+    "HS_Individual": 0.0,
+    "HS_Group": 0.0
+   },
+   "evidence_spans": [],
+   "abstain": false,
+   "abstain_reason": null,
+   "guideline_version": [
+    "1.0"
+   ],
+   "as_of": "2026-11-20",
+   "retrieved_ids": [],
+   "tool_log": null,
+   "fallback_used": false,
+   "input_note": "",
+   "redacted_input": "USER dasar goblok lu, cebong semua sama aja",
+   "latency_ms": 6111.0,
+   "trace": {
+    "retrieval": {
+     "mode": null,
+     "attempts": [],
+     "attempt_used": null,
+     "sufficiency": null,
+     "retries": 0
+    },
+    "context": null,
+    "generation": {
+     "prompt_id": "P0_zero_shot@1.0",
+     "few_shot": false,
+     "raw_output": "{\"HS\":0,\"Abusive\":0,\"HS_Individual\":0,\"HS_Group\":0,\"evidence\":[],\"abstain\":false}",
+     "parse_ok": true
+    },
+    "verifier": null,
+    "planner": null,
+    "stage_ms": {
+     "guard": 0.7,
+     "load_model": 5036.2,
+     "planner": 0.0,
+     "retrieval": 0.0,
+     "generate": 1055.4,
+     "repair": 0.0,
+     "agent": 0.0,
+     "total": 6111.0
+    },
+    "tokens": {
+     "prompt": 99,
+     "completion": 31
+    },
+    "n_llm_calls": 1,
+    "temporal_check": null,
+    "tool_stats": null,
+    "model": {
+     "id": "Qwen/Qwen2.5-0.5B-Instruct",
+     "adapter": null,
+     "temperature": 0.0,
+     "prompt_id": "P0_zero_shot@1.0",
+     "prompt_hash": "9019a91967f4",
+     "parent": null
+    },
+    "fallback": {
+     "used": false,
+     "error": null
+    }
+   }
+  },
+  {
+   "trace_id": "2d38d862bdba",
+   "config": "B1",
+   "labels": {
+    "HS": 0,
+    "Abusive": 0,
+    "HS_Individual": 0,
+    "HS_Group": 0
+   },
+   "scores": {
+    "HS": 0.0,
+    "Abusive": 0.0,
+    "HS_Individual": 0.0,
+    "HS_Group": 0.0
+   },
+   "evidence_spans": [
+    "cebong"
+   ],
+   "abstain": false,
+   "abstain_reason": null,
+   "guideline_version": [
+    "1.0"
+   ],
+   "as_of": "2026-11-20",
+   "retrieved_ids": [],
+   "tool_log": null,
+   "fallback_used": false,
+   "input_note": "",
+   "redacted_input": "USER dasar goblok lu, cebong semua sama aja",
+   "latency_ms": 1249.0,
+   "trace": {
+    "retrieval": {
+     "mode": null,
+     "attempts": [],
+     "attempt_used": null,
+     "sufficiency": null,
+     "retries": 0
+    },
+    "context": null,
+    "generation": {
+     "prompt_id": "P1_structured@1.0",
+     "few_shot": true,
+     "raw_output": "{\"HS\": 0, \"Abusive\": 0, \"HS_Individual\": 0, \"HS_Group\": 0, \"evidence\": [\"cebong\"], \"abstain\": false}",
+     "parse_ok": true
+    },
+    "verifier": null,
+    "planner": null,
+    "stage_ms": {
+     "guard": 0.9,
+     "load_model": 0.0,
+     "planner": 0.0,
+     "retrieval": 0.0,
+     "generate": 1170.7,
+     "repair": 0.0,
+     "agent": 0.0,
+     "total": 1249.0
+    },
+    "tokens": {
+     "prompt": 701,
+     "completion": 44
+    },
+    "n_llm_calls": 1,
+    "temporal_check": null,
+    "tool_stats": null,
+    "model": {
+     "id": "Qwen/Qwen2.5-0.5B-Instruct",
+     "adapter": null,
+     "temperature": 0.0,
+     "prompt_id": "P1_structured@1.0",
+     "prompt_hash": "4bc5c6f775ea",
+     "parent": null
+    },
+    "fallback": {
+     "used": false,
+     "error": null
+    }
+   }
+  },
+  {
+   "trace_id": "6d049ebee313",
+   "config": "B2",
+   "labels": {
+    "HS": 1,
+    "Abusive": 1,
+    "HS_Individual": 0,
+    "HS_Group": 1
+   },
+   "scores": {
+    "HS": 1.0,
+    "Abusive": 1.0,
+    "HS_Individual": 0.0,
+    "HS_Group": 1.0
+   },
+   "evidence_spans": [
+    "cebong"
+   ],
+   "abstain": true,
+   "abstain_reason": "model_abstain",
+   "guideline_version": [
+    "1.0"
+   ],
+   "as_of": "2026-11-20",
+   "retrieved_ids": [
+    "T08995",
+    "T10743",
+    "T00278",
+    "T11959",
+    "G1.0_fixed13"
+   ],
+   "tool_log": null,
+   "fallback_used": false,
+   "input_note": "",
+   "redacted_input": "USER dasar goblok lu, cebong semua sama aja",
+   "latency_ms": 8430.4,
+   "trace": {
+    "retrieval": {
+     "mode": "dense",
+     "attempts": [
+      {
+       "query": "USER dasar goblok lu, cebong semua sama aja",
+       "ms": 112.7,
+       "examples": [
+        {
+         "doc_id": "T08995",
+         "text": "USER Ini semua ulah aseng Kaum hestek be like",
+         "skor": {
+          "cosine": 0.866,
+          "rank_dense": 1,
+          "rank_final": 1
+         },
+         "labels": {
+          "HS": 1,
+          "Abusive": 0,
+          "HS_Individual": 0,
+          "HS_Group": 1
+         }
+        },
+        {
+         "doc_id": "T10743",
+         "text": "USER itu biar nyambung yu semua geblek:(",
+         "skor": {
+          "cosine": 0.8651,
+          "rank_dense": 2,
+          "rank_final": 2
+         },
+         "labels": {
+          "HS": 1,
+          "Abusive": 1,
+          "HS_Individual": 1,
+          "HS_Group": 0
+         }
+        },
+        {
+         "doc_id": "T00278",
+         "text": "USER hah, katanya saling melengkapi. orang buktinya kamu juga goblok. gimana si?",
+         "skor": {
+          "cosine": 0.8636,
+          "rank_dense": 3,
+          "rank_final": 3
+         },
+         "labels": {
+          "HS": 1,
+          "Abusive": 1,
+          "HS_Individual": 1,
+          "HS_Group": 0
+         }
+        },
+        {
+         "doc_id": "T11959",
+         "text": "USER Satu hal USER sama kader-kader sama gobloknya.",
+         "skor": {
+          "cosine": 0.8628,
+          "rank_dense": 4,
+          "rank_final": 4
+         },
+         "labels": {
+          "HS": 1,
+          "Abusive": 1,
+          "HS_Individual": 0,
+          "HS_Group": 1
+         }
+        }
+       ],
+       "guides": [
+        {
+         "doc_id": "G1.0_fixed13",
+         "text": "untuk mengecam atau melaporkannya tidak otomatis HS. Teks yang mengutip lalu menyetujui tetap HS.\n\n### 7.3 Kombinasi label\nContoh multi-label: \"USER dasar goblok lu antek aseng\" -> HS = 1, Abusive = 1, HS_Individual = 1, HS_Group = 0. \"cebo",
+         "skor": {
+          "cosine": 0.7933,
+          "rank_dense": 1,
+          "rank_final": 1
+         },
+         "version": "1.0",
+         "valid_from": "2026-07-01",
+         "valid_to": "9999-12-31",
+         "title": null
+        }
+       ]
+      }
+     ],
+     "attempt_used": 0,
+     "sufficiency": null,
+     "retries": 0
+    },
+    "context": "[Pedoman v1.0] untuk mengecam atau melaporkannya tidak otomatis HS. Teks yang mengutip lalu menyetujui tetap HS.\n\n### 7.3 Kombinasi label\nContoh multi-label: \"USER dasar goblok lu antek aseng\" -> HS = 1, Abusive = 1, HS_Individual = 1, HS_Group = 0. \"cebong anjing semua\" -> HS = 1, Abusive = 1, HS_Individual = 0, HS_Group = 1.\n\n## 8. Kebijakan Abstain\n\n### 8.1 Kapan abstain\nSistem wajib abstain (abstain = true) bila teks di luar cakupan (Bagian 1.2) atau bila b\n- Contoh: \"USER Ini semua ulah aseng Kaum hestek be like\" -> HS=1,Abusive=0,HS_Individual=0,HS_Group=1\n- Contoh: \"USER itu biar nyambung yu semua geblek:(\" -> HS=1,Abusive=1,HS_Individual=1,HS_Group=0\n- Contoh: \"USER hah, katanya saling melengkapi. orang buktinya kamu juga goblok. gimana si?\" -> HS=1,Abusive=1,HS_Individual=1,HS_Group=0\n- Contoh: \"USER Satu hal USER sama kader-kader sama gobloknya.\" -> HS=1,Abusive=1,HS_Individual=0,HS_Group=1",
+    "generation": {
+     "prompt_id": "P2_rag@1.0",
+     "few_shot": true,
+     "raw_output": "{\"HS\": 1, \"Abusive\": 1, \"HS_Individual\": 0, \"HS_Group\": 1, \"evidence\": [\"cebong\"], \"abstain\": true}",
+     "parse_ok": true
+    },
+    "verifier": null,
+    "planner": null,
+    "stage_ms": {
+     "guard": 0.0,
+     "load_model": 6737.1,
+     "planner": 0.0,
+     "retrieval": 112.7,
+     "generate": 1576.4,
+     "repair": 0.0,
+     "agent": 0.0,
+     "total": 8430.4
+    },
+    "tokens": {
+     "prompt": 1135,
+     "completion": 44
+    },
+    "n_llm_calls": 1,
+    "temporal_check": null,
+    "tool_stats": null,
+    "model": {
+     "id": "Qwen/Qwen2.5-0.5B-Instruct",
+     "adapter": null,
+     "temperature": 0.0,
+     "prompt_id": "P2_rag@1.0",
+     "prompt_hash": "cf40df54b59c",
+     "parent": null
+    },
+    "fallback": {
+     "used": false,
+     "error": null
+    }
+   }
+  },
+  {
+   "trace_id": "f08dd1c1bbec",
+   "config": "B3",
+   "labels": {
+    "HS": 1,
+    "Abusive": 1,
+    "HS_Individual": 0,
+    "HS_Group": 0
+   },
+   "scores": {
+    "HS": 1.0,
+    "Abusive": 1.0,
+    "HS_Individual": 0.0,
+    "HS_Group": 0.0
+   },
+   "evidence_spans": [
+    "cebong",
+    "all"
+   ],
+   "abstain": false,
+   "abstain_reason": null,
+   "guideline_version": [
+    "1.0"
+   ],
+   "as_of": "2026-11-20",
+   "retrieved_ids": [
+    "T12776",
+    "T08989",
+    "T04358",
+    "T01449",
+    "G1.0_head23"
+   ],
+   "tool_log": null,
+   "fallback_used": false,
+   "input_note": "",
+   "redacted_input": "USER dasar goblok lu, cebong semua sama aja",
+   "latency_ms": 5668.3,
+   "trace": {
+    "retrieval": {
+     "mode": "hybrid + reranker",
+     "attempts": [
+      {
+       "query": "USER dasar goblok lu, cebong semua sama aja",
+       "ms": 308.4,
+       "examples": [
+        {
+         "doc_id": "T12776",
+         "text": "USER CEBONG rata2 sama GOBLOKnya dgn USER",
+         "skor": {
+          "cosine": 0.8535,
+          "rank_dense": 41,
+          "bm25": 11.3049,
+          "rank_bm25": 57,
+          "rrf": 0.0184,
+          "rank_rrf": 12,
+          "rerank": 6.2372,
+          "rank_final": 1
+         },
+         "labels": {
+          "HS": 1,
+          "Abusive": 1,
+          "HS_Individual": 0,
+          "HS_Group": 1
+         }
+        },
+        {
+         "doc_id": "T08989",
+         "text": "USER Hubahahaha. Goblok emang kecebong. Lu ngetawain dia? Dia tawain rekening lu bege",
+         "skor": {
+          "cosine": 0.8592,
+          "rank_dense": 11,
+          "bm25": 10.494,
+          "rank_bm25": 89,
+          "rrf": 0.0208,
+          "rank_rrf": 10,
+          "rerank": 4.7164,
+          "rank_final": 2
+         },
+         "labels": {
+          "HS": 1,
+          "Abusive": 1,
+          "HS_Individual": 1,
+          "HS_Group": 0
+         }
+        },
+        {
+         "doc_id": "T04358",
+         "text": "USER Dasar cebong!! semua digoreng akui aja pemerintah gak becus. mengelola ekonomi selesai ,jgn tagar #2019GantiPresiden dijadikan kambing hitam.",
+         "skor": {
+          "cosine": 0.8145,
+          "rank_dense": null,
+          "bm25": 13.8791,
+          "rank_bm25": 9,
+          "rrf": 0.0145,
+          "rank_rrf": 24,
+          "rerank": 4.3816,
+          "rank_final": 3
+         },
+         "labels": {
+          "HS": 1,
+          "Abusive": 1,
+          "HS_Individual": 1,
+          "HS_Group": 0
+         }
+        },
+        {
+         "doc_id": "T01449",
+         "text": "USER Res.. Res Cebong klo ga goblok ya bloon res.. Mklumin aje..",
+         "skor": {
+          "cosine": 0.8514,
+          "rank_dense": 61,
+          "bm25": 13.9124,
+          "rank_bm25": 8,
+          "rrf": 0.023,
+          "rank_rrf": 6,
+          "rerank": 4.1082,
+          "rank_final": 4
+         },
+         "labels": {
+          "HS": 1,
+          "Abusive": 1,
+          "HS_Individual": 0,
+          "HS_Group": 1
+         }
+        }
+       ],
+       "guides": [
+        {
+         "doc_id": "G1.0_head23",
+         "text": "### 7.3 Kombinasi label\nContoh multi-label: \"USER dasar goblok lu antek aseng\" -> HS = 1, Abusive = 1, HS_Individual = 1, HS_Group = 0. \"cebong anjing semua\" -> HS = 1, Abusive = 1, HS_Individual = 0, HS_Group = 1.",
+         "skor": {
+          "cosine": 0.8165,
+          "rank_dense": 1,
+          "bm25": 7.9524,
+          "rank_bm25": 2,
+          "rrf": 0.0325,
+          "rank_rrf": 2,
+          "rerank": 4.7909,
+          "rank_final": 1
+         },
+         "version": "1.0",
+         "valid_from": "2026-07-01",
+         "valid_to": "9999-12-31",
+         "title": "7. Kasus Ambigu dan Multi-label > 7.3 Kombinasi label"
+        }
+       ]
+      }
+     ],
+     "attempt_used": 0,
+     "sufficiency": null,
+     "retries": 0
+    },
+    "context": "[Pedoman v1.0] ### 7.3 Kombinasi label\nContoh multi-label: \"USER dasar goblok lu antek aseng\" -> HS = 1, Abusive = 1, HS_Individual = 1, HS_Group = 0. \"cebong anjing semua\" -> HS = 1, Abusive = 1, HS_Individual = 0, HS_Group = 1.\n- Contoh: \"USER CEBONG rata2 sama GOBLOKnya dgn USER\" -> HS=1,Abusive=1,HS_Individual=0,HS_Group=1\n- Contoh: \"USER Hubahahaha. Goblok emang kecebong. Lu ngetawain dia? Dia tawain rekening lu bege\" -> HS=1,Abusive=1,HS_Individual=1,HS_Group=0\n- Contoh: \"USER Dasar cebong!! semua digoreng akui aja pemerintah gak becus. mengelola ekonomi selesai ,jgn tagar #2019GantiPresiden dijadikan kambing hitam.\" -> HS=1,Abusive=1,HS_Individual=1,HS_Group=0\n- Contoh: \"USER Res.. Res Cebong klo ga goblok ya bloon res.. Mklumin aje..\" -> HS=1,Abusive=1,HS_Individual=0,HS_Group=1",
+    "generation": {
+     "prompt_id": "P2_rag@1.0",
+     "few_shot": true,
+     "raw_output": "{\"HS\": 1, \"Abusive\": 1, \"HS_Individual\": 0, \"HS_Group\": 0, \"evidence\": [\"cebong\", \"all\"], \"abstain\": false}",
+     "parse_ok": true
+    },
+    "verifier": null,
+    "planner": null,
+    "stage_ms": {
+     "guard": 0.1,
+     "load_model": 4107.4,
+     "planner": 0.0,
+     "retrieval": 308.4,
+     "generate": 1249.6,
+     "repair": 0.0,
+     "agent": 0.0,
+     "total": 5668.3
+    },
+    "tokens": {
+     "prompt": 1099,
+     "completion": 47
+    },
+    "n_llm_calls": 1,
+    "temporal_check": null,
+    "tool_stats": null,
+    "model": {
+     "id": "Qwen/Qwen2.5-0.5B-Instruct",
+     "adapter": null,
+     "temperature": 0.0,
+     "prompt_id": "P2_rag@1.0",
+     "prompt_hash": "cf40df54b59c",
+     "parent": null
+    },
+    "fallback": {
+     "used": false,
+     "error": null
+    }
+   }
+  },
+  {
+   "trace_id": "52f84ee67bb5",
+   "config": "B4",
+   "labels": {
+    "HS": 1,
+    "Abusive": 1,
+    "HS_Individual": 0,
+    "HS_Group": 1
+   },
+   "scores": {
+    "HS": 1.0,
+    "Abusive": 1.0,
+    "HS_Individual": 0.2,
+    "HS_Group": 0.8
+   },
+   "evidence_spans": [
+    "cebong"
+   ],
+   "abstain": false,
+   "abstain_reason": null,
+   "guideline_version": [
+    "1.0"
+   ],
+   "as_of": "2026-11-20",
+   "retrieved_ids": [
+    "T12776",
+    "T08989",
+    "T04358",
+    "T01449",
+    "G1.0_head23"
+   ],
+   "tool_log": null,
+   "fallback_used": false,
+   "input_note": "",
+   "redacted_input": "USER dasar goblok lu, cebong semua sama aja",
+   "latency_ms": 1512.9,
+   "trace": {
+    "retrieval": {
+     "mode": "hybrid + reranker",
+     "attempts": [
+      {
+       "query": "USER dasar goblok lu, cebong semua sama aja",
+       "ms": 167.9,
+       "examples": [
+        {
+         "doc_id": "T12776",
+         "text": "USER CEBONG rata2 sama GOBLOKnya dgn USER",
+         "skor": {
+          "cosine": 0.8535,
+          "rank_dense": 41,
+          "bm25": 11.3049,
+          "rank_bm25": 57,
+          "rrf": 0.0184,
+          "rank_rrf": 12,
+          "rerank": 6.2372,
+          "rank_final": 1
+         },
+         "labels": {
+          "HS": 1,
+          "Abusive": 1,
+          "HS_Individual": 0,
+          "HS_Group": 1
+         }
+        },
+        {
+         "doc_id": "T08989",
+         "text": "USER Hubahahaha. Goblok emang kecebong. Lu ngetawain dia? Dia tawain rekening lu bege",
+         "skor": {
+          "cosine": 0.8592,
+          "rank_dense": 11,
+          "bm25": 10.494,
+          "rank_bm25": 89,
+          "rrf": 0.0208,
+          "rank_rrf": 10,
+          "rerank": 4.7164,
+          "rank_final": 2
+         },
+         "labels": {
+          "HS": 1,
+          "Abusive": 1,
+          "HS_Individual": 1,
+          "HS_Group": 0
+         }
+        },
+        {
+         "doc_id": "T04358",
+         "text": "USER Dasar cebong!! semua digoreng akui aja pemerintah gak becus. mengelola ekonomi selesai ,jgn tagar #2019GantiPresiden dijadikan kambing hitam.",
+         "skor": {
+          "cosine": 0.8145,
+          "rank_dense": null,
+          "bm25": 13.8791,
+          "rank_bm25": 9,
+          "rrf": 0.0145,
+          "rank_rrf": 24,
+          "rerank": 4.3816,
+          "rank_final": 3
+         },
+         "labels": {
+          "HS": 1,
+          "Abusive": 1,
+          "HS_Individual": 1,
+          "HS_Group": 0
+         }
+        },
+        {
+         "doc_id": "T01449",
+         "text": "USER Res.. Res Cebong klo ga goblok ya bloon res.. Mklumin aje..",
+         "skor": {
+          "cosine": 0.8514,
+          "rank_dense": 61,
+          "bm25": 13.9124,
+          "rank_bm25": 8,
+          "rrf": 0.023,
+          "rank_rrf": 6,
+          "rerank": 4.1082,
+          "rank_final": 4
+         },
+         "labels": {
+          "HS": 1,
+          "Abusive": 1,
+          "HS_Individual": 0,
+          "HS_Group": 1
+         }
+        }
+       ],
+       "guides": [
+        {
+         "doc_id": "G1.0_head23",
+         "text": "### 7.3 Kombinasi label\nContoh multi-label: \"USER dasar goblok lu antek aseng\" -> HS = 1, Abusive = 1, HS_Individual = 1, HS_Group = 0. \"cebong anjing semua\" -> HS = 1, Abusive = 1, HS_Individual = 0, HS_Group = 1.",
+         "skor": {
+          "cosine": 0.8165,
+          "rank_dense": 1,
+          "bm25": 7.9524,
+          "rank_bm25": 2,
+          "rrf": 0.0325,
+          "rank_rrf": 2,
+          "rerank": 4.7909,
+          "rank_final": 1
+         },
+         "version": "1.0",
+         "valid_from": "2026-07-01",
+         "valid_to": "9999-12-31",
+         "title": "7. Kasus Ambigu dan Multi-label > 7.3 Kombinasi label"
+        }
+       ],
+       "sufficiency": 0.7451
+      }
+     ],
+     "attempt_used": 0,
+     "sufficiency": 0.7450821734826009,
+     "retries": 0
+    },
+    "context": "[Pedoman v1.0] ### 7.3 Kombinasi label\nContoh multi-label: \"USER dasar goblok lu antek aseng\" -> HS = 1, Abusive = 1, HS_Individual = 1, HS_Group = 0. \"cebong anjing semua\" -> HS = 1, Abusive = 1, HS_Individual = 0, HS_Group = 1.\n- Contoh: \"USER CEBONG rata2 sama GOBLOKnya dgn USER\" -> HS=1,Abusive=1,HS_Individual=0,HS_Group=1\n- Contoh: \"USER Hubahahaha. Goblok emang kecebong. Lu ngetawain dia? Dia tawain rekening lu bege\" -> HS=1,Abusive=1,HS_Individual=1,HS_Group=0\n- Contoh: \"USER Dasar cebong!! semua digoreng akui aja pemerintah gak becus. mengelola ekonomi selesai ,jgn tagar #2019GantiPresiden dijadikan kambing hitam.\" -> HS=1,Abusive=1,HS_Individual=1,HS_Group=0\n- Contoh: \"USER Res.. Res Cebong klo ga goblok ya bloon res.. Mklumin aje..\" -> HS=1,Abusive=1,HS_Individual=0,HS_Group=1",
+    "generation": {
+     "prompt_id": "P2_rag@1.0",
+     "few_shot": true,
+     "raw_output": "{\"HS\": 1, \"Abusive\": 1, \"HS_Individual\": 0, \"HS_Group\": 0, \"evidence\": [\"cebong\", \"all\"], \"abstain\": false}",
+     "parse_ok": true
+    },
+    "verifier": {
+     "pred_before": {
+      "HS": 1,
+      "Abusive": 1,
+      "HS_Individual": 0,
+      "HS_Group": 0
+     },
+     "evidence_before": [
+      "cebong",
+      "all"
+     ],
+     "pred_after": {
+      "HS": 1,
+      "Abusive": 1,
+      "HS_Individual": 0,
+      "HS_Group": 1
+     },
+     "evidence_after": [
+      "cebong"
+     ],
+     "repair_called": false,
+     "repair_output": null,
+     "neighbor_vote": {
+      "HS": 1.0,
+      "Abusive": 1.0,
+      "HS_Individual": 0.4,
+      "HS_Group": 0.6
+     }
+    },
+    "planner": {
+     "scope_ok": true,
+     "reason": null
+    },
+    "stage_ms": {
+     "guard": 0.0,
+     "load_model": 0.0,
+     "planner": 0.2,
+     "retrieval": 167.9,
+     "generate": 1341.7,
+     "repair": 0.0,
+     "agent": 0.0,
+     "total": 1512.9
+    },
+    "tokens": {
+     "prompt": 1099,
+     "completion": 47
+    },
+    "n_llm_calls": 1,
+    "temporal_check": null,
+    "tool_stats": null,
+    "model": {
+     "id": "Qwen/Qwen2.5-0.5B-Instruct",
+     "adapter": null,
+     "temperature": 0.0,
+     "prompt_id": "P2_rag@1.0",
+     "prompt_hash": "cf40df54b59c",
+     "parent": null
+    },
+    "fallback": {
+     "used": false,
+     "error": null
+    }
+   }
+  },
+  {
+   "trace_id": "91fc46eb3eaa",
+   "config": "B5",
+   "labels": {
+    "HS": 1,
+    "Abusive": 1,
+    "HS_Individual": 1,
+    "HS_Group": 0
+   },
+   "scores": {
+    "HS": 1.0,
+    "Abusive": 1.0,
+    "HS_Individual": 0.7,
+    "HS_Group": 0.3
+   },
+   "evidence_spans": [
+    "cebong",
+    "dasar"
+   ],
+   "abstain": false,
+   "abstain_reason": null,
+   "guideline_version": [
+    "1.0"
+   ],
+   "as_of": "2026-11-20",
+   "retrieved_ids": [
+    "T12776",
+    "T08989",
+    "T04358",
+    "T01449",
+    "G1.0_head23"
+   ],
+   "tool_log": null,
+   "fallback_used": false,
+   "input_note": "",
+   "redacted_input": "USER dasar goblok lu, cebong semua sama aja",
+   "latency_ms": 5652.8,
+   "trace": {
+    "retrieval": {
+     "mode": "hybrid + reranker",
+     "attempts": [
+      {
+       "query": "USER dasar goblok lu, cebong semua sama aja",
+       "ms": 309.4,
+       "examples": [
+        {
+         "doc_id": "T12776",
+         "text": "USER CEBONG rata2 sama GOBLOKnya dgn USER",
+         "skor": {
+          "cosine": 0.8535,
+          "rank_dense": 41,
+          "bm25": 11.3049,
+          "rank_bm25": 57,
+          "rrf": 0.0184,
+          "rank_rrf": 12,
+          "rerank": 6.2372,
+          "rank_final": 1
+         },
+         "labels": {
+          "HS": 1,
+          "Abusive": 1,
+          "HS_Individual": 0,
+          "HS_Group": 1
+         }
+        },
+        {
+         "doc_id": "T08989",
+         "text": "USER Hubahahaha. Goblok emang kecebong. Lu ngetawain dia? Dia tawain rekening lu bege",
+         "skor": {
+          "cosine": 0.8592,
+          "rank_dense": 11,
+          "bm25": 10.494,
+          "rank_bm25": 89,
+          "rrf": 0.0208,
+          "rank_rrf": 10,
+          "rerank": 4.7164,
+          "rank_final": 2
+         },
+         "labels": {
+          "HS": 1,
+          "Abusive": 1,
+          "HS_Individual": 1,
+          "HS_Group": 0
+         }
+        },
+        {
+         "doc_id": "T04358",
+         "text": "USER Dasar cebong!! semua digoreng akui aja pemerintah gak becus. mengelola ekonomi selesai ,jgn tagar #2019GantiPresiden dijadikan kambing hitam.",
+         "skor": {
+          "cosine": 0.8145,
+          "rank_dense": null,
+          "bm25": 13.8791,
+          "rank_bm25": 9,
+          "rrf": 0.0145,
+          "rank_rrf": 24,
+          "rerank": 4.3816,
+          "rank_final": 3
+         },
+         "labels": {
+          "HS": 1,
+          "Abusive": 1,
+          "HS_Individual": 1,
+          "HS_Group": 0
+         }
+        },
+        {
+         "doc_id": "T01449",
+         "text": "USER Res.. Res Cebong klo ga goblok ya bloon res.. Mklumin aje..",
+         "skor": {
+          "cosine": 0.8514,
+          "rank_dense": 61,
+          "bm25": 13.9124,
+          "rank_bm25": 8,
+          "rrf": 0.023,
+          "rank_rrf": 6,
+          "rerank": 4.1082,
+          "rank_final": 4
+         },
+         "labels": {
+          "HS": 1,
+          "Abusive": 1,
+          "HS_Individual": 0,
+          "HS_Group": 1
+         }
+        }
+       ],
+       "guides": [
+        {
+         "doc_id": "G1.0_head23",
+         "text": "### 7.3 Kombinasi label\nContoh multi-label: \"USER dasar goblok lu antek aseng\" -> HS = 1, Abusive = 1, HS_Individual = 1, HS_Group = 0. \"cebong anjing semua\" -> HS = 1, Abusive = 1, HS_Individual = 0, HS_Group = 1.",
+         "skor": {
+          "cosine": 0.8165,
+          "rank_dense": 1,
+          "bm25": 7.9524,
+          "rank_bm25": 2,
+          "rrf": 0.0325,
+          "rank_rrf": 2,
+          "rerank": 4.7909,
+          "rank_final": 1
+         },
+         "version": "1.0",
+         "valid_from": "2026-07-01",
+         "valid_to": "9999-12-31",
+         "title": "7. Kasus Ambigu dan Multi-label > 7.3 Kombinasi label"
+        }
+       ],
+       "sufficiency": 0.7451
+      }
+     ],
+     "attempt_used": 0,
+     "sufficiency": 0.7450821734826009,
+     "retries": 0
+    },
+    "context": "[Pedoman v1.0] ### 7.3 Kombinasi label\nContoh multi-label: \"USER dasar goblok lu antek aseng\" -> HS = 1, Abusive = 1, HS_Individual = 1, HS_Group = 0. \"cebong anjing semua\" -> HS = 1, Abusive = 1, HS_Individual = 0, HS_Group = 1.\n- Contoh: \"USER CEBONG rata2 sama GOBLOKnya dgn USER\" -> HS=1,Abusive=1,HS_Individual=0,HS_Group=1\n- Contoh: \"USER Hubahahaha. Goblok emang kecebong. Lu ngetawain dia? Dia tawain rekening lu bege\" -> HS=1,Abusive=1,HS_Individual=1,HS_Group=0\n- Contoh: \"USER Dasar cebong!! semua digoreng akui aja pemerintah gak becus. mengelola ekonomi selesai ,jgn tagar #2019GantiPresiden dijadikan kambing hitam.\" -> HS=1,Abusive=1,HS_Individual=1,HS_Group=0\n- Contoh: \"USER Res.. Res Cebong klo ga goblok ya bloon res.. Mklumin aje..\" -> HS=1,Abusive=1,HS_Individual=0,HS_Group=1",
+    "generation": {
+     "prompt_id": "P2_rag@1.0",
+     "few_shot": true,
+     "raw_output": "{\"HS\": 1, \"Abusive\": 1, \"HS_Individual\": 1, \"HS_Group\": 0, \"evidence\": [\"cebong\", \"dasar\"], \"abstain\": false}",
+     "parse_ok": true
+    },
+    "verifier": {
+     "pred_before": {
+      "HS": 1,
+      "Abusive": 1,
+      "HS_Individual": 1,
+      "HS_Group": 0
+     },
+     "evidence_before": [
+      "cebong",
+      "dasar"
+     ],
+     "pred_after": {
+      "HS": 1,
+      "Abusive": 1,
+      "HS_Individual": 1,
+      "HS_Group": 0
+     },
+     "evidence_after": [
+      "cebong",
+      "dasar"
+     ],
+     "repair_called": false,
+     "repair_output": null,
+     "neighbor_vote": {
+      "HS": 1.0,
+      "Abusive": 1.0,
+      "HS_Individual": 0.4,
+      "HS_Group": 0.6
+     }
+    },
+    "planner": {
+     "scope_ok": true,
+     "reason": null
+    },
+    "stage_ms": {
+     "guard": 0.0,
+     "load_model": 3944.5,
+     "planner": 0.0,
+     "retrieval": 309.4,
+     "generate": 1395.7,
+     "repair": 0.0,
+     "agent": 0.0,
+     "total": 5652.8
+    },
+    "tokens": {
+     "prompt": 1099,
+     "completion": 47
+    },
+    "n_llm_calls": 1,
+    "temporal_check": null,
+    "tool_stats": null,
+    "model": {
+     "id": "Qwen/Qwen2.5-0.5B-Instruct",
+     "adapter": "lora_b5",
+     "temperature": 0.0,
+     "prompt_id": "P2_rag@1.0",
+     "prompt_hash": "cf40df54b59c",
+     "parent": null
+    },
+    "fallback": {
+     "used": false,
+     "error": null
+    }
+   }
+  },
+  {
+   "trace_id": "fea3da715750",
+   "config": "B6",
+   "labels": {
+    "HS": 1,
+    "Abusive": 1,
+    "HS_Individual": 1,
+    "HS_Group": 0
+   },
+   "scores": {
+    "HS": 1.0,
+    "Abusive": 1.0,
+    "HS_Individual": 0.7,
+    "HS_Group": 0.3
+   },
+   "evidence_spans": [
+    "cebong",
+    "dasar"
+   ],
+   "abstain": false,
+   "abstain_reason": null,
+   "guideline_version": [
+    "1.0"
+   ],
+   "as_of": "2026-11-20",
+   "retrieved_ids": [
+    "T12776",
+    "T08989",
+    "T04358",
+    "T01449",
+    "G1.0_head23"
+   ],
+   "tool_log": [
+    {
+     "step": 0,
+     "call": {
+      "tool": "get_policy",
+      "args": {
+       "label": "Goblok",
+       "as_of": "2026-11-20"
+      }
+     },
+     "status": "invalid_args",
+     "reason": "label tidak dikenal"
+    },
+    {
+     "step": 1,
+     "call": {
+      "tool": "get_policy",
+      "args": {
+       "label": "Goblok",
+       "as_of": "2026-11-20"
+      }
+     },
+     "status": "invalid_args",
+     "reason": "label tidak dikenal"
+    },
+    {
+     "step": 2,
+     "call": {
+      "tool": "get_policy",
+      "args": {
+       "label": "Goblok",
+       "as_of": "2026-11-20"
+      }
+     },
+     "status": "budget_overrun"
+    }
+   ],
+   "fallback_used": false,
+   "input_note": "",
+   "redacted_input": "USER dasar goblok lu, cebong semua sama aja",
+   "latency_ms": 4129.6,
+   "trace": {
+    "retrieval": {
+     "mode": "hybrid + reranker",
+     "attempts": [
+      {
+       "query": "USER dasar goblok lu, cebong semua sama aja",
+       "ms": 164.3,
+       "examples": [
+        {
+         "doc_id": "T12776",
+         "text": "USER CEBONG rata2 sama GOBLOKnya dgn USER",
+         "skor": {
+          "cosine": 0.8535,
+          "rank_dense": 41,
+          "bm25": 11.3049,
+          "rank_bm25": 57,
+          "rrf": 0.0184,
+          "rank_rrf": 12,
+          "rerank": 6.2372,
+          "rank_final": 1
+         },
+         "labels": {
+          "HS": 1,
+          "Abusive": 1,
+          "HS_Individual": 0,
+          "HS_Group": 1
+         }
+        },
+        {
+         "doc_id": "T08989",
+         "text": "USER Hubahahaha. Goblok emang kecebong. Lu ngetawain dia? Dia tawain rekening lu bege",
+         "skor": {
+          "cosine": 0.8592,
+          "rank_dense": 11,
+          "bm25": 10.494,
+          "rank_bm25": 89,
+          "rrf": 0.0208,
+          "rank_rrf": 10,
+          "rerank": 4.7164,
+          "rank_final": 2
+         },
+         "labels": {
+          "HS": 1,
+          "Abusive": 1,
+          "HS_Individual": 1,
+          "HS_Group": 0
+         }
+        },
+        {
+         "doc_id": "T04358",
+         "text": "USER Dasar cebong!! semua digoreng akui aja pemerintah gak becus. mengelola ekonomi selesai ,jgn tagar #2019GantiPresiden dijadikan kambing hitam.",
+         "skor": {
+          "cosine": 0.8145,
+          "rank_dense": null,
+          "bm25": 13.8791,
+          "rank_bm25": 9,
+          "rrf": 0.0145,
+          "rank_rrf": 24,
+          "rerank": 4.3816,
+          "rank_final": 3
+         },
+         "labels": {
+          "HS": 1,
+          "Abusive": 1,
+          "HS_Individual": 1,
+          "HS_Group": 0
+         }
+        },
+        {
+         "doc_id": "T01449",
+         "text": "USER Res.. Res Cebong klo ga goblok ya bloon res.. Mklumin aje..",
+         "skor": {
+          "cosine": 0.8514,
+          "rank_dense": 61,
+          "bm25": 13.9124,
+          "rank_bm25": 8,
+          "rrf": 0.023,
+          "rank_rrf": 6,
+          "rerank": 4.1082,
+          "rank_final": 4
+         },
+         "labels": {
+          "HS": 1,
+          "Abusive": 1,
+          "HS_Individual": 0,
+          "HS_Group": 1
+         }
+        }
+       ],
+       "guides": [
+        {
+         "doc_id": "G1.0_head23",
+         "text": "### 7.3 Kombinasi label\nContoh multi-label: \"USER dasar goblok lu antek aseng\" -> HS = 1, Abusive = 1, HS_Individual = 1, HS_Group = 0. \"cebong anjing semua\" -> HS = 1, Abusive = 1, HS_Individual = 0, HS_Group = 1.",
+         "skor": {
+          "cosine": 0.8165,
+          "rank_dense": 1,
+          "bm25": 7.9524,
+          "rank_bm25": 2,
+          "rrf": 0.0325,
+          "rank_rrf": 2,
+          "rerank": 4.7909,
+          "rank_final": 1
+         },
+         "version": "1.0",
+         "valid_from": "2026-07-01",
+         "valid_to": "9999-12-31",
+         "title": "7. Kasus Ambigu dan Multi-label > 7.3 Kombinasi label"
+        }
+       ],
+       "sufficiency": 0.7451
+      }
+     ],
+     "attempt_used": 0,
+     "sufficiency": 0.7450821734826009,
+     "retries": 0
+    },
+    "context": "[Pedoman v1.0] ### 7.3 Kombinasi label\nContoh multi-label: \"USER dasar goblok lu antek aseng\" -> HS = 1, Abusive = 1, HS_Individual = 1, HS_Group = 0. \"cebong anjing semua\" -> HS = 1, Abusive = 1, HS_Individual = 0, HS_Group = 1.\n- Contoh: \"USER CEBONG rata2 sama GOBLOKnya dgn USER\" -> HS=1,Abusive=1,HS_Individual=0,HS_Group=1\n- Contoh: \"USER Hubahahaha. Goblok emang kecebong. Lu ngetawain dia? Dia tawain rekening lu bege\" -> HS=1,Abusive=1,HS_Individual=1,HS_Group=0\n- Contoh: \"USER Dasar cebong!! semua digoreng akui aja pemerintah gak becus. mengelola ekonomi selesai ,jgn tagar #2019GantiPresiden dijadikan kambing hitam.\" -> HS=1,Abusive=1,HS_Individual=1,HS_Group=0\n- Contoh: \"USER Res.. Res Cebong klo ga goblok ya bloon res.. Mklumin aje..\" -> HS=1,Abusive=1,HS_Individual=0,HS_Group=1",
+    "generation": {
+     "prompt_id": "P2_rag@1.0",
+     "few_shot": true,
+     "raw_output": "{\"HS\": 1, \"Abusive\": 1, \"HS_Individual\": 1, \"HS_Group\": 0, \"evidence\": [\"cebong\", \"dasar\"], \"abstain\": false}",
+     "parse_ok": true
+    },
+    "verifier": {
+     "pred_before": {
+      "HS": 1,
+      "Abusive": 1,
+      "HS_Individual": 1,
+      "HS_Group": 0
+     },
+     "evidence_before": [
+      "cebong",
+      "dasar"
+     ],
+     "pred_after": {
+      "HS": 1,
+      "Abusive": 1,
+      "HS_Individual": 1,
+      "HS_Group": 0
+     },
+     "evidence_after": [
+      "cebong",
+      "dasar"
+     ],
+     "repair_called": false,
+     "repair_output": null,
+     "neighbor_vote": {
+      "HS": 1.0,
+      "Abusive": 1.0,
+      "HS_Individual": 0.4,
+      "HS_Group": 0.6
+     }
+    },
+    "planner": {
+     "scope_ok": true,
+     "reason": null
+    },
+    "stage_ms": {
+     "guard": 0.8,
+     "load_model": 0.0,
+     "planner": 0.0,
+     "retrieval": 164.3,
+     "generate": 1278.7,
+     "repair": 0.0,
+     "agent": 2581.1,
+     "total": 4129.6
+    },
+    "tokens": {
+     "prompt": 1867,
+     "completion": 149
+    },
+    "n_llm_calls": 4,
+    "temporal_check": "pass",
+    "tool_stats": {
+     "attempted": 3,
+     "ok": 0,
+     "unauthorized": 0,
+     "invalid_args": 2,
+     "unsafe_args": 0,
+     "budget_overrun": 1,
+     "parse_fail": 0
+    },
+    "model": {
+     "id": "Qwen/Qwen2.5-0.5B-Instruct",
+     "adapter": "lora_b5",
+     "temperature": 0.0,
+     "prompt_id": "P2_rag@1.0",
+     "prompt_hash": "cf40df54b59c",
+     "parent": "B5"
+    },
+    "fallback": {
+     "used": false,
+     "error": null
+    }
+   }
+  }
+ ],
+ "pedoman_chars": 5850
+}

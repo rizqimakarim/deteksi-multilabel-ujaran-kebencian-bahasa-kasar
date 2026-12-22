@@ -1,9 +1,9 @@
 {
  "run_id": "test_B3",
- "time": "2026-11-22 06:27:54",
+ "time": "2026-12-22 16:02:42",
  "n_items": 220,
  "items_sha256": "2bb987e924d91fd5",
- "output_sha256": "c3a77390f4f0ee1f",
+ "output_sha256": "1dd0c6a2d830110a",
  "meta": {
   "config": "B3",
   "prompt_id": "P2_rag@1.0",
@@ -23,58 +23,58 @@
  },
  "index_versions": {
   "examples": "examples@f35ef74dca2ebae1",
-  "guide_heading": "guide_heading@e694167dac0741b9",
-  "guide_fixed": "guide_fixed@570e3bf74667f0c9"
+  "guide_heading": "guide_heading@91f1e6afa1374a80",
+  "guide_fixed": "guide_fixed@a8a25cffe2ff94dd"
  },
  "env": {
   "python": "3.13.16",
-  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39"
+  "platform": "Linux-6.18.67+-x86_64-with-glibc2.39"
  },
  "metrics": {
-  "macro_f1": 0.4964,
-  "micro_f1": 0.5714,
-  "exact_match": 0.445,
+  "macro_f1": 0.4863,
+  "micro_f1": 0.5613,
+  "exact_match": 0.455,
   "hamming_loss": 0.2325,
   "per_label": {
    "HS": {
-    "P": 0.726,
-    "R": 0.631,
-    "F1": 0.6752,
+    "P": 0.75,
+    "R": 0.6071,
+    "F1": 0.6711,
     "support": 84
    },
    "Abusive": {
-    "P": 0.6098,
-    "R": 0.6579,
-    "F1": 0.6329,
+    "P": 0.64,
+    "R": 0.6316,
+    "F1": 0.6358,
     "support": 76
    },
    "HS_Individual": {
-    "P": 0.6,
-    "R": 0.283,
-    "F1": 0.3846,
+    "P": 0.56,
+    "R": 0.2642,
+    "F1": 0.359,
     "support": 53
    },
    "HS_Group": {
-    "P": 0.6,
+    "P": 0.5,
     "R": 0.1935,
-    "F1": 0.2927,
+    "F1": 0.2791,
     "support": 31
    }
   },
-  "selective_macro_f1": 0.4964,
-  "coverage_in_scope": 1.0,
-  "false_refusal_rate": 0.0,
+  "selective_macro_f1": 0.4863,
+  "coverage_in_scope": 0.99,
+  "false_refusal_rate": 0.01,
   "oos_abstain_recall": 0.0,
-  "evidence_support": 0.9597,
-  "unsupported_claim_rate": 0.0526,
-  "parse_ok_rate": 0.9545,
+  "evidence_support": 0.9483,
+  "unsupported_claim_rate": 0.0667,
+  "parse_ok_rate": 0.95,
   "ece": 0.2325,
   "cost": {
-   "mean_prompt_tokens": 1104.1,
-   "mean_completion_tokens": 52.6,
+   "mean_prompt_tokens": 1110.1,
+   "mean_completion_tokens": 52.7,
    "mean_llm_calls": 1.0,
-   "latency_mean_ms": 537.0,
-   "latency_p95_ms": 685.3,
+   "latency_mean_ms": 519.8,
+   "latency_p95_ms": 655.7,
    "mean_retries": 0.0
   }
  }

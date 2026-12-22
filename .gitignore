@@ -21,3 +21,6 @@ logs/serve_demo.log
 .claude/
 # Spesifikasi tugas dari dosen: tidak dipublikasikan di GitHub (tetap ada di dataset Kaggle private)
 NLP_IR.pdf
+node_modules/
+# file kunci sementara Office saat dokumen dibuka
+~$*

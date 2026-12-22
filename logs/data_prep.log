@@ -10,16 +10,16 @@
  },
  "chunk_stats": {
   "fixed": {
-   "n_chunks": 18,
-   "total_chars": 7937
+   "n_chunks": 16,
+   "total_chars": 7161
   },
   "heading": {
-   "n_chunks": 25,
-   "total_chars": 5444
+   "n_chunks": 21,
+   "total_chars": 4961
   },
   "hierarchical": {
-   "n_chunks": 47,
-   "total_chars": 5381
+   "n_chunks": 40,
+   "total_chars": 4925
   }
  },
  "splits": {

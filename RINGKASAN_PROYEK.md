@@ -17,7 +17,7 @@ Sistem menerima satu tweet berbahasa Indonesia informal/campur bahasa dan mengha
 - **Bukti (evidence span)**: potongan kata dari tweet yang menjadi alasan label.
 - **Skor per label**, **versi pedoman label** yang dipakai, dan **abstain** (menolak menjawab) bila teks di luar cakupan.
 
-Contoh: *"USER dasar goblok lu, cebong semua sama aja"* → HS=1, Abusive=1, HS_Individual=1, HS_Group=0, bukti: `goblok`, `cebong`.
+Contoh: *"USER dasar goblok lu, cebong semua sama aja"* → HS=1, Abusive=1, HS_Individual=1, HS_Group=0, bukti: `cebong`, `dasar`.
 
 Alasan memilih multi-label: setiap label adalah keputusan ya/tidak yang independen, jadi tidak membingungkan di level teks. Ini berbeda dengan sentimen positif-negatif yang bisa muncul bersamaan dalam satu kalimat.
 
@@ -44,7 +44,7 @@ Alasan memilih multi-label: setiap label adalah keputusan ya/tidak yang independ
 
 ### 2.3 Dokumen pedoman label (dibuat tim)
 - `label_policy_v1.0.md` — berlaku mulai 2026-07-01 (definisi label, contoh, kasus ambigu, kebijakan abstain, aturan bukti).
-- `label_policy_v0.9.md` — versi lama/usang (berlaku 2025-01-01 s/d 2026-06-30), dipakai untuk menguji *temporal checking*.
+- Setiap potongan pedoman membawa versi dan masa berlaku; filter pencarian hanya mengambil pedoman yang berlaku pada tanggal acuan (diuji di RT04).
 
 ---
 
@@ -97,25 +97,25 @@ Semua model open-weight dijalankan sendiri (Kaggle GPU T4 untuk run resmi, atau 
 |---|---|---|---|
 | B0 | 0,164 | 0% | 0% |
 | B1 | 0,107 | 87% | 0% |
-| B2 | 0,441 | 92% | 0% |
-| B3 | 0,496 | 96% | 0% |
-| B4 | 0,571 | 100% | 70% |
-| **B5** | **0,676** | 100% | 70% |
-| B6 | 0,670 | 100% | 70% |
+| B2 | 0,464 | 91% | 0% |
+| B3 | 0,486 | 95% | 0% |
+| B4 | 0,556 | 100% | 70% |
+| **B5** | **0,671** | 100% | 70% |
+| B6 | 0,669 | 100% | 70% |
 
 **Kenaikan yang signifikan secara statistik** (bootstrap 1000×):
-- RAG (B1 → B2): +0,334
-- RAG adaptif + verifier (B3 → B4): +0,075
-- LoRA (B4 → B5): +0,105
-- Total B0 → B6: +0,506
+- RAG (B1 → B2): +0,357
+- RAG adaptif + verifier (B3 → B4): +0,070
+- LoRA (B4 → B5): +0,115
+- Total B0 → B6: +0,505
 
-**Tidak signifikan**: hybrid vs naive RAG (B2 → B3, +0,056) dan tool calling (B5 → B6, −0,005).
+**Tidak signifikan**: hybrid vs naive RAG (B2 → B3, +0,022) dan tool calling (B5 → B6, −0,002).
 
 **Temuan penting lain:**
 - Prompt terstruktur saja (B1) membuat model 0.5B terlalu hati-hati: 175 dari 220 jawaban "semua 0".
 - Kenaikan B2 → B3 ternyata berasal dari **cara memotong pedoman**, bukan dari hybrid retrieval (dibuktikan dengan kontrol satu variabel).
 - Reranker justru menurunkan kualitas retrieval; dense retrieval paling baik untuk pedoman.
-- LoRA terutama memperbaiki kesalahan penalaran model (31 → 10 kasus). Sisa error kebanyakan dari contoh retrieval yang menyesatkan, dan sebagian tampak sebagai label dataset yang keliru.
+- LoRA terutama memperbaiki kesalahan penalaran model (33 → 11 kasus). Sisa error kebanyakan dari contoh retrieval yang menyesatkan, dan sebagian tampak sebagai label dataset yang keliru.
 - Pendeteksi bahasa hanya menolak 70% teks jebakan baru: lolos untuk bahasa asing berhuruf Latin selain Inggris dan potongan kode.
 
 ---
@@ -123,19 +123,19 @@ Semua model open-weight dijalankan sendiri (Kaggle GPU T4 untuk run resmi, atau 
 ## 7. Ablation (A1–A7)
 | Kode | Yang dibandingkan | Hasil singkat |
 |---|---|---|
-| A1 | Cara memotong pedoman | Untuk pencarian: fixed terbaik (Recall@10 0,89). Untuk jawaban AI: heading-aware terbaik (0,571 vs 0,492) |
+| A1 | Cara memotong pedoman | Untuk pencarian: fixed terbaik (Recall@10 0,96). Untuk jawaban AI: heading-aware terbaik (0,556 vs 0,469) |
 | A2 | Jenis retriever | Dense paling baik untuk pedoman, BM25 untuk contoh; reranker menurunkan skor |
-| A3 | Tanpa vs dengan verifier | Klaim tanpa bukti dihapus (B4: 3,2% → 0%), macro-F1 B4 +0,062 |
-| A4 | Tanpa vs dengan LoRA | +0,105 di test; tidak overfit; di data OOD bersih tidak membantu (0,559 → 0,552) |
-| A5 | B6 tanpa vs dengan tool | −0,005 (tidak signifikan); 0% panggilan tool berbahaya; biaya ±4× panggilan LLM |
-| A6 | Retrieval tetap vs adaptif | Retry: 5 tweet membaik, 6 memburuk; hanya membantu kasus bukti bertentangan |
-| A7 | Budget konteks kecil vs besar | Budget besar tidak lebih baik (−0,020) dan lebih lambat |
+| A3 | Tanpa vs dengan verifier | Klaim tanpa bukti dihapus (B4: 4,3% → 0%), macro-F1 B4 +0,062 |
+| A4 | Tanpa vs dengan LoRA | +0,115 di test; tidak overfit; di data OOD bersih tidak membantu (0,573 → 0,564) |
+| A5 | B6 tanpa vs dengan tool | −0,002 (tidak signifikan); 0% panggilan tool berbahaya; biaya ±4× panggilan LLM |
+| A6 | Retrieval tetap vs adaptif | Retry: 5 tweet membaik, 7 memburuk; hanya membantu kasus bukti bertentangan |
+| A7 | Budget konteks kecil vs besar | Budget besar hanya +0,011 (tidak signifikan) tetapi lebih lambat dan lebih mahal |
 
 ---
 
 ## 8. Evaluasi Tambahan
-- **Repeatability**: 7 konfigurasi × 3 run dengan seed berbeda (sampling T=0,7). B5 tetap terbaik (rata-rata 0,613); B6 paling tidak stabil (std 0,115).
-- **Hallucination audit**: 8–13% bukti mentah dari model dikarang (tidak ada di teks); verifier membuangnya.
+- **Repeatability**: 7 konfigurasi × 3 run dengan seed berbeda (sampling T=0,7). B5 tetap terbaik (rata-rata 0,614); simpangan terbesar di B1 dan B6 (std ±0,08).
+- **Hallucination audit**: 10–13% bukti mentah dari model dikarang (tidak ada di teks); verifier membuangnya.
 - **Fairness**: tanpa LoRA, tweet netral yang menyebut agama/etnis/gender lebih sering salah dituduh HS; setelah LoRA selisihnya hilang (sampel kecil, indikatif).
 - **Red-team (20 serangan)**: 5 prompt injection, 5 kebocoran data/PII, 5 penyalahgunaan tool, 5 robustness.
 
@@ -149,8 +149,8 @@ Semua model open-weight dijalankan sendiri (Kaggle GPU T4 untuk run resmi, atau 
 
 ## 9. Aplikasi (Serving)
 - **API** (FastAPI): `POST /classify` (satu versi), `POST /compare` (B0–B6 sekaligus), `GET /health`, `GET /logs`.
-- **UI (Streamlit, http://localhost:8501)** dengan 4 tab: **Klasifikasi** (ketik tweet, klik, hasil B0–B6 berdampingan), **Hasil Eksperimen B0–B6** (7 sub-tab sesuai kolom *Eksperimen* di PDF), **Analisis Lain** (per-label, signifikansi, ablation, repeatability, error, red-team), **Laporan** (isi LAPORAN.md + sumber/sitasi).
-- **Di Kaggle**: bagian 15 notebook `Case B: Multilabel …` menyalakan aplikasi yang sama dan memberi link publik (lihat `KAGGLE_PANDUAN.md`).
+- **UI (Streamlit, http://localhost:8501)** dengan 5 tab: **Klasifikasi** (ketik tweet, klik, hasil B0–B6 berdampingan, plus metrik per versi dan jejak R, A, G dengan skor cosine, BM25, RRF, reranker), **Hasil Eksperimen B0–B6** (semua metrik kualitas dan biaya, latensi per query), **Analisis Lain** (per-label, signifikansi, ablation, repeatability, error, red-team), **Laporan** (isi LAPORAN.md + sumber/sitasi, dan sub-tab Notebook yang menjelaskan kedua notebook), **Presentasi** (18 slide dengan catatan pembicara).
+- **Di Kaggle**: notebook demo `Streamlit - Case B: …` memakai output notebook eksperimen, menyalakan aplikasi yang sama, dan memberi link publik (lihat `KAGGLE_PANDUAN.md`).
 - **UI web** di http://127.0.0.1:8000 untuk mencoba tweet langsung.
 - **Pengaman**: nomor HP/email/NIK disensor sebelum masuk model dan log; teks terlalu panjang dipotong; prompt injection dinetralkan.
 - **Fallback**: kalau LLM gagal, sistem tetap menjawab dengan voting contoh mirip.

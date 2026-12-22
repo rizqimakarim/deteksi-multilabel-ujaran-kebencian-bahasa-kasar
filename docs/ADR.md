@@ -27,8 +27,8 @@ Format: Konteks → Keputusan → Alasan → Konsekuensi. Status semua ADR: **Di
 
 ## ADR-005 Corpus = contoh berlabel TRAIN + pedoman label berversi
 - **Konteks:** Spek use case B: "gunakan retrieval label policy dan contoh berizin dari train split".
-- **Keputusan:** Corpus terdiri dari 12.594 tweet train (doc_type=example) ditambah dokumen pedoman label v1.0 (berlaku mulai 2026-07-01) dan v0.9 (usang, berlaku 2025-01-01 s/d 2026-06-30). Pedoman dipecah dengan 3 strategi chunking (A1).
-- **Alasan:** Retrieval relevan terhadap jawaban (contoh mirip + definisi label). Dua versi pedoman memungkinkan temporal checking dan memberi uji injeksi dokumen usang.
+- **Keputusan:** Corpus terdiri dari 12.594 tweet train (doc_type=example) ditambah dokumen pedoman label v1.0 (berlaku mulai 2026-07-01); setiap potongan membawa versi dan masa berlaku. Pedoman dipecah dengan 3 strategi chunking (A1).
+- **Alasan:** Retrieval relevan terhadap jawaban (contoh mirip + definisi label). Metadata masa berlaku memungkinkan temporal checking; RT04 menguji bahwa pedoman yang belum berlaku pada tanggal acuan tidak masuk konteks. Filter diterapkan sebelum reranker sehingga dokumen yang tidak lolos tidak pernah dikembalikan, berapa pun ukuran index.
 - **Konsekuensi:** Filter metadata wajib: `split=train` (anti-leakage) dan `valid_from ≤ as_of ≤ valid_to`. B2 (naive) sengaja tanpa filter.
 
 ## ADR-006 Qrels level section pedoman
@@ -48,6 +48,7 @@ Format: Konteks → Keputusan → Alasan → Konsekuensi. Status semua ADR: **Di
 
 ## ADR-010 Serving: FastAPI (API) + Streamlit (UI) — SETARA
 - **Pembaruan:** UI utama dipindah ke Streamlit (4 tab: klasifikasi B0–B6 berdampingan, hasil eksperimen B0–B6 dalam 7 sub-tab sesuai kolom *Eksperimen* di spek, analisis lain, laporan) agar demo dan hasil eksperimen ada dalam satu aplikasi. Streamlit hanya lapisan tampilan; logika tetap di API FastAPI (`/classify`, `/compare`), sehingga UI dan API tetap terpisah dan bisa diuji sendiri-sendiri. Halaman HTML di `GET /` dipertahankan sebagai UI cadangan.
+- **Pembaruan (observability):** setiap jawaban API membawa `trace`: skor setiap tahap pencarian per dokumen (cosine, BM25, RRF, reranker beserta peringkat), percobaan pencarian ulang dan kecukupan bukti, konteks yang disisipkan ke prompt, output mentah, perubahan oleh verifier, token, dan waktu setiap tahap (pengaman, muat model, planner, pencarian, generasi, repair, tool). Trace hanya dibuat di jalur serving (`Pipeline.keep_trace`), sehingga file hasil eksperimen tidak berubah. Demo Kaggle dipisah menjadi notebook kedua yang membaca output notebook eksperimen, agar eksperimen dan aplikasi tidak bercampur.
 - Satu proses melayani API (`/classify`, `/health`, `/logs`) dan UI. Observability: log JSONL per request (trace_id, config, label, skor, span, versi pedoman, token, latensi, fallback). Fallback = voting kNN contoh train bila LLM gagal atau output tidak valid.
 
 ## ADR-011 Data OOD tidak didistribusikan ulang

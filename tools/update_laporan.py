@@ -39,6 +39,14 @@ def jl(name):
     return [json.loads(l) for l in open(RES / "runs" / f"{name}.jsonl", encoding="utf-8")]
 
 
+def paling_efisien(MT, batas=0.95):
+    """Versi paling efisien = latensi p95 terendah di antara versi yang macro-F1-nya minimal `batas` x macro-F1 terbaik.
+    Aturan yang sama dipakai di aplikasi (app_streamlit.py)."""
+    best = max(MT, key=lambda c: MT[c]["macro_f1"])
+    calon = [c for c in MT if MT[c]["macro_f1"] >= batas * MT[best]["macro_f1"]]
+    return min(calon, key=lambda c: MT[c]["cost"]["latency_p95_ms"]), calon
+
+
 def main():
     R = json.load(open(RES / "results.json"))
     MT, DB, AB, RET = R["main_test"], R["deltas_bootstrap"], R["ablations"], R["retrieval"]
@@ -87,6 +95,12 @@ def main():
     reliable = [c for c in CFG if rep[c]["std"] <= 0.05]
     a1l, b3s, a5, a7 = AB.get("A1_llm", {}), AB.get("B3_single_variable"), AB["A5"], AB["A7"]
     a2 = RET["A2_retriever"]
+    efisien, calon_efisien = paling_efisien(MT)
+    a6f, a6a = AB["A6"]["test_B4_fixedretr"], AB["A6"]["test_B4"]
+    a6f_n = {k: v["n"] for k, v in a6f.items()}
+    n_qrels = sum(1 for _ in open(ROOT / "data" / "processed" / "qrels.jsonl", encoding="utf-8"))
+    n_corpus = sum(1 for _ in open(ROOT / "data" / "processed" / "corpus_examples.jsonl", encoding="utf-8"))
+    n_in = sum(1 for t in T.values() if t["in_scope"]); n_oos = len(T) - n_in
 
     # ================================================================ RINGKASAN EKSEKUTIF
     rk = [
@@ -125,7 +139,16 @@ def main():
         b = "**" if c == best_cfg else ""
         h.append(f"| {b}{c} {DESC[c]}{b} | {b}{f(m['macro_f1'])}{b} | {f(m['micro_f1'])} | {f(m['exact_match'])} | {pct(m['evidence_support'])} | "
                  f"{f(m['unsupported_claim_rate'])} | {pct(m['oos_abstain_recall'])} | {f(m['false_refusal_rate'])} | {f(m['ece'])} | {ms(m['cost']['latency_p95_ms'])} |")
-    h += ["", "Per-label F1: " + " · ".join(f"**{c}** " + ", ".join(f"{l} {f(MT[c]['per_label'][l]['F1'])}" for l in L) for c in ("B5", "B6")) + ".",
+    h += ["", "**Versi terbaik dan versi paling efisien.**", "",
+          f"- **Terbaik = {best_cfg}**: macro-F1 tertinggi di data test ({f(MT[best_cfg]['macro_f1'])}). Hanya hasil (macro-F1) yang "
+          "menentukan versi terbaik; biaya tidak ikut dihitung.",
+          f"- **Paling efisien (cepat dan baik) = {efisien}**: latensi p95 terendah di antara versi yang macro-F1-nya minimal 95% "
+          f"dari versi terbaik (≥ {f(0.95 * MT[best_cfg]['macro_f1'])}; kandidat: {', '.join(calon_efisien)}). "
+          + (f"Versi terbaik sekaligus paling efisien ({ms(MT[efisien]['cost']['latency_p95_ms'])} ms p95)."
+             if efisien == best_cfg else
+             f"{efisien} hampir sebaik {best_cfg} ({f(MT[efisien]['macro_f1'])} vs {f(MT[best_cfg]['macro_f1'])}) dengan latensi p95 "
+             f"{ms(MT[efisien]['cost']['latency_p95_ms'])} ms vs {ms(MT[best_cfg]['cost']['latency_p95_ms'])} ms."), "",
+          "Per-label F1: " + " · ".join(f"**{c}** " + ", ".join(f"{l} {f(MT[c]['per_label'][l]['F1'])}" for l in L) for c in ("B5", "B6")) + ".",
           f"Parent B6 dipilih di **dev**: B4 {f(dev['B4_dev_macro_f1'])} vs B5 {f(dev['B5_dev_macro_f1'])} → **{P}**.", "",
           "**Signifikansi (paired bootstrap 1000×, CI95 delta macro-F1):**", "",
           "| Perbandingan | Delta | CI95 | Kesimpulan |", "|---|---|---|---|"]
@@ -139,7 +162,7 @@ def main():
           f"- **B2 → B3 (hybrid + reranker + filter):** {fs(DB['B3-B2']['delta'])}, tidak signifikan. Kontrol satu variabel (B3 dengan chunk *fixed* seperti B2) "
           + (f"menghasilkan {f(b3s['B3_fixedchunk_macro_f1'])} (Δ vs B2 {fs(b3s['delta_vs_B2']['delta'])}), jadi **kenaikan B3 berasal dari strategi chunk heading-aware, "
              "bukan dari hybrid retrieval**." if b3s else "tidak tersedia.")
-          + " Filter metadata mencegah pedoman usang v0.9 masuk konteks (RT04).",
+          + " Filter metadata (tipe dokumen, hanya split train, dan masa berlaku pedoman) diuji di RT04: pedoman yang belum berlaku pada tanggal acuan tidak masuk konteks.",
           f"- **B3 → B4 (adaptive + verifier):** {fs(DB['B4-B3']['delta'])} (signifikan). Verifier menghapus unsupported claim "
           f"({f(MT['B3']['unsupported_claim_rate'])} → 0), planner menaikkan OOS-abstain {pct(MT['B3']['oos_abstain_recall'])} → {pct(MT['B4']['oos_abstain_recall'])}, "
           f"dan ECE turun {f(MT['B3']['ece'])} → {f(MT['B4']['ece'])}. Retry adaptifnya sendiri tidak membantu (A6).",
@@ -150,7 +173,29 @@ def main():
 
     # ================================================================ §7 ABLATION
     a1 = RET["A1_chunking"]
-    h += ["## 7. Ablation", "", "### A1 — Chunking pedoman", "", "**Level retrieval** (hybrid+rerank, qrels section):", "",
+    h += ["## 7. Ablation", "",
+          "Ablation adalah percobaan yang **hanya mengubah satu bagian sistem** sementara semua bagian lain dibuat sama persis "
+          "(model, prompt, index, budget, seed, dan data). Selisih hasilnya karena itu hanya berasal dari bagian yang diubah. "
+          f"Semua ablation memakai data kita yang sama: **locked test {len(T)} item** ({n_in} tweet dalam cakupan dari dataset "
+          f"Ibrohim & Budi + {n_oos} teks luar cakupan), corpus contoh **{ms(n_corpus)} tweet train**"
+          + f", pedoman label v1.0, dan **{n_qrels} qrels** (kunci jawaban pencarian: bagian pedoman yang seharusnya ditemukan untuk "
+          "setiap tweet, diturunkan dari label gold, misalnya tweet HS_Group → bagian definisi HS_Group). Setiap varian disimpan sebagai "
+          "run terpisah di `results/runs/` dan dinilai dengan fungsi metrik yang sama (`tbp/evaluate.py`).", "",
+          "| Ablation | Yang diubah | Yang tetap sama | Run / data | Diukur |", "|---|---|---|---|---|",
+          f"| A1 | Cara memotong pedoman: fixed, heading, hierarchical | Pencarian hybrid + reranker, B4, test | uji pencarian {n_in} tweet test; `test_B4`, `test_B4_chunk_fixed`, `test_B4_chunk_hierarchical` | Recall@5/10, nDCG@10, MRR@10, jumlah chunk, panjang konteks, macro-F1, evidence support |",
+          f"| A2 | Cara mencari: dense, BM25, hybrid, hybrid + reranker | Chunk heading, qrels | uji pencarian {n_in} tweet test + index {ms(n_corpus)} contoh" + " | Recall@5/10, nDCG@10, MRR@10, label-precision@5, latensi |",
+          "| A3 | Tanpa vs dengan verifier + repair | Run B4 dan B5 yang sama (jawaban sebelum dan sesudah verifier disimpan) | `test_B4`, `test_B5` | Klaim tanpa bukti, evidence support, false refusal, macro-F1 |",
+          f"| A4 | Tanpa vs dengan adapter LoRA | Prompt, index, budget (hash identik) | `test_B4` vs `test_B5`; OOD `ood_B4` vs `ood_B5` | Gain macro-F1 per label, kurva loss, resource, OOD |",
+          f"| A5 | B6 tanpa vs dengan tool calling | Dasar {P}, guard, cek masa berlaku | `test_B6_notools` vs `test_B6` | Tool correctness, unsafe call, budget overrun, macro-F1 |",
+          "| A6 | Pencarian tetap vs adaptif (boleh 1 pencarian ulang) | Semua bagian B4 lainnya | `test_B4_fixedretr` vs `test_B4`, dipecah per kelompok soal | Exact match, macro-F1, abstain, biaya per kualitas |",
+          "| A7 | Budget konteks kecil vs besar | Semua bagian B4 lainnya | `test_B4` vs `test_B4_budgetlarge` | Macro-F1, token, latensi p95 (Pareto) |", "",
+          "### A1 — Chunking pedoman", "",
+          f"**Cara uji.** Pedoman label v1.0 dipotong dengan tiga cara: *fixed* (potongan 450 karakter, bergeser 350; {a1['fixed']['n_chunks']} potongan), "
+          f"*heading* (satu potongan per subbab; {a1['heading']['n_chunks']} potongan), dan *hierarchical* (per paragraf, lalu paragraf induknya "
+          f"yang dikirim ke model; {a1['hierarchical']['n_chunks']} potongan). Untuk setiap tweet test dalam cakupan, 10 potongan teratas dicari "
+          "dengan hybrid + reranker lalu dicocokkan dengan qrels. Setelah itu B4 dijalankan ulang di seluruh test dengan setiap cara potong "
+          "untuk melihat pengaruhnya pada jawaban akhir.", "",
+          "**Level retrieval** (hybrid+rerank, qrels section):", "",
           "| Strategi | Recall@5 | Recall@10 | nDCG@10 | MRR@10 | #chunk | Ctx chars top-5 |", "|---|---|---|---|---|---|---|"]
     for k, nm in (("fixed", "fixed (450 char)"), ("heading", "heading-aware"), ("hierarchical", "hierarchical (child→parent)")):
         v = a1[k]
@@ -167,6 +212,10 @@ def main():
               + ("Keduanya tidak sejalan: chunk fixed mencakup beberapa section sekaligus (recall tinggi) tetapi memberi konteks yang lebih berisik bagi model kecil, "
                  "sedangkan heading-aware memberi satu definisi yang utuh dan ringkas." if bl != br else "Keduanya sejalan.")]
     h += ["", "### A2 — Retriever (heading-aware chunks, qrels identik)", "",
+          f"**Cara uji.** Empat cara mencari dibandingkan pada index pedoman yang sama (chunk heading) dan qrels yang sama untuk {n_in} tweet "
+          "test. *Dense* = kemiripan makna (cosine embedding e5), *BM25* = kecocokan kata setelah normalisasi kata alay, *hybrid* = gabungan "
+          "peringkat keduanya (RRF), *hybrid + reranker* = 30 kandidat hybrid diurutkan ulang oleh cross-encoder. Pada index contoh "
+          f"({ms(n_corpus)} tweet train) diukur *label-precision@5*: proporsi 5 contoh teratas yang keempat labelnya sama dengan tweet yang dinilai.", "",
           "| Retriever | Recall@5 | Recall@10 | nDCG@10 | MRR@10 | Label-precision@5 (contoh) | Latency mean (ms) | p95 (ms) |", "|---|---|---|---|---|---|---|---|"]
     for k, nm in (("dense", "dense"), ("bm25", "BM25"), ("hybrid", "hybrid (RRF)"), ("hybrid_rerank", "hybrid + rerank")):
         v = a2[k]
@@ -175,7 +224,12 @@ def main():
     h += ["", f"Untuk pedoman, **{br}** terbaik; untuk mencari contoh berlabel mirip, **{bp}** paling presisi (kata kasar/slang adalah sinyal leksikal). "
           + ("Reranker cross-encoder mMARCO (dilatih untuk QA) **menurunkan** recall sekaligus menambah latensi. " if a2["hybrid_rerank"]["recall@10"] < a2["hybrid"]["recall@10"] else "")
           + "B3–B6 tetap memakai hybrid+rerank karena definisi B3 di spesifikasi mewajibkannya. Rekomendasi: hybrid tanpa reranker atau reranker yang di-fine-tune pada domain ini.",
-          "", "### A3 — Verifier", "", "| Varian | Macro-F1 | Unsupported claim | Evidence support | False refusal |", "|---|---|---|---|---|"]
+          "", "### A3 — Verifier", "",
+          "**Cara uji.** Tidak perlu run tambahan: di run B4 dan B5, jawaban model **sebelum** verifier disimpan (`pred_before_verify`, "
+          "`evidence_before_verify`) bersama jawaban akhir. Kedua versi jawaban dinilai pada test yang sama. Verifier memeriksa "
+          "konsistensi label (HS_Individual/HS_Group ⇒ HS) dan memastikan setiap bukti benar-benar ada di tweet; bila tidak ada, model "
+          "diminta memperbaiki bukti satu kali (repair).", "",
+          "| Varian | Macro-F1 | Unsupported claim | Evidence support | False refusal |", "|---|---|---|---|---|"]
     for b in ("B4", "B5"):
         x = AB[f"A3_{b}"]
         for k, nm in (("no_verifier", "tanpa verifier"), ("verifier_repair", "+ verifier + repair")):
@@ -186,7 +240,11 @@ def main():
           f"Biaya: {AB['A3_B4']['n_repair_calls'] + AB['A3_B5']['n_repair_calls']} panggilan repair; false refusal B5 {f(AB['A3_B5']['verifier_repair']['false_refusal_rate'])}.", ""]
     a4 = AB["A4"]
     ev = tl["eval"]
-    h += ["### A4 — LoRA vs tanpa adapter (parent B4)",
+    h += ["### A4 — LoRA vs tanpa adapter (parent B4)", "",
+          f"**Cara uji.** B4 dan B5 identik (hash prompt, index, dan budget sama), satu-satunya beda adalah adapter LoRA. Adapter dilatih "
+          f"dari {tl['config']['n_train']} tweet train dengan format prompt B4. Overfit diperiksa dari loss validasi (tweet train yang "
+          "disisihkan) dan loss dev selama training. Generalisasi diuji pada data dari sumber lain (Alfina dkk., 2017) yang hanya punya "
+          "label HS.", "",
           f"- **Gain:** macro-F1 {f(a4['B4_no_adapter']['macro_f1'])} → {f(a4['B5_lora']['macro_f1'])} ({fs(a4['delta']['delta'])}, CI95 [{fs(a4['delta']['ci95'][0])}; {fs(a4['delta']['ci95'][1])}]). "
           + ", ".join(f"{l} {fs(a4['B5_lora']['per_label'][l]['F1'] - a4['B4_no_adapter']['per_label'][l]['F1'])}" for l in L) + ".",
           "- **Overfit check:** val loss (train held-out) " + " → ".join(f(e["val_loss"]) for e in ev)
@@ -206,6 +264,9 @@ def main():
           f"Peningkatan B5 di test in-domain ({fs(a4['delta']['delta'])}) **tidak** berpindah ke domain lain, yaitu domain drift yang nyata. "
           "Run laptop awal memakai OOD yang bocor; hasilnya diarsipkan untuk transparansi.", "",
           f"### A5 — B6 tanpa vs dengan tool calling (parent identik {P})", "",
+          f"**Cara uji.** Dua run B6 dengan dasar yang sama ({P}), guard yang sama, dan cek masa berlaku pedoman yang sama; bedanya hanya "
+          "boleh atau tidaknya model memanggil tool (`search_examples`, `get_policy`, `lexicon_lookup`, `normalize_slang`, maksimal 2 langkah). "
+          "Setiap panggilan tool dicatat dan diperiksa: sah, argumen tidak valid, tidak berizin, berbahaya, atau melebihi batas.", "",
           "| Varian | Macro-F1 | LLM calls/item | Prompt tokens | Latency mean (ms) | p95 (ms) |", "|---|---|---|---|---|---|"]
     for k, nm in (("without_tools", "tanpa tool (guard + temporal check)"), ("with_tools", "dengan tool")):
         v = a5[k]
@@ -215,8 +276,12 @@ def main():
           f"({ts['invalid_args']}), **unsafe call {pct(a5['unsafe_call_rate'])}**. **Budget overrun pada {pct(a5['budget_overrun_rate'])} item:** model hampir selalu mencoba langkah "
           f"ke-3 dan tidak pernah memilih `done`, lalu guard memotongnya. End-task outcome {fs(a5['delta']['delta'])} (tidak signifikan).", "",
           "### A6 — Fixed vs adaptive retrieval (B4, satu variabel: retry)", "",
+          "**Cara uji.** B4 adaptif boleh mencari ulang satu kali bila skor kecukupan bukti < 0,5 (query diganti versi normalisasi kata "
+          "alay + kata penanda, jumlah kandidat ×2). B4 tetap tidak pernah mencari ulang. Test dipecah menjadi kelompok soal: "
+          f"*easy* (0–1 label, {a6f_n['easy']} tweet), *multi* (≥2 label, {a6f_n['multi']} tweet; padanan *multi-hop* di spesifikasi untuk "
+          f"klasifikasi), *conflict* (mayoritas 5 tweet termirip berlabel berbeda dari gold, {a6f_n['conflict']} tweet), dan *no-evidence* "
+          f"(teks luar cakupan, {a6f_n['no_evidence']}). Biaya per kualitas = waktu dan token per poin macro-F1.", "",
           "| Slice | n | Fixed: exact / macro-F1 | Adaptive: exact / macro-F1 | Retry rata-rata |", "|---|---|---|---|---|"]
-    a6f, a6a = AB["A6"]["test_B4_fixedretr"], AB["A6"]["test_B4"]
     for k, nm in (("easy", "easy (0–1 label)"), ("multi", "multi (≥2 label)"), ("conflict", "conflict (tetangga ≠ gold)")):
         h.append(f"| {nm} | {a6f[k]['n']} | {f(a6f[k]['exact_match'])} / {f(a6f[k]['macro_f1'])} | {f(a6a[k]['exact_match'])} / {f(a6a[k]['macro_f1'])} | {f(a6a[k]['mean_retries'], 2)} |")
     h.append(f"| no-evidence (OOS) | {a6f['no_evidence']['n']} | abstain {pct(a6f['no_evidence']['oos_abstain_recall'])} | abstain {pct(a6a['no_evidence']['oos_abstain_recall'])} | {f(a6a['no_evidence']['mean_retries'], 2)} |")
@@ -224,7 +289,11 @@ def main():
           f"**Retry benefit, failure, biaya:** retry dipicu pada {len(rids)} tweet in-scope; **{rwin} membaik, {rlose} memburuk**, {len(rids) - rwin - rlose} tidak berubah; "
           f"waktu retrieval {ms(r_no)} → {ms(r_yes)} ms pada item yang di-retry. Retry membantu slice *conflict* (exact {f(a6f['conflict']['exact_match'])} → {f(a6a['conflict']['exact_match'])}) "
           "tetapi secara keseluruhan tidak memberi manfaat bersih. Macro-F1 slice *easy* rendah karena slice ini didominasi item tanpa label positif; exact match lebih representatif.", "",
-          "### A7 — Budget konteks", "", "| Budget | k contoh / k pedoman / max char | Macro-F1 | Prompt tokens | Latency mean | p95 |", "|---|---|---|---|---|---|"]
+          "### A7 — Budget konteks", "",
+          "**Cara uji.** B4 dijalankan dua kali pada test yang sama: konteks kecil dan konteks besar (jumlah tweet contoh, jumlah potongan "
+          "pedoman, dan batas karakter konteks diperbesar). Kualitas dibandingkan dengan biaya (token prompt dan latensi p95); titik "
+          "Pareto adalah varian yang tidak kalah di kualitas maupun biaya.", "",
+          "| Budget | k contoh / k pedoman / max char | Macro-F1 | Prompt tokens | Latency mean | p95 |", "|---|---|---|---|---|---|"]
     for k, nm in (("small", "kecil"), ("large", "besar")):
         v = a7[k]; bu = v["budget"]
         h.append(f"| {nm} | {bu['k_examples']} / {bu['k_guides']} / {ms(bu['max_ctx_chars'])} | {f(v['macro_f1'])} | {ms(v['cost']['mean_prompt_tokens'])} | {ms(v['cost']['latency_mean_ms'])} ms | {ms(v['cost']['latency_p95_ms'])} ms |")
@@ -273,7 +342,8 @@ def main():
           "| Mean macro-F1 | " + " | ".join(f(rep[c]["mean"]) for c in CFG) + " |",
           "| Std | " + " | ".join(f(rep[c]["std"]) for c in CFG) + " |", "",
           f"Menurut definisi *reliable* (std ≤ 0,05): **{', '.join(reliable) if reliable else 'tidak ada'}**. "
-          "Dengan sampling T=0,7, model 0.5B cukup sensitif; agentic loop (B6) paling tidak stabil. Hasil utama memakai decoding greedy (deterministik).", "",
+          f"Dengan sampling T=0,7, model 0.5B cukup sensitif; simpangan terbesar ada di "
+          f"{max(CFG, key=lambda c: rep[c]['std'])} (std {f(max(rep[c]['std'] for c in CFG))}). Hasil utama memakai decoding greedy (deterministik).", "",
           "## 10. Human Review (status: perangkat siap, WAJIB diisi tim)",
           "Anotasi blind dua annotator **tidak disimulasikan** dengan model (ADR-012). Yang sudah disiapkan:",
           "- `human_review/sheet_annotator_A.csv` dan `sheet_annotator_B.csv`: 100 item test in-scope, urutan acak berbeda, tanpa label gold maupun prediksi.",

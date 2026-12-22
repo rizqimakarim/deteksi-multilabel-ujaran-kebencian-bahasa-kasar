@@ -93,6 +93,17 @@ def build_context(examples, guides, budget):
     return "\n".join(ctx), gv
 
 
+def ringkas_dok(d):
+    """Ringkasan satu dokumen hasil pencarian untuk trace: id, teks, label/masa berlaku, dan skor setiap tahap."""
+    r = {"doc_id": d["doc_id"], "text": d["text"][:240],
+         "skor": {k: (round(v, 4) if isinstance(v, float) else v) for k, v in d.get("trace_scores", {}).items()}}
+    if d.get("doc_type") == "example":
+        r["labels"] = d["labels"]
+    else:
+        r.update(version=d.get("version"), valid_from=d.get("valid_from"), valid_to=d.get("valid_to"), title=d.get("title"))
+    return r
+
+
 def retrieve(text, mode, budget, as_of, query=None, k_mult=1, guide_strategy=None):
     q = query or text
     if mode == "naive":
@@ -131,6 +142,7 @@ class Pipeline:
         self.guide_strategy = guide_strategy
         ad = self.cfg["adapter"]
         self.adapter_path = (ADAPTERS / ad) if ad else None
+        self.keep_trace = False   # True (dipakai API demo): setiap record membawa trace lengkap R, A, dan G
 
     def meta(self):
         return {"config": self.name, "prompt_id": self.cfg["prompt"], "prompt_hash": prompt_hash(self.cfg["prompt"]),
@@ -140,19 +152,25 @@ class Pipeline:
     # ---- tahap 1: planner + retrieval ----
     def prepare(self, item):
         text = item["text"]
-        st = {"id": item["id"], "text": text, "retrieved": [], "guide_versions": [], "retries": 0, "suff": None,
-              "retr_ms": 0.0, "early_abstain": None, "vote": {l: 0.0 for l in LABELS}, "context": None}
+        st = {"id": item["id"], "text": text, "retrieved": [], "guide_versions": [], "guide_windows": [], "retries": 0, "suff": None,
+              "retr_ms": 0.0, "early_abstain": None, "vote": {l: 0.0 for l in LABELS}, "context": None,
+              "attempts": [], "planner_ms": 0.0}
         if self.cfg["planner"]:
+            t0 = time.perf_counter()
             ok, reason = scope_check(text)
+            st["planner_ms"] = (time.perf_counter() - t0) * 1000
             if not ok:
                 st["early_abstain"] = reason
                 return st
         if self.cfg["retrieval"]:
             ex, gs, ms = retrieve(text, self.cfg["retrieval"], self.budget, self.as_of, guide_strategy=self.guide_strategy)
             st["retr_ms"] += ms
+            st["attempts"].append({"query": text, "ms": round(ms, 1), "examples": [ringkas_dok(d) for d in ex],
+                                   "guides": [ringkas_dok(d) for d in gs]})
             if self.cfg["planner"]:
                 mode = "hybrid"
                 st["suff"] = sufficiency(ex, mode)
+                st["attempts"][0]["sufficiency"] = round(st["suff"], 4)
                 if self.cfg.get("adaptive", True) and st["suff"] < SUFF_TAU and st["retries"] < MAX_RETRY:
                     # query planner: normalisasi slang + kata penanda lexicon, k diperbesar 2x (bounded)
                     q2 = normalize_slang(text) + " " + " ".join(lexicon_hits(text))
@@ -161,12 +179,38 @@ class Pipeline:
                     st["retries"] += 1
                     st["retr_ms"] += ms2
                     s2 = sufficiency(ex2[: len(ex)], mode)
+                    st["attempts"].append({"query": q2, "ms": round(ms2, 1), "sufficiency": round(s2, 4),
+                                           "examples": [ringkas_dok(d) for d in ex2[: self.budget["k_examples"]]],
+                                           "guides": [ringkas_dok(d) for d in gs2]})
                     if s2 > st["suff"]:
                         ex, gs, st["suff"] = ex2[: self.budget["k_examples"]], gs2, s2
+                        st["attempt_used"] = 1
             st["context"], st["guide_versions"] = build_context(ex, gs, self.budget)
             st["retrieved"] = [d["doc_id"] for d in ex + gs]
+            st["guide_windows"] = [(g["valid_from"], g["valid_to"]) for g in gs]   # masa berlaku pedoman di konteks
             st["vote"] = neighbor_vote(ex)
         return st
+
+    def jejak(self, s, rec):
+        """Trace lengkap satu tweet: R (pencarian), A (konteks yang dikirim ke model), G (output dan pemeriksaan),
+        serta waktu setiap tahap. Hanya dibuat bila keep_trace aktif."""
+        return {
+            "retrieval": {"mode": {"naive": "dense", "hybrid": "hybrid + reranker"}.get(self.cfg["retrieval"], None),
+                          "attempts": s["attempts"], "attempt_used": s.get("attempt_used", 0) if s["attempts"] else None,
+                          "sufficiency": rec.get("sufficiency"), "retries": rec.get("retries", 0)},
+            "context": s["context"],
+            "generation": {"prompt_id": self.cfg["prompt"], "few_shot": self.cfg["few_shot"], "raw_output": rec.get("raw_output"),
+                           "parse_ok": rec.get("parse_ok")},
+            "verifier": None if not self.cfg["verifier"] or s["early_abstain"] else {
+                "pred_before": rec.get("pred_before_verify"), "evidence_before": rec.get("evidence_before_verify"),
+                "pred_after": rec["pred"], "evidence_after": rec["evidence"], "repair_called": "repair_output" in rec,
+                "repair_output": rec.get("repair_output"), "neighbor_vote": {l: round(v, 3) for l, v in s["vote"].items()}},
+            "planner": None if not self.cfg["planner"] else {"scope_ok": not s["early_abstain"],
+                                                             "reason": s["early_abstain"]},
+            "stage_ms": {"planner": round(s["planner_ms"], 1), "retrieval": round(s["retr_ms"], 1),
+                         "generate": round(rec.get("llm_ms", 0.0) - rec.get("repair_ms", 0.0), 1),
+                         "repair": round(rec.get("repair_ms", 0.0), 1), "agent": round(s.get("agent_ms", 0.0), 1)},
+        }
 
     def augment(self, states, gen, batch_size):
         """Hook untuk B6 (agentic). Default: tidak ada."""
@@ -210,6 +254,8 @@ class Pipeline:
                     r["n_llm_calls"] += 1
                     r["prompt_tokens"] += o["prompt_tokens"]; r["completion_tokens"] += o["completion_tokens"]
                     r["llm_ms"] += o["latency_ms"]
+                    r["repair_ms"] = o["latency_ms"]
+                    r["repair_output"] = o["text"]
                     m = re.search(r"\{.*\}", o["text"], re.S)
                     spans = []
                     if m:
@@ -255,6 +301,8 @@ class Pipeline:
             for k in ("tool_log", "tool_stats", "temporal_check"):
                 if k in s:
                     base[k] = s[k]
+            if self.keep_trace:
+                base["trace"] = self.jejak(s, base)
             base["latency_ms"] = base["retr_ms"] + base["llm_ms"] + s.get("agent_ms", 0.0)
             base["prompt_tokens"] += s.get("agent_prompt_tokens", 0)
             base["completion_tokens"] += s.get("agent_completion_tokens", 0)

@@ -10,7 +10,7 @@ Sistem klasifikasi **multi-label** tweet Indonesia informal (4 label biner: `HS`
 ```
 data/raw/                 dataset Ibrohim & Budi 2019 + kamus alay + lexicon (CC BY-NC-SA 4.0)
 data/ood/                 Alfina et al. 2017 (OOD; JANGAN dipublikasikan ulang)
-data/guidelines/          pedoman label v1.0 (berlaku) & v0.9 (usang) -> corpus retrieval + temporal check
+data/guidelines/          pedoman label v1.0 (dengan masa berlaku) -> corpus retrieval + filter tanggal
 data/processed/           split train/dev/test (+ split_manifest.json SHA-256), corpus, chunk, qrels, lexicon
 data/source_register.json sumber, lisensi, hash, penggunaan
 tbp/                      kode (config, data_prep, retrieval, llm, prompts, pipelines, agent, train_lora,
@@ -36,7 +36,7 @@ bash run_all.sh
 #    atau manual:
 .venv/Scripts/python -m uvicorn tbp.serve:app --port 8000
 .venv/Scripts/python -m streamlit run app_streamlit.py --server.port 8501
-#   UI Streamlit http://localhost:8501 -> tab Klasifikasi (B0-B6 berdampingan) | Hasil Eksperimen B0-B6 | Analisis Lain | Laporan
+#   UI Streamlit http://localhost:8501 -> tab Klasifikasi (B0-B6 berdampingan) | Hasil Eksperimen B0-B6 | Analisis Lain | Laporan (+ Notebook) | Presentasi
 #   buka http://127.0.0.1:8000  (UI: satu tombol, hasil B0-B6 berdampingan)
 #   API: POST /classify {"text":"...","config":"B6"} | POST /compare {"text":"..."} | GET /logs | GET /health
 ```
@@ -49,9 +49,14 @@ curl -X POST http://127.0.0.1:8000/classify -H "Content-Type: application/json" 
 ## Menjalankan di Kaggle (GPU T4) — cara utama untuk tim
 Semua eksperimen resmi dijalankan di Kaggle agar anggota tim tanpa GPU bisa memakai proyek ini. Isi di akun `rizqimakarim` (private):
 - Dataset **Case B: Multi-label Hate Speech Indonesian Twitter** — kode, data, dan hasil run resmi GPU T4.
-- Notebook **Case B: Multilabel Hate Speech Indonesian Twitter** — satu-satunya notebook: seluruh eksperimen (mode *hasil resmi* ±10 menit atau *jalankan ulang* ±80 menit) dan demo Streamlit dengan link publik di bagian akhir.
+- Notebook **Case B: Multilabel Hate Speech Indonesian Twitter** — notebook eksperimen: seluruh proses (mode *hasil resmi* ±10 menit atau *jalankan ulang* ±80 menit), output `tbp_output.zip`.
+- Notebook **Streamlit - Case B: Hate Speech Indonesian Twitter** — notebook demo: menjalankan aplikasi Streamlit + API dengan output notebook eksperimen, lalu memberi link publik.
 
 Langkah lengkap: **[KAGGLE_PANDUAN.md](KAGGLE_PANDUAN.md)**. Paket diunggah ulang dengan `python tools/make_kaggle_package.py <username>`.
+
+## Presentasi
+- **PowerPoint:** `docs/Presentasi_Deteksi_Ujaran_Kebencian.pptx` (gaya sama dengan website, lengkap dengan kode setiap langkah, alasan pemilihan model, dan catatan pembicara). Semua angka dibaca dari `results/`, jadi setelah hasil berubah cukup jalankan ulang: `python tools/presentasi/buat_ppt.py` (butuh Node.js; sekali saja `cd tools/presentasi && npm install`).
+- **Versi web:** tab **Presentasi** di website, dengan tombol unduh PowerPoint.
 
 ## Human review (WAJIB dikerjakan anggota tim)
 ```bash
