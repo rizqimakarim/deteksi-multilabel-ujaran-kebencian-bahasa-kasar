@@ -9,7 +9,17 @@ const fs = require("fs");
 const pptxgen = require("pptxgenjs");
 
 const D = JSON.parse(fs.readFileSync(path.join(__dirname, "deck_data.json"), "utf8"));
-const OUT = process.env.PPT_OUT || path.join(__dirname, "..", "..", "docs", "Presentasi_Deteksi_Ujaran_Kebencian.pptx");
+// PPT_RINGKAS=1: versi singkat 20 slide (slide yang sama, hanya yang judulnya ada di SIMPAN)
+const RINGKAS = process.env.PPT_RINGKAS === "1";
+const OUT = process.env.PPT_OUT || path.join(__dirname, "..", "..", "docs",
+  RINGKAS ? "Presentasi_Ringkas_20_Slide.pptx" : "Presentasi_Deteksi_Ujaran_Kebencian.pptx");
+const SIMPAN = new Set(["Alur presentasi", "Kenapa masalah ini penting", "Apa yang ingin dicapai", "Arti setiap label menurut paper",
+  "Contoh tweet untuk setiap kombinasi label", "Dua tahap: disiapkan sekali, lalu dipakai per tweet",
+  "Hapus duplikat, bagi data, cek kebocoran", "Chunking: memotong pedoman menjadi bagian kecil",
+  "Perjalanan satu tweet dari awal sampai akhir", "Mencari contoh dan pedoman yang relevan", "Model menjawab dalam format JSON",
+  "Koreksi diri: cek bukti, cari ulang, verifikasi", "B0 sampai B6: satu tambahan setiap langkah",
+  "Protokol evaluasi dan arti metrik", "Macro-F1 naik dari B0 ke versi terbaik", "Terbaik dari hasil, efisien dari kecepatan",
+  "A1 sampai A7: mengubah satu bagian setiap kali", "Notebook, website, dan API"]);
 
 // ---------------------------------------------------------------- gaya (sama dengan website)
 const BG = "F4EFE7", PAPER = "FBF8F3", INK = "1F1714", INK2 = "4A3F38", INK3 = "857869", LINE = "DDD2C1", LINE2 = "E9E1D4";
@@ -20,12 +30,15 @@ const CFGS = ["B0", "B1", "B2", "B3", "B4", "B5", "B6"];
 const LABELS = ["HS", "Abusive", "HS_Individual", "HS_Group"];
 
 const pres = new pptxgen();
+const sampah = new pptxgen(); // slide yang tidak dipakai di versi ringkas dibuat di sini lalu dibuang
+sampah.layout = "LAYOUT_WIDE";
 pres.layout = "LAYOUT_WIDE"; // 13.333 x 7.5 inci
 pres.author = "Kelompok Rizqi";
 pres.title = "Deteksi Ujaran Kebencian dan Bahasa Kasar pada Twitter Indonesia";
 pres.theme = { headFontFace: HEAD, bodyFontFace: BODY };
 
-pres.defineSlideMaster({
+for (const p of [pres, sampah]) {
+p.defineSlideMaster({
   title: "ISI",
   background: { color: BG },
   objects: [
@@ -36,7 +49,8 @@ pres.defineSlideMaster({
   ],
   slideNumber: { x: 12.23, y: 6.98, w: 0.5, h: 0.3, fontFace: MONO, fontSize: 9, color: INK3, align: "right", margin: 0 },
 });
-pres.defineSlideMaster({ title: "GELAP", background: { color: ACC } });
+p.defineSlideMaster({ title: "GELAP", background: { color: ACC } });
+}
 
 // ---------------------------------------------------------------- bantu
 const f3 = (x) => (x === null || x === undefined ? "-" : (Math.round(Number(x) * 1000 + 1e-9) / 1000).toFixed(3));
@@ -47,6 +61,8 @@ const tb = D.main[D.terbaik], ef = D.main[D.efisien];
 let bagianAktif = "", nomor = 1; // slide judul = 1, jadi nomor di label sama dengan nomor halaman
 // nomor slide isi dihitung otomatis, jadi menyisipkan slide baru tidak merusak urutan
 function slide(bagian, eyebrow, judul) {
+  if (RINGKAS && !SIMPAN.has(judul)) return sampah.addSlide({ masterName: "ISI" });
+  pastikanBagian(bagian);
   const s = pres.addSlide({ masterName: "ISI", sectionTitle: bagian });
   nomor += 1;
   const label = String(nomor).padStart(2, "0") + " · " + eyebrow.replace(/^\d+\s*·\s*/, "");
@@ -55,7 +71,10 @@ function slide(bagian, eyebrow, judul) {
   s.addText(judul, { placeholder: "title" });
   return s;
 }
-function bagian(nama) { if (nama !== bagianAktif) { pres.addSection({ title: nama }); bagianAktif = nama; } }
+// section dibuat saat slide pertamanya dibuat, jadi versi ringkas tidak punya section kosong
+const sudahAda = new Set();
+function pastikanBagian(nama) { if (!sudahAda.has(nama)) { pres.addSection({ title: nama }); sudahAda.add(nama); } }
+function bagian(nama) { bagianAktif = nama; }
 
 function lead(s, teks, y = 1.55, h = 0.75, w = 12.1) {
   s.addText(teks, { x: 0.6, y, w, h, fontFace: BODY, fontSize: 15, color: INK2, valign: "top", margin: 0, isTextBox: true });
@@ -139,6 +158,7 @@ const grafikDasar = { catAxisLabelColor: INK2, valAxisLabelColor: INK3, catAxisL
 // ================================================================ 1. PEMBUKA
 bagian("Pembuka");
 {
+  pastikanBagian("Pembuka");
   const s = pres.addSlide({ masterName: "GELAP", sectionTitle: "Pembuka" });
   s.addText("KELOMPOK RIZQI  ·  KLASIFIKASI TEKS MULTI-LABEL  ·  RETRIEVAL-AUGMENTED GENERATION", { x: 0.8, y: 0.6, w: 11.7,
     h: 0.3, fontFace: MONO, fontSize: 10, color: "E9D9D6", charSpacing: 3, margin: 0, isTextBox: true });
@@ -159,7 +179,16 @@ bagian("Pembuka");
 }
 {
   const s = slide("Pembuka", "Agenda", "Alur presentasi");
-  const isi = [["Latar belakang dan tujuan", "Kenapa masalah ini penting dan apa yang ingin dicapai"],
+  const isi = RINGKAS ? [["Latar belakang dan tujuan", "Kenapa masalah ini penting dan apa yang ingin dicapai"],
+    ["Dataset dan empat label", "Arti setiap label dan contoh tweetnya"],
+    ["Alur besar dan persiapan data", "Offline dan online, pembagian data, chunking pedoman"],
+    ["Cara kerja sistem", "Perjalanan satu tweet: retrieval, prompt, jawaban JSON, koreksi diri"],
+    ["Tujuh versi B0 sampai B6", "Satu tambahan di setiap versi"],
+    ["Cara menilai", "Metrik dan protokol evaluasi"],
+    ["Hasil utama", "Macro-F1 setiap versi"],
+    ["Terbaik dan efisien", "Versi dengan hasil terbaik dan versi tercepat yang tetap bagus"],
+    ["Ablasi A1 sampai A7", "Pengaruh setiap bagian bila diubah satu per satu"],
+    ["Demo dan kesimpulan", "Notebook, website, API, dan saran"]] : [["Latar belakang dan tujuan", "Kenapa masalah ini penting dan apa yang ingin dicapai"],
     ["Dataset dan empat label", "Asal data, arti label menurut paper, perbedaan antar label"],
     ["Alur besar: offline dan online", "Apa yang disiapkan sekali di awal dan apa yang terjadi per tweet"],
     ["Persiapan data dan chunking", "Pembersihan, pembagian data, corpus, cara memotong pedoman"],
@@ -489,7 +518,8 @@ bagian("Cara kerja sistem");
     { fill: i >= 4 && i <= 6 ? ACC_SOFT : PAPER, size: 13 }));
   s.addText("Langkah 5 sampai 7 (latar merah muda) adalah inti RAG: mencari bukti, menyusunnya ke prompt, lalu menjawab.",
     { x: 0.6, y: 6.5, w: 12.1, h: 0.4, fontFace: BODY, fontSize: 13, color: INK2, margin: 0, isTextBox: true });
-  s.addNotes("Ini peta untuk delapan slide berikutnya. Setiap langkah akan dijelaskan dengan kode aslinya. Tekankan bahwa langkah " +
+  s.addNotes(RINGKAS ? "Ini peta cara kerja sistem. Slide berikutnya menjelaskan langkah terpenting: retrieval, jawaban JSON, " +
+    "dan koreksi diri. Tekankan bahwa langkah 5 sampai 7 adalah Retrieval, Augmentation, Generation." : "Ini peta untuk delapan slide berikutnya. Setiap langkah akan dijelaskan dengan kode aslinya. Tekankan bahwa langkah " +
     "5 sampai 7 adalah Retrieval, Augmentation, Generation.");
 }
 {
@@ -1206,6 +1236,7 @@ bagian("Demo dan kesimpulan");
   s.addNotes("Slide ini untuk rujukan saat tanya jawab. Semua istilah teknis di presentasi dijelaskan di sini dengan bahasa sederhana.");
 }
 {
+  pastikanBagian("Demo dan kesimpulan");
   const s = pres.addSlide({ masterName: "GELAP", sectionTitle: "Demo dan kesimpulan" });
   s.addText(String(nomor + 1).padStart(2, "0") + " · KESIMPULAN", { x: 0.8, y: 0.6, w: 11, h: 0.3, fontFace: MONO, fontSize: 10, color: "E9D9D6", charSpacing: 3, margin: 0, isTextBox: true });
   s.addText("Kesimpulan dan saran", { x: 0.8, y: 1.0, w: 11.5, h: 0.9, fontFace: HEAD, fontSize: 38, color: BG, margin: 0, isTextBox: true });
