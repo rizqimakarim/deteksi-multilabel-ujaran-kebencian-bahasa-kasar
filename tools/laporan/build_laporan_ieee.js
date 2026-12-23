@@ -16,6 +16,9 @@ const {
 const D = JSON.parse(fs.readFileSync(path.join(ROOT, "tools", "presentasi", "deck_data.json"), "utf8"));
 const TABEL_MD = fs.readFileSync(path.join(ROOT, "results", "report_tables.md"), "utf8");
 const LAPORAN_MD = fs.readFileSync(path.join(ROOT, "LAPORAN.md"), "utf8");
+// ablasi A1 tambahan (pedoman utuh dan tanpa pedoman), dari notebook Kaggle ablasi A1
+const A1X = JSON.parse(fs.readFileSync(path.join(ROOT, "results", "ablasi_a1_tanpa_chunking.json"), "utf8"));
+const A1T = Object.fromEntries(A1X.tabel.map((r) => [r.Varian, r]));
 const GAMBAR = path.join(__dirname, "gambar");
 const OUT = process.env.DOCX_OUT || path.join(ROOT, "docs", "Laporan_IEEE_Deteksi_Ujaran_Kebencian.docx");
 
@@ -249,7 +252,7 @@ tutup(2);
 // ABSTRAK
 // =====================================================================
 const b5 = M[D.terbaik];
-const abstrak = `Ujaran kebencian dan bahasa kasar di Twitter berbahasa Indonesia sulit dideteksi karena teksnya pendek, informal, penuh kata gaul, dan satu tweet dapat memuat beberapa pelanggaran sekaligus. Penelitian ini membangun sistem klasifikasi multi-label dengan empat label biner (HS, Abusive, HS_Individual, dan HS_Group) yang setiap keluarannya disertai potongan bukti dari teks, versi pedoman label, dan keputusan abstain untuk teks di luar cakupan. Tujuh konfigurasi (B0\u2013B6) dibandingkan dengan generator yang sama, Qwen2.5-0.5B-Instruct: prompt langsung, prompt terstruktur, naive RAG, hybrid RAG (BM25, dense, RRF, dan reranker), adaptive RAG dengan verifier, adaptive RAG dengan adapter LoRA, serta agen bertool dengan guard. Evaluasi dilakukan pada locked test 220 item dari dataset Ibrohim dan Budi (2019) dengan paired bootstrap 1.000 kali. Macro-F1 naik dari ${f(M.B0.macro_f1)} (B0) menjadi ${f(b5.macro_f1)} (${D.terbaik}). Kontribusi yang signifikan berasal dari retrieval (${fs_(DL["B2-B1"].delta)}), adaptive RAG dengan verifier (${fs_(DL["B4-B3"].delta)}), dan LoRA (${fs_(DL["B5-B4"].delta)}). Konfigurasi B4\u2013B6 mencapai evidence support ${pct(M.B4.evidence_support)} tanpa klaim tak berbukti dan menolak ${pct(M.B4.oos_abstain_recall)} teks di luar cakupan. Tujuh ablasi (A1\u2013A7) menunjukkan bahwa chunking pedoman per subbab menghasilkan jawaban terbaik walau recall pencariannya lebih rendah, reranker umum menurunkan recall, dan retry adaptif, konteks besar, serta pemanggilan tool tidak memberi tambahan yang signifikan pada model 0,5B. Generalisasi ke data dari sumber lain masih lemah (HS-F1 ${f(D.ood.B5.HS_F1)}).`;
+const abstrak = `Ujaran kebencian dan bahasa kasar di Twitter berbahasa Indonesia sulit dideteksi karena teksnya pendek, informal, penuh kata gaul, dan satu tweet dapat memuat beberapa pelanggaran sekaligus. Penelitian ini membangun sistem klasifikasi multi-label dengan empat label biner (HS, Abusive, HS_Individual, dan HS_Group) yang setiap keluarannya disertai potongan bukti dari teks, versi pedoman label, dan keputusan abstain untuk teks di luar cakupan. Tujuh konfigurasi (B0\u2013B6) dibandingkan dengan generator yang sama, Qwen2.5-0.5B-Instruct: prompt langsung, prompt terstruktur, naive RAG, hybrid RAG (BM25, dense, RRF, dan reranker), adaptive RAG dengan verifier, adaptive RAG dengan adapter LoRA, serta agen bertool dengan guard. Evaluasi dilakukan pada locked test 220 item dari dataset Ibrohim dan Budi (2019) dengan paired bootstrap 1.000 kali. Macro-F1 naik dari ${f(M.B0.macro_f1)} (B0) menjadi ${f(b5.macro_f1)} (${D.terbaik}). Kontribusi yang signifikan berasal dari retrieval (${fs_(DL["B2-B1"].delta)}), adaptive RAG dengan verifier (${fs_(DL["B4-B3"].delta)}), dan LoRA (${fs_(DL["B5-B4"].delta)}). Konfigurasi B4\u2013B6 mencapai evidence support ${pct(M.B4.evidence_support)} tanpa klaim tak berbukti dan menolak ${pct(M.B4.oos_abstain_recall)} teks di luar cakupan. Tujuh ablasi (A1\u2013A7) menunjukkan bahwa chunking pedoman per subbab menghasilkan jawaban terbaik walau recall pencariannya lebih rendah, reranker umum menurunkan recall, dan retry adaptif, konteks besar, serta pemanggilan tool tidak memberi tambahan yang signifikan pada model 0,5B. Uji tambahan tanpa chunking menunjukkan bahwa pedoman utuh justru merusak jawaban (macro-F1 ${f(A1T.utuh["Macro-F1"])}), sedangkan tanpa pedoman tidak berbeda signifikan dari pedoman per subbab. Generalisasi ke data dari sumber lain masih lemah (HS-F1 ${f(D.ood.B5.HS_F1)}).`;
 tambah(new Paragraph({ alignment: AlignmentType.BOTH, spacing: { after: 120 }, children: [
   new TextRun({ text: "Abstrak", bold: true, italics: true, size: 18 }), new TextRun({ text: "\u2014", bold: true, size: 18 }),
   ...runs(abstrak, { bold: true, size: 18 })] }));
@@ -358,7 +361,7 @@ tambah(
 );
 h2("Korpus Retrieval dan Qrels");
 tambah(
-  p(`Korpus pencarian terdiri atas **${ribu(MF.corpus.n_example_docs)} tweet train** beserta labelnya (hanya split train yang boleh menjadi contoh) dan **pedoman label v1.0** sepanjang ${ribu(D.pedoman_chars)} karakter yang berlaku mulai 1 Juli 2026. Pedoman berisi ruang lingkup, definisi setiap label, aturan target, kombinasi label, dan kasus ambigu. Setiap potongan pedoman memiliki metadata versi, \`valid_from\`, dan \`valid_to\`. Contoh potongan: \u201c${D.bab_contoh.title}\u201d.`),
+  p(`Korpus pencarian terdiri atas **${ribu(MF.corpus.n_example_docs)} tweet train** beserta labelnya (hanya split train yang boleh menjadi contoh) dan **pedoman label v1.0** sepanjang ${ribu(D.pedoman_chars)} karakter yang berlaku mulai 1 Juli 2026. Pedoman berisi ruang lingkup, definisi setiap label, aturan target, kombinasi label, dan kasus ambigu. Setiap potongan pedoman memiliki metadata versi, \`valid_from\`, dan \`valid_to\`. Contoh potongan: \u201c${D.bab_contoh.title}\u201d. Hanya pedoman yang dipotong (*chunking*); setiap tweet sudah pendek sehingga satu tweet menjadi satu dokumen. Pedoman utuh hanya sekitar 2.000 token dan sebenarnya muat di konteks Qwen; pengaruh mengirimnya utuh diuji pada Bagian ablasi A1.`),
   p(`Untuk mengukur kualitas pencarian dibuat **${MF.corpus.n_qrels} qrels** (kunci jawaban pencarian) untuk dev dan test pada level subbab pedoman. Qrels diturunkan dari label gold dengan aturan tetap; misalnya tweet berlabel HS_Group harus menemukan subbab definisi HS_Group (relevansi 2) dan subbab aturan target (relevansi 1). Teks OOS ditandai \`answerable = false\`.`),
 );
 
@@ -385,13 +388,13 @@ h2("Adaptive RAG dan Verifier (B4)");
 tambah(
   p(`B4 menambahkan tiga mekanisme pada B3. **Planner** memeriksa cakupan sebelum mencari; teks bukan bahasa Indonesia, kode, simbol, atau kosong langsung di-abstain. **Skor kecukupan bukti** dihitung dari relevansi reranker dan kesepakatan label tetangga:`),
   rumus([{ t: "s", i: true }, " = 0,5 \u00b7 ", { t: "rel", i: true }, " + 0,5 \u00b7 ", { t: "agree", i: true }]),
-  p(`dengan *rel* adalah skor reranker yang dinormalkan dan *agree* adalah proporsi contoh tetangga yang labelnya sepakat. Bila *s* < 0,5, sistem mencari ulang **satu kali** dengan query yang dinormalkan dan ditambah kata leksikon, serta jumlah kandidat dikali dua. Skor akhir setiap label *l* menggabungkan model dan tetangga:`),
+  p(`dengan *rel* adalah rata-rata sigmoid skor reranker dan *agree* adalah proporsi contoh tetangga yang kombinasi labelnya sama dengan kombinasi terbanyak. Bila *s* < 0,5, sistem mencari ulang **satu kali** dengan query yang dinormalkan dan ditambah kata leksikon, serta jumlah kandidat dikali dua. Skor keyakinan setiap label *l* menggabungkan model dan tetangga; skor ini hanya dipakai untuk menghitung ECE, bukan untuk menentukan label:`),
   rumus([{ t: "score", i: true }, { t: "l", sub: true, i: true }, " = 0,5 \u00b7 ", { t: "y", i: true }, { t: "l", sub: true, i: true }, { t: "LLM", sup: true }, " + 0,5 \u00b7 ", { t: "vote", i: true }, { t: "l", sub: true, i: true }]),
   p(`**Verifier** yang independen dari generator lalu menjalankan empat aturan:`),
   ...butir([
     "HS_Individual = 1 atau HS_Group = 1 mengharuskan HS = 1, dan bila HS = 1 harus ada tepat satu target;",
     "setiap span bukti harus muncul persis (verbatim) di teks; span yang tidak ada dibuang;",
-    "bila label positif kehilangan semua buktinya, model diminta memperbaiki bukti satu kali dengan prompt P_repair;",
+    "bila label positif kehilangan semua buktinya, model diminta memperbaiki bukti satu kali dengan prompt P_repair, lalu dicoba dari kamus kata kasar;",
     "label positif yang tetap tanpa bukti dan suara tetangganya < 0,5 dibatalkan; bila bukti saling bertentangan, sistem dapat abstain dengan alasan *conflicting_evidence*.",
   ]),
 );
@@ -571,6 +574,18 @@ tambah(
       ribu(A1[s].ctx_chars_top5), f(A1L[s].macro_f1), pct(A1L[s].evidence_support)]) }),
   p(`Recall pencarian terbaik dicapai *fixed* (Recall@10 ${f(A1.fixed["recall@10"])}), tetapi jawaban terbaik dicapai *heading* (macro-F1 ${f(A1L.heading.macro_f1)} vs ${f(A1L.fixed.macro_f1)}). Potongan fixed sering memuat beberapa subbab sekaligus sehingga mudah \u201ckena\u201d qrels, tetapi isinya campur aduk bagi model kecil. Potongan heading memberi satu definisi utuh yang ringkas. Artinya, metrik retrieval yang tinggi tidak otomatis menghasilkan jawaban yang lebih baik.`),
 );
+h2("A1 Tambahan: Pedoman Utuh dan Tanpa Pedoman");
+const A1D = A1X.diagnosa;
+tambah(
+  p(`Pedoman v1.0 hanya sekitar 2.000 token sehingga sebenarnya muat dikirim utuh. Untuk menguji apakah chunking memang perlu, B4 dijalankan ulang di locked test dengan dua varian baru: **pedoman utuh** (satu dokumen tanpa dipotong; batas konteks dinaikkan menjadi ${ribu(A1X.budget.utuh.max_ctx_chars)} karakter dan pedoman tidak dipangkas) dan **tanpa pedoman** (k_guides = 0; hanya 4 contoh). Bagian lain sama dengan B4. Sebagai kontrol, B4 dengan potongan per subbab dijalankan ulang dan menghasilkan macro-F1 yang sama persis (${f(A1X.cek_heading_ulang)}). Selisih diuji dengan paired bootstrap terhadap heading (${T("a1x")}).`),
+  ...tabel({ id: "a1x", judul: "A1 Tambahan: Pedoman Utuh, Tanpa Pedoman, dan Tiga Cara Chunking (B4, Locked Test)", bobot: [1.0, 0.56, 0.6, 0.6, 1.2, 0.55, 0.55], ukuran: 13,
+    catatan: "Delta dan CI95 terhadap heading. Token = rata-rata token prompt per tweet. Tanpa pedoman dan pedoman utuh dari run baru; tiga varian lain dari run resmi.",
+    kepala: ["Varian", "Chunk", "Macro-F1", "Delta", "CI95", "Token", "p95 (ms)"],
+    baris: ["tanpa_pedoman", "fixed", "heading", "hierarchical", "utuh"].map((v) => { const t = A1T[v];
+      return [v.replace("_", " "), t["Potongan pedoman"], f(t["Macro-F1"]), t["Selisih vs heading"] === "-" ? "\u2013" : minus(t["Selisih vs heading"].replace(".", ",")),
+        t.CI95 === "-" ? "\u2013" : t.CI95.replace(/\./g, ",").replace(", ", "; ").replace(/-/g, "\u2212"), ribu(t["Token prompt rata-rata"]), ribu(t["Latensi p95 (ms)"])]; }) }),
+  p(`**Pedoman utuh paling buruk** (${f(A1T.utuh["Macro-F1"])}, turun ${f(-Number(A1T.utuh["Selisih vs heading"]))} dan signifikan). Prompt menjadi sekitar ${ribu(A1T.utuh["Token prompt rata-rata"])} token, hampir tiga kali heading, dan model 0,5B kehilangan fokus: dari ${A1D.utuh.n} soal, ${A1D.utuh.json_rusak} jawaban JSON rusak (heading ${A1D.heading_ulang.json_rusak}), ${A1D.utuh.abstain_model} abstain oleh model (heading ${A1D.heading_ulang.abstain_model}), dan ${A1D.utuh.jawaban_semua_0} menjawab semua label 0 (heading ${A1D.heading_ulang.jawaban_semua_0}). **Tanpa pedoman** sedikit lebih tinggi dari heading (${f(A1T.tanpa_pedoman["Macro-F1"])}, delta ${minus(A1T.tanpa_pedoman["Selisih vs heading"].replace(".", ","))}), tetapi tidak signifikan. Jadi sumbangan utama RAG pada sistem ini berasal dari tweet contoh berlabel, bukan dari pedoman. Chunking per subbab tetap dipakai karena menjaga prompt pendek sambil tetap memberi aturan yang relevan dan dapat dilacak versinya, dan selisihnya terhadap tanpa pedoman tidak signifikan.`),
+);
 h2("A2: Perbandingan Retriever");
 tambah(
   p("Empat cara mencari dibandingkan pada indeks pedoman (chunk heading) dan qrels yang sama. Pada indeks contoh diukur label-precision@5."),
@@ -720,6 +735,7 @@ tambah(
     "**Filter injection v2** didesain setelah melihat fixture red-team.",
     "**Latensi** generasi dihitung sebagai porsi waktu batch 8 dan dapat berbeda antar-run karena warm-up dan batching.",
     "**Generalisasi** ke data dari sumber lain masih lemah (Bagian VIII-B).",
+    "**Peran pedoman kecil**: uji A1 tambahan menunjukkan B4 tanpa pedoman tidak berbeda signifikan dari B4 dengan pedoman per subbab, sehingga manfaat pedoman bagi model 0,5B belum terbukti.",
   ], "nomor"),
 );
 
@@ -732,7 +748,7 @@ tambah(
   ...butir([
     `Komponen yang terbukti signifikan adalah retrieval contoh berlabel (${fs_(DL["B2-B1"].delta)}), adaptive RAG dengan verifier (${fs_(DL["B4-B3"].delta)}), dan LoRA (${fs_(DL["B5-B4"].delta)}). Prompt terstruktur saja justru menurunkan kualitas model kecil (${fs_(DL["B1-B0"].delta)}), sedangkan hybrid retrieval dan tool calling tidak signifikan.`,
     `B4\u2013B6 sepenuhnya grounded (evidence support ${pct(M.B4.evidence_support)}, tanpa klaim tak berbukti) dan menolak ${pct(M.B4.oos_abstain_recall)} teks di luar cakupan.`,
-    `Biaya terbaik dicapai B5 (latensi p95 ${ribu(C("B5").latency_p95_ms)} ms, ${f(C("B5").mean_llm_calls, 2)} panggilan LLM per tweet). Konteks besar, retry adaptif, dan tool menambah biaya tanpa kenaikan kualitas yang signifikan.`,
+    `Biaya terbaik dicapai B5 (latensi p95 ${ribu(C("B5").latency_p95_ms)} ms, ${f(C("B5").mean_llm_calls, 2)} panggilan LLM per tweet). Konteks besar, retry adaptif, dan tool menambah biaya tanpa kenaikan kualitas yang signifikan. Mengirim pedoman utuh tanpa chunking justru merusak jawaban (macro-F1 ${f(A1T.utuh["Macro-F1"])}).`,
     `Sistem cukup aman pada fixture red-team (${RD.mitigated_pass}/${RD.n}), tetapi kestabilan di bawah sampling dan generalisasi ke domain lain masih menjadi kelemahan.`,
   ], "nomor"),
   p("Saran untuk penelitian berikutnya: (1) memakai model identifikasi bahasa dan deteksi kode untuk pemeriksa cakupan; (2) mengganti reranker dengan model yang dilatih pada domain ini atau memakai hybrid tanpa reranker; (3) mencoba generator yang lebih besar dengan pipeline yang sama; (4) melakukan anotasi dua annotator manusia untuk memperbaiki label sumber dan menilai kebenaran bukti; dan (5) menambah data latih dari sumber lain untuk mengurangi pergeseran domain."),

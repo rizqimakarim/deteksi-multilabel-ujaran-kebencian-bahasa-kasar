@@ -229,6 +229,20 @@ Ablation adalah percobaan yang **hanya mengubah satu bagian sistem** sementara s
 
 Recall retrieval terbaik = **fixed**, tetapi kualitas jawaban LLM terbaik = **heading**. Keduanya tidak sejalan: chunk fixed mencakup beberapa section sekaligus (recall tinggi) tetapi memberi konteks yang lebih berisik bagi model kecil, sedangkan heading-aware memberi satu definisi yang utuh dan ringkas.
 
+### A1 tambahan — Pedoman utuh dan tanpa pedoman
+
+**Cara uji.** Pedoman v1.0 hanya sekitar 2.000 token sehingga sebenarnya muat dikirim utuh. B4 dijalankan ulang di locked test dengan dua varian baru: *pedoman utuh* (satu dokumen tanpa dipotong; batas konteks dinaikkan menjadi 6.417 karakter dan pedoman tidak dipangkas) dan *tanpa pedoman* (k_guides = 0). Kontrol: B4 per subbab dijalankan ulang dan menghasilkan macro-F1 yang sama persis (0,556). Selisih diuji dengan paired bootstrap terhadap heading. Notebook: `kaggle/ablasi-a1-tanpa-chunking-case-b-hate-speech.ipynb`.
+
+| Varian | Chunk | Macro-F1 | Delta vs heading | CI95 | Signifikan | Prompt tokens | Latency p95 (ms) | Sumber |
+|---|---|---|---|---|---|---|---|---|
+| tanpa pedoman | 0 | 0,607 | +0,050 | [-0,005; +0,103] | tidak | 972 | 893 | run baru |
+| fixed | 16 | 0,469 | -0,087 | [-0,162; -0,012] | ya | 1.128 | 858 | run resmi |
+| heading | 21 | 0,556 | - | - | - | 1.043 | 854 | run resmi |
+| hierarchical | 40 | 0,471 | -0,085 | [-0,162; -0,003] | ya | 1.165 | 940 | run resmi |
+| utuh | 1 | 0,034 | -0,522 | [-0,596; -0,432] | ya | 2.784 | 1.065 | run baru |
+
+**Pedoman utuh paling buruk** (0,034): prompt sekitar 2.784 token membuat model 0,5B kehilangan fokus. Dari 220 soal, 46 jawaban JSON rusak (heading 12), 43 abstain oleh model (heading 2), dan 148 menjawab semua 0 (heading 87). **Tanpa pedoman** sedikit lebih tinggi dari heading (0,607) tetapi tidak signifikan. Sumbangan utama RAG berasal dari tweet contoh berlabel, bukan dari pedoman. Chunking per subbab tetap dipakai karena menjaga prompt pendek dan pedoman tetap dapat dilacak versinya.
+
 ### A2 — Retriever (heading-aware chunks, qrels identik)
 
 **Cara uji.** Empat cara mencari dibandingkan pada index pedoman yang sama (chunk heading) dan qrels yang sama untuk 200 tweet test. *Dense* = kemiripan makna (cosine embedding e5), *BM25* = kecocokan kata setelah normalisasi kata alay, *hybrid* = gabungan peringkat keduanya (RRF), *hybrid + reranker* = 30 kandidat hybrid diurutkan ulang oleh cross-encoder. Pada index contoh (12.594 tweet train) diukur *label-precision@5*: proporsi 5 contoh teratas yang keempat labelnya sama dengan tweet yang dinilai.

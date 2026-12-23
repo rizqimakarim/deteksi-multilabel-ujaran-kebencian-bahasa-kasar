@@ -211,6 +211,31 @@ def main():
         h += ["", f"Recall retrieval terbaik = **{br}**, tetapi kualitas jawaban LLM terbaik = **{bl}**. "
               + ("Keduanya tidak sejalan: chunk fixed mencakup beberapa section sekaligus (recall tinggi) tetapi memberi konteks yang lebih berisik bagi model kecil, "
                  "sedangkan heading-aware memberi satu definisi yang utuh dan ringkas." if bl != br else "Keduanya sejalan.")]
+    a1x_file = ROOT / "results" / "ablasi_a1_tanpa_chunking.json"
+    if a1x_file.exists():  # uji tambahan dari notebook Kaggle ablasi A1 (pedoman utuh dan tanpa pedoman)
+        a1x = json.loads(a1x_file.read_text(encoding="utf-8"))
+        t = {r["Varian"]: r for r in a1x["tabel"]}
+        dg = a1x.get("diagnosa", {})
+        u, hd = dg.get("utuh", {}), dg.get("heading_ulang", {})
+        h += ["", "### A1 tambahan — Pedoman utuh dan tanpa pedoman", "",
+              "**Cara uji.** Pedoman v1.0 hanya sekitar 2.000 token sehingga sebenarnya muat dikirim utuh. B4 dijalankan ulang di locked test "
+              "dengan dua varian baru: *pedoman utuh* (satu dokumen tanpa dipotong; batas konteks dinaikkan menjadi "
+              f"{ms(a1x['budget']['utuh']['max_ctx_chars'])} karakter dan pedoman tidak dipangkas) dan *tanpa pedoman* (k_guides = 0). Kontrol: B4 "
+              f"per subbab dijalankan ulang dan menghasilkan macro-F1 yang sama persis ({f(a1x['cek_heading_ulang'])}). Selisih diuji dengan paired "
+              "bootstrap terhadap heading. Notebook: `kaggle/ablasi-a1-tanpa-chunking-case-b-hate-speech.ipynb`.", "",
+              "| Varian | Chunk | Macro-F1 | Delta vs heading | CI95 | Signifikan | Prompt tokens | Latency p95 (ms) | Sumber |",
+              "|---|---|---|---|---|---|---|---|---|"]
+        for k in ("tanpa_pedoman", "fixed", "heading", "hierarchical", "utuh"):
+            r = t[k]
+            h.append(f"| {k.replace('_', ' ')} | {r['Potongan pedoman']} | {f(r['Macro-F1'])} | {r['Selisih vs heading'].replace('.', ',')} | "
+                     f"{r['CI95'].replace('.', ',').replace(', ', '; ', 1)} | {r['Signifikan']} | {ms(r['Token prompt rata-rata'])} | "
+                     f"{ms(r['Latensi p95 (ms)'])} | {r['Sumber']} |")
+        h += ["", f"**Pedoman utuh paling buruk** ({f(t['utuh']['Macro-F1'])}): prompt sekitar {ms(t['utuh']['Token prompt rata-rata'])} token "
+              f"membuat model 0,5B kehilangan fokus. Dari {u.get('n', 220)} soal, {u.get('json_rusak')} jawaban JSON rusak (heading "
+              f"{hd.get('json_rusak')}), {u.get('abstain_model')} abstain oleh model (heading {hd.get('abstain_model')}), dan "
+              f"{u.get('jawaban_semua_0')} menjawab semua 0 (heading {hd.get('jawaban_semua_0')}). **Tanpa pedoman** sedikit lebih tinggi dari "
+              f"heading ({f(t['tanpa_pedoman']['Macro-F1'])}) tetapi tidak signifikan. Sumbangan utama RAG berasal dari tweet contoh berlabel, "
+              "bukan dari pedoman. Chunking per subbab tetap dipakai karena menjaga prompt pendek dan pedoman tetap dapat dilacak versinya."]
     h += ["", "### A2 — Retriever (heading-aware chunks, qrels identik)", "",
           f"**Cara uji.** Empat cara mencari dibandingkan pada index pedoman yang sama (chunk heading) dan qrels yang sama untuk {n_in} tweet "
           "test. *Dense* = kemiripan makna (cosine embedding e5), *BM25* = kecocokan kata setelah normalisasi kata alay, *hybrid* = gabungan "
