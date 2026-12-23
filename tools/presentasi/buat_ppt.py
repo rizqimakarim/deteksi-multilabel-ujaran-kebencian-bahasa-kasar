@@ -2,7 +2,7 @@
 
     python tools/presentasi/buat_ppt.py            (versi lengkap, 58 slide)
     python tools/presentasi/buat_ppt.py --ringkas  (versi ringkas, 27 slide: inti + satu slide per versi B0-B6)
-    python tools/presentasi/buat_ppt.py --final    (versi final, 33 slide: definisi tugas per versi, indexing, hasil, A1 tanpa chunking)
+    python tools/presentasi/buat_ppt.py --final    (versi final, 47 slide: proses tanpa kode, definisi tugas dan komponen per versi, ablasi A1-A7 dengan insight)
 
 Langkah: (1) kumpulkan angka ke deck_data.json, (2) node build_ppt.js membuat .pptx,
 (3) rapikan zip (hapus entri folder kosong agar aman dibuka lewat OneDrive/Google Drive).
