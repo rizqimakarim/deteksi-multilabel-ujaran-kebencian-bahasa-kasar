@@ -1,0 +1,81 @@
+{
+ "run_id": "test_B4_a1_utuh",
+ "time": "2026-12-23 01:02:38",
+ "n_items": 220,
+ "items_sha256": "2bb987e924d91fd5",
+ "output_sha256": "d21ff6294f5a2f16",
+ "meta": {
+  "config": "B4",
+  "prompt_id": "P2_rag@1.0",
+  "prompt_hash": "cf40df54b59c",
+  "adapter": null,
+  "budget": {
+   "k_examples": 4,
+   "k_guides": 1,
+   "max_ctx_chars": 6417
+  },
+  "model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+  "temperature": 0.0,
+  "seed": null,
+  "as_of": "2026-11-20",
+  "parent": null,
+  "use_tools": null
+ },
+ "index_versions": {
+  "examples": "examples@f35ef74dca2ebae1",
+  "guide_heading": "guide_heading@91f1e6afa1374a80",
+  "guide_fixed": "guide_fixed@a8a25cffe2ff94dd"
+ },
+ "env": {
+  "python": "3.13.16",
+  "platform": "Linux-6.18.67+-x86_64-with-glibc2.39"
+ },
+ "metrics": {
+  "macro_f1": 0.0341,
+  "micro_f1": 0.0469,
+  "exact_match": 0.43,
+  "hamming_loss": 0.305,
+  "per_label": {
+   "HS": {
+    "P": 0.0,
+    "R": 0.0,
+    "F1": 0.0,
+    "support": 84
+   },
+   "Abusive": {
+    "P": 0.5,
+    "R": 0.0789,
+    "F1": 0.1364,
+    "support": 76
+   },
+   "HS_Individual": {
+    "P": 0.0,
+    "R": 0.0,
+    "F1": 0.0,
+    "support": 53
+   },
+   "HS_Group": {
+    "P": 0.0,
+    "R": 0.0,
+    "F1": 0.0,
+    "support": 31
+   }
+  },
+  "selective_macro_f1": 0.0428,
+  "coverage_in_scope": 0.78,
+  "false_refusal_rate": 0.22,
+  "oos_abstain_recall": 0.8,
+  "evidence_support": 1.0,
+  "unsupported_claim_rate": 0.0,
+  "parse_ok_rate": 0.7909,
+  "ece": 0.1281,
+  "cost": {
+   "mean_prompt_tokens": 2783.7,
+   "mean_completion_tokens": 56.4,
+   "mean_llm_calls": 0.941,
+   "latency_mean_ms": 775.2,
+   "latency_p95_ms": 1064.9,
+   "mean_retries": 0.386
+  }
+ }
+}

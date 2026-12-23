@@ -11,14 +11,26 @@ const pptxgen = require("pptxgenjs");
 const D = JSON.parse(fs.readFileSync(path.join(__dirname, "deck_data.json"), "utf8"));
 // PPT_RINGKAS=1: versi ringkas (slide yang sama, hanya yang judulnya ada di SIMPAN, ditambah satu slide per versi B0 sampai B6)
 const RINGKAS = process.env.PPT_RINGKAS === "1";
+// PPT_FINAL=1: versi final (slide inti dari versi lengkap + slide baru per versi B0 sampai B6, indexing, hasil, dan A1 tanpa chunking)
+const FINAL = process.env.PPT_FINAL === "1";
 const OUT = process.env.PPT_OUT || path.join(__dirname, "..", "..", "docs",
-  RINGKAS ? "Presentasi_Ringkas.pptx" : "Presentasi_Deteksi_Ujaran_Kebencian.pptx");
+  FINAL ? "Presentasi_Final.pptx" : RINGKAS ? "Presentasi_Ringkas.pptx" : "Presentasi_Deteksi_Ujaran_Kebencian.pptx");
+// hasil ablasi A1 tambahan (pedoman utuh dan tanpa pedoman), dari notebook Kaggle ablasi A1
+const A1X_FILE = path.join(__dirname, "..", "..", "results", "ablasi_a1_tanpa_chunking.json");
+const A1X = fs.existsSync(A1X_FILE) ? JSON.parse(fs.readFileSync(A1X_FILE, "utf8")) : null;
 const SIMPAN = new Set(["Alur presentasi", "Kenapa masalah ini penting", "Apa yang ingin dicapai", "Arti setiap label menurut paper",
   "Contoh tweet untuk setiap kombinasi label", "Dua tahap: disiapkan sekali, lalu dipakai per tweet",
   "Hapus duplikat, bagi data, cek kebocoran", "Chunking: memotong pedoman menjadi bagian kecil",
   "Perjalanan satu tweet dari awal sampai akhir", "Mencari contoh dan pedoman yang relevan", "Model menjawab dalam format JSON",
   "Koreksi diri: cek bukti, cari ulang, verifikasi", "B0 sampai B6: satu tambahan setiap langkah",
   "Protokol evaluasi dan arti metrik", "Macro-F1 naik dari B0 ke versi terbaik", "Terbaik dari hasil, efisien dari kecepatan",
+  "A1 sampai A7: mengubah satu bagian setiap kali", "Notebook, website, dan API"]);
+const SIMPAN_FINAL = new Set(["Alur presentasi", "Kenapa masalah ini penting", "Apa yang ingin dicapai", "Arti setiap label menurut paper",
+  "Contoh tweet untuk setiap kombinasi label", "13 kolom di re_dataset.csv, 5 yang dipakai",
+  "Dua tahap: disiapkan sekali, lalu dipakai per tweet", "Hapus duplikat, bagi data, cek kebocoran",
+  "Chunking: memotong pedoman menjadi bagian kecil", "Mencari contoh dan pedoman yang relevan", "Model menjawab dalam format JSON",
+  "Tweet contoh yang ditemukan beserta skornya", "Model yang dipakai dan alasannya", "B0 sampai B6: satu tambahan setiap langkah",
+  "Macro-F1 naik dari B0 ke versi terbaik", "Terbaik dari hasil, efisien dari kecepatan", "Sumbangan setiap tambahan (bootstrap 1.000 kali)",
   "A1 sampai A7: mengubah satu bagian setiap kali", "Notebook, website, dan API"]);
 
 // ---------------------------------------------------------------- gaya (sama dengan website)
@@ -62,6 +74,7 @@ let bagianAktif = "", nomor = 1; // slide judul = 1, jadi nomor di label sama de
 // nomor slide isi dihitung otomatis, jadi menyisipkan slide baru tidak merusak urutan
 function slide(bagian, eyebrow, judul) {
   if (RINGKAS && !SIMPAN.has(judul) && !/^Versi B[0-6]$/.test(eyebrow)) return sampah.addSlide({ masterName: "ISI" });
+  if (FINAL && !SIMPAN_FINAL.has(judul)) return sampah.addSlide({ masterName: "ISI" });
   pastikanBagian(bagian);
   const s = pres.addSlide({ masterName: "ISI", sectionTitle: bagian });
   nomor += 1;
@@ -179,7 +192,14 @@ bagian("Pembuka");
 }
 {
   const s = slide("Pembuka", "Agenda", "Alur presentasi");
-  const isi = RINGKAS ? [["Latar belakang dan tujuan", "Kenapa masalah ini penting dan apa yang ingin dicapai"],
+  const isi = FINAL ? [["Latar belakang dan tujuan", "Kenapa masalah ini penting dan apa yang ingin dicapai"],
+    ["Dataset dan empat label", "Arti label, contoh tweet, dan 13 kolom dataset"],
+    ["Alur besar dan persiapan data", "Offline dan online, pembagian data, chunking, indexing"],
+    ["Cara kerja sistem", "Retrieval, jawaban JSON, dan contoh nyata satu tweet"],
+    ["Tujuh versi B0 sampai B6", "Model, lalu setiap versi: definisi tugas, artinya, komponen, prompt"],
+    ["Hasil", "Tabel B0 sampai B6, versi terbaik dan efisien, sumbangan setiap tambahan"],
+    ["Ablasi", "A1 sampai A7, ditambah A1 tanpa chunking"],
+    ["Demo dan kesimpulan", "Notebook, website, API, dan saran"]] : RINGKAS ? [["Latar belakang dan tujuan", "Kenapa masalah ini penting dan apa yang ingin dicapai"],
     ["Dataset dan empat label", "Arti setiap label dan contoh tweetnya"],
     ["Alur besar dan persiapan data", "Offline dan online, pembagian data, chunking pedoman"],
     ["Cara kerja sistem", "Perjalanan satu tweet: retrieval, prompt, jawaban JSON, koreksi diri"],
@@ -198,14 +218,15 @@ bagian("Pembuka");
     ["Evaluasi dan hasil", "Cara menilai, hasil utama, versi terbaik dan efisien"],
     ["Ablasi A1 sampai A7", "Setiap uji: pertanyaan, cara uji, metrik, hasil, kesimpulan"],
     ["Demo, istilah, kesimpulan", "Notebook, website, API, daftar istilah, dan saran"]];
+  const per = Math.ceil(isi.length / 2);
   isi.forEach(([j, k], i) => {
-    const col = i < 5 ? 0 : 1, row = i % 5;
+    const col = i < per ? 0 : 1, row = i % per;
     const x = 0.6 + col * 6.15, y = 1.65 + row * 1.0;
     s.addText(String(i + 1).padStart(2, "0"), { x, y, w: 0.8, h: 0.55, fontFace: HEAD, fontSize: 26, color: ACC, margin: 0, isTextBox: true });
     s.addText(j, { x: x + 0.9, y: y + 0.02, w: 5.0, h: 0.35, fontFace: BODY, fontSize: 16, bold: true, color: INK, margin: 0, isTextBox: true });
     s.addText(k, { x: x + 0.9, y: y + 0.38, w: 5.0, h: 0.5, fontFace: BODY, fontSize: 12.5, color: INK2, valign: "top", margin: 0, isTextBox: true });
   });
-  s.addNotes("Bacakan sepuluh bagian. Urutannya mengikuti perjalanan data: dari dataset, disiapkan secara offline, lalu dipakai " +
+  s.addNotes((FINAL ? "Bacakan delapan bagian. " : "Bacakan sepuluh bagian. ") + "Urutannya mengikuti perjalanan data: dari dataset, disiapkan secara offline, lalu dipakai " +
     "secara online untuk menjawab satu tweet. Setelah itu tujuh versi dibandingkan dan setiap bagian diuji lewat ablasi.");
 }
 
@@ -503,7 +524,31 @@ bagian("Persiapan data dan chunking");
   kode(s, 6.8, 3.9, 5.9, 2.8, "Contoh satu potongan per judul (guide_chunks_heading.jsonl)", potong(D.bab_contoh.text, 330), 12);
   s.addNotes("Chunking artinya memotong dokumen panjang menjadi bagian kecil agar bisa dicari. Di proyek ini hanya pedoman label " +
     "yang dipotong, karena tweet sudah pendek. Tiga cara memotong dibandingkan di ablasi A1. Cara per judul dipakai sebagai bawaan " +
-    "karena memberi hasil akhir terbaik.");
+    "karena memberi hasil akhir terbaik." + (FINAL ? " Catatan jujur: pedoman hanya sekitar 2.032 token, jadi sebenarnya muat utuh di " +
+    "Qwen (batas 32.768 token). Karena itu kami menambah uji A1 tanpa chunking (pedoman utuh dan tanpa pedoman) di bagian ablasi." : ""));
+}
+if (FINAL) {
+  SIMPAN_FINAL.add("Indexing: menyiapkan bahan agar cepat dicari");
+  const s = slide("Persiapan data dan chunking", "Indexing", "Indexing: menyiapkan bahan agar cepat dicari");
+  lead(s, "Indexing dikerjakan offline, sekali di awal. Setiap dokumen diubah ke dua bentuk: daftar kata untuk BM25 dan vektor makna " +
+    "untuk dense. Saat online, sistem tinggal membandingkan tweet baru dengan indeks yang sudah jadi.", 1.55, 0.7);
+  kartu(s, 0.6, 2.45, 5.95, 1.95, "BM25 · indeks kata", "Teks dinormalisasi slang lalu dipecah per kata. Skor naik bila kata yang " +
+    "sama muncul, kata langka diberi bobot lebih, dokumen panjang diberi penalti. Dibuat di memori saat program mulai (rank_bm25, k1 1,5, b 0,75).", { size: 14 });
+  kartu(s, 0.6, 4.55, 5.95, 2.15, "Dense e5 · indeks makna", "Setiap dokumen diubah oleh multilingual-e5-small menjadi 384 angka " +
+    "(awalan \"passage:\", tweet baru memakai \"query:\"). Vektor disimpan ke file .npy dengan nama sidik jari isi, jadi tidak dihitung " +
+    "ulang. Kemiripan = cosine.", { size: 14 });
+  const cs = D.manifest.chunk_stats;
+  tabel(s, [["Indeks", "Isi", "Dokumen"],
+    [mono("examples"), "Tweet train beserta labelnya", kanan(ribu(D.manifest.corpus.n_example_docs))],
+    [mono("guide_fixed"), "Pedoman, ukuran tetap (B2)", kanan(String(cs.fixed.n_chunks))],
+    [mono("guide_heading"), "Pedoman, per judul (B3 sampai B6)", kanan(String(cs.heading.n_chunks))],
+    [mono("guide_hierarchical"), "Pedoman, bertingkat (ablasi A1)", kanan(String(cs.hierarchical.n_chunks))]],
+  { x: 6.85, y: 2.45, w: 5.85, colW: [1.95, 2.8, 1.1], rowH: 0.42, size: 12, kanan: [2], sorot: [2] });
+  kartu(s, 6.85, 4.75, 5.85, 1.95, "Tanpa database vektor", `Corpus hanya sekitar ${ribu(D.manifest.corpus.n_example_docs)} dokumen pendek. ` +
+    "Perkalian matriks numpy langsung memberi hasil pasti dalam beberapa milidetik, jadi FAISS atau database vektor tidak diperlukan.", { size: 14 });
+  s.addNotes("Indexing adalah persiapan agar pencarian cepat. Ada empat indeks: satu untuk tweet contoh dan tiga untuk pedoman (satu per " +
+    "cara memotong). Setiap indeks punya dua bentuk: BM25 untuk kecocokan kata dan vektor e5 untuk kemiripan makna. Vektor disimpan ke " +
+    "file .npy sehingga saat online tidak perlu dihitung ulang. Karena datanya kecil, kami tidak memakai database vektor.");
 }
 
 // ================================================================ 5. CARA KERJA SISTEM
@@ -829,8 +874,8 @@ versi("B2", "B2 · RAG sederhana: tambah tweet contoh yang mirip",
     "Gunakan KONTEKS (pedoman label dan contoh berlabel\nyang mirip) sebagai bukti pendukung, tetapi putuskan\n" +
     "berdasarkan isi teks. Jawab HANYA dengan satu objek\nJSON berformat: {...}\n\nUSER:\nKONTEKS:\n[Pedoman v1.0] <potongan pedoman>\n" +
     "- Contoh: \"<tweet mirip 1>\" -> HS=1,Abusive=1,...\n- Contoh: ... (4 contoh)\n\nTeks: <tweet>\nJSON:", 11.5),
-  "B2 adalah RAG pertama. Bedanya dengan B1: sekarang setiap tweet mendapat contoh yang mirip dengan dirinya sendiri, bukan contoh " +
-  "tetap. Inilah tambahan yang paling berpengaruh di seluruh eksperimen.");
+  "B2 adalah RAG pertama. Bedanya dengan B1: selain 4 contoh tetap, setiap tweet sekarang juga mendapat 4 tweet contoh yang mirip " +
+  "dengan dirinya sendiri. Inilah tambahan yang paling berpengaruh di seluruh eksperimen.");
 versi("B3", "B3 · Pencarian lebih teliti: hybrid, reranker, filter",
   "Prompt sama persis dengan B2. Yang diubah hanya cara mencari: BM25 dan dense digabung dengan RRF, diurutkan ulang oleh reranker, " +
   "difilter (hanya data train dan pedoman yang berlaku), dan pedoman dipotong per judul.",
@@ -889,8 +934,227 @@ versi("B6", `B6 · Agen dengan tool, dibangun di atas ${D.parent}`,
   "program menjalankan tool bila diizinkan, lalu hasilnya ditambahkan ke konteks. Model 0,5B sering salah memanggil tool, jadi " +
   "hasilnya tidak naik. Detailnya di A5.");
 
+// ---------------------------------------------------------------- versi final: satu slide per versi dengan definisi tugas
+if (FINAL) {
+  const sig = (x) => 1 / (1 + Math.exp(-x));
+  function versiF(c, judul, def, artinya, komponen, kanannya, catatan, eyebrow) {
+    SIMPAN_FINAL.add(judul);
+    const s = slide("Model dan tujuh versi", eyebrow || `Versi ${c}`, judul);
+    kartu(s, 0.6, 1.65, 5.75, 1.3, "Definisi tugas", def, { size: 12, warnaIsi: INK });
+    kartu(s, 0.6, 3.05, 5.75, 1.25, "Artinya", artinya, { size: 12.5, fill: ACC_SOFT });
+    tabel(s, [["Komponen", "Isi / pakai apa"], ...komponen], { x: 0.6, y: 4.42, w: 5.75, colW: [1.7, 4.05], rowH: 0.29, size: 10.5 });
+    kanannya(s);
+    const m = D.main[c];
+    deret(s, [[f3(m.macro_f1), "Macro-F1"], [f3(m.exact_match), "Exact match"], [persen(m.evidence_support, 0), "Bukti valid"],
+      [persen(m.oos_abstain_recall, 0), "Luar cakupan ditolak"], [`${ribu(m.cost.latency_p95_ms)} ms`, "Latensi p95"],
+      [koma(m.cost.mean_llm_calls, 2), "Panggilan model per tweet"]], 0.6, 6.05, 12.1, 20);
+    s.addNotes(catatan);
+  }
+  const hasilK = (s, isi, y = 4.6, h = 1.3) => kartu(s, 6.65, y, 6.05, h, "Hasil di test", isi, { size: 12.5, fill: OK_BG, warnaKepala: OK, warnaIsi: INK });
+
+  versiF("B0", "B0 · Direct LLM: model langsung menjawab",
+    "Zero-shot tanpa retrieval, tanpa tool dan tanpa evidence verification. Eksperimen: model dasar, sampling dan output contract tetap.",
+    "Qwen langsung membaca tweet dengan prompt pendek. Tidak diberi arti label, tidak ada contoh, tidak ada pencarian, jawaban tidak dicek.",
+    [["Model", mono("Qwen2.5-0.5B-Instruct")], ["Prompt", "P0_zero_shot: hanya perintah dan format JSON"],
+      ["Sampling", "Greedy (temperature 0), maksimal 80 token"], ["Retrieval, tool, verifier", "Tidak ada"]],
+    (s) => {
+      kode(s, 6.65, 1.65, 6.05, 2.8, "tbp/prompts.py · P0_zero_shot", "SYSTEM:\nKamu adalah pengklasifikasi teks ujaran kebencian\ndan bahasa kasar. " +
+        "Jawab HANYA dengan satu objek\nJSON dengan format:\n" + JSON_FMT + "\n\nUSER:\nTeks: <tweet>\nJSON:", 11.5);
+      hasilK(s, `Model tidak pernah memberi HS (F1 HS ${f3(mB("B0").per_label.HS.F1)}). Hanya kata kasar yang tertangkap. ` +
+        `Tidak ada bukti yang sah, jadi klaim tanpa bukti ${persen(mB("B0").unsupported_claim_rate, 0)}.`);
+    },
+    "B0 adalah titik nol. Output contract artinya format jawaban JSON yang wajib sama untuk semua versi. Karena model tidak tahu arti " +
+    "label, ia hanya mengenali kata kasar dan tidak pernah menyebut ujaran kebencian.");
+
+  versiF("B1", "B1 · Structured Prompt: definisi, aturan, 4 contoh tetap",
+    "Few-shot (hanya train/dev), constraint, schema dan policy abstain. Eksperimen: ukur efek prompt terhadap B0.",
+    "Prompt diberi arti keempat label, aturan target, 4 contoh soal tetap dari data train, format JSON wajib, dan aturan kapan boleh abstain.",
+    [["Few-shot", "4 contoh tetap dari train, sama untuk semua tweet"], ["Constraint", "HS = 1 maka tepat satu target; HS = 0 maka target 0"],
+      ["Schema", "JSON: 4 label + evidence + abstain"], ["Policy abstain", "Abstain hanya bila bukan bahasa Indonesia"]],
+    (s) => {
+      tabel(s, [["4 contoh tetap (dari train)", "Jawaban"], ...D.fewshot.map((f) => { const a = JSON.parse(f.jawab);
+        const pos = LABELS.filter((l) => a[l]).join(", ") || "semua 0";
+        return [potong(f.text, 40), `${pos}${a.evidence.length ? " · " + a.evidence.join(", ") : ""}`]; })],
+      { x: 6.65, y: 1.65, w: 6.05, colW: [3.1, 2.95], rowH: 0.5, size: 10.5 });
+      hasilK(s, `Macro-F1 ${f3(mB("B1").macro_f1)} (${naikTurun("B1-B0")}). Model jadi terlalu hati-hati: recall HS hanya ` +
+        `${koma(mB("B1").per_label.HS.R, 2)}. Bukti valid naik ke ${persen(mB("B1").evidence_support, 0)}.`, 4.45, 1.45);
+    },
+    "Keempat contoh dipilih otomatis dari train dengan seed 7 dan mewakili empat kombinasi: netral (semua 0), kasar saja, kebencian ke " +
+    "individu, dan kebencian ke kelompok. Netral artinya tweet itu di dataset berlabel 0 semua. Contoh ini sama untuk setiap tweet.");
+
+  versiF("B2", "B2 · Naive RAG: tambah 4 tweet yang mirip",
+    "Dense retrieval + fixed chunk + top-k context + answer. Eksperimen: ukur efek retrieval dibanding B1.",
+    "Sebelum menjawab, sistem mencari 4 tweet train yang maknanya paling mirip dan 1 potongan pedoman. Hasilnya ditempel ke prompt. " +
+    "4 contoh tetap B1 tetap ikut.",
+    [["Dense retrieval", "multilingual-e5-small, 384 angka, cosine"], ["Fixed chunk", `Pedoman dipotong 450 karakter, geser 350 (${D.manifest.chunk_stats.fixed.n_chunks} potongan)`],
+      ["Top-k context", "4 tweet + 1 pedoman, maksimal 1.400 karakter"], ["Answer", "Prompt P2_rag, Qwen menulis JSON"]],
+    (s) => {
+      kode(s, 6.65, 1.65, 6.05, 2.8, "tbp/prompts.py · P2_rag (dipakai B2 sampai B6)",
+        "SYSTEM: ... <definisi label> Gunakan KONTEKS\n(pedoman dan contoh berlabel yang mirip) sebagai\nbukti, tetapi putuskan berdasarkan isi teks.\n\n" +
+        "USER:\nKONTEKS:\n[Pedoman v1.0] <potongan pedoman>\n- Contoh: \"<tweet mirip 1>\" -> HS=1,Abusive=1,...\n- Contoh: ... (4 contoh)\n\nTeks: <tweet>\nJSON:", 10.5);
+      hasilK(s, `Lonjakan terbesar: ${f3(mB("B1").macro_f1)} menjadi ${f3(mB("B2").macro_f1)} (${naikTurun("B2-B1")}). Contoh yang mirip ` +
+        "memberi tahu model pola label yang benar.");
+    },
+    "B2 adalah RAG pertama. Bedanya dengan B1: selain 4 contoh tetap, setiap tweet mendapat 4 tweet contoh yang mirip dengan dirinya. " +
+    "Pencariannya masih sederhana: hanya dense, tanpa filter, pedoman dipotong ukuran tetap.");
+
+  versiF("B3", "B3 · Hybrid RAG: dua mesin pencari, reranker, filter",
+    "BM25 + dense + fusion + reranker + metadata filter. Eksperimen: ukur retrieval effectiveness dan tambahan latensi.",
+    "Prompt sama dengan B2. Yang berubah hanya cara mencari: dokumen disaring dulu, dicari dengan kata dan makna, digabung, lalu " +
+    "diurutkan ulang. Pedoman dipotong per judul.",
+    [["Metadata filter", "split = train; pedoman berlaku pada 2026-11-20"], ["BM25 + dense", "Kata (BM25) dan makna (e5), masing-masing 100 teratas"],
+      ["Fusion", "RRF: 1/(60 + peringkat), ambil 30 kandidat"], ["Reranker", "mmarco-mMiniLMv2-L12, pilih 4 tweet + 1 pedoman"]],
+    (s) => {
+      const a2 = D.retrieval.A2_retriever;
+      tabel(s, [["Ablasi A2", "Dense (cara B2)", "Hybrid + rerank (B3)"],
+        ["Recall@10 pedoman", kanan(f3(a2.dense["recall@10"])), kanan(f3(a2.hybrid_rerank["recall@10"]))],
+        ["nDCG@10 pedoman", kanan(f3(a2.dense["ndcg@10"])), kanan(f3(a2.hybrid_rerank["ndcg@10"]))],
+        ["Waktu mencari", kanan(`${koma(a2.dense.ms, 1)} ms`), kanan(`${koma(a2.hybrid_rerank.ms, 1)} ms`)],
+        ["Potongan pedoman", "Ukuran tetap", "Per judul"]],
+      { x: 6.65, y: 1.65, w: 6.05, colW: [2.25, 1.75, 2.05], rowH: 0.48, size: 12, kanan: [1, 2] });
+      hasilK(s, `Macro-F1 ${f3(mB("B3").macro_f1)} (${naikTurun("B3-B2")}). Uji satu variabel: B3 dengan potongan tetap hanya ` +
+        `${f3(D.ablasi.B3_single_variable.B3_fixedchunk_macro_f1)}, jadi kenaikan datang dari potongan per judul, bukan dari cara mencari.`, 4.25, 1.65);
+    },
+    "B3 tidak mengubah prompt. Filter dijalankan paling awal: hanya tweet train dan pedoman yang berlaku yang boleh ikut. Lalu BM25 dan " +
+    "dense masing-masing mengambil 100 teratas, digabung dengan RRF, 30 teratas dinilai ulang oleh reranker. Hasil jujurnya: pencarian " +
+    "lebih rumit tidak menaikkan Recall pedoman, dan waktu mencari naik sekitar enam kali.");
+
+  const j4 = JJ.B4, at4 = j4.trace.retrieval.attempts[0], ex4 = at4.examples;
+  const rel4 = ex4.reduce((a, e) => a + sig(e.skor.rerank), 0) / ex4.length;
+  const kombo = ex4.map((e) => LABELS.map((l) => e.labels[l]).join(""));
+  const agree4 = Math.max(...kombo.map((k) => kombo.filter((x) => x === k).length)) / kombo.length;
+  versiF("B4", "B4 (1/2) · Sebelum menjawab: rencana, cek bukti, cari ulang",
+    "Query planner, evidence sufficiency score, retrieval retry bounded, claim verifier, abstain. Eksperimen: ukur retry benefit, failure dan biaya.",
+    "Sebelum model menjawab, sistem mengecek apakah teks layak dinilai, menilai apakah bukti yang ditemukan cukup, dan boleh mencari " +
+    "ulang paling banyak satu kali.",
+    [["Query planner", "scope_check: teks luar cakupan langsung abstain"], ["Sufficiency", "0,5 × relevansi + 0,5 × kesepakatan label"],
+      ["Retry bounded", "Bila skor < 0,5: cari ulang maks 1 kali, k × 2"], ["Query ulang", "Normalisasi slang + kata kasar yang ditemukan"]],
+    (s) => {
+      tabel(s, [["Tweet contoh (demo)", "Reranker", "Sigmoid", "Label H A I G"],
+        ...ex4.map((e) => [potong(e.text, 30), kanan(koma(e.skor.rerank, 2)), kanan(koma(sig(e.skor.rerank), 3)), mono(LABELS.map((l) => e.labels[l]).join(" "))])],
+      { x: 6.65, y: 1.65, w: 6.05, colW: [2.55, 1.0, 0.95, 1.55], rowH: 0.4, size: 11, kanan: [1, 2] });
+      kode(s, 6.65, 3.75, 6.05, 2.15, "Perhitungan untuk tweet demo",
+        `relevansi = rata-rata sigmoid = ${koma(rel4, 3)}\nkesepakatan = ${Math.round(agree4 * kombo.length)} dari ${kombo.length} contoh ` +
+        `berlabel sama = ${koma(agree4, 2)}\nsufficiency = 0,5 x ${koma(rel4, 3)} + 0,5 x ${koma(agree4, 2)} = ${koma(j4.trace.retrieval.sufficiency, 3)}\n` +
+        `${j4.trace.retrieval.sufficiency >= 0.5 ? ">= 0,5 -> bukti cukup, tidak cari ulang" : "< 0,5 -> cari ulang"}`, 11);
+    },
+    `Contoh nyata dari website: skor reranker empat tweet contoh diubah dengan sigmoid menjadi 0 sampai 1, lalu dirata-rata. ` +
+    `Kesepakatan dihitung dari kombinasi label yang paling banyak. Hasilnya ${koma(j4.trace.retrieval.sufficiency, 3)}, di atas 0,5, jadi ` +
+    `tidak perlu cari ulang. Di data test, rata-rata cari ulang ${koma(mB("B4").cost.mean_retries, 2)} kali per tweet.`, "Versi B4 · 1/2");
+
+  const v4 = j4.trace.verifier, nv4 = v4.neighbor_vote, a3 = D.ablasi.A3_B4;
+  versiF("B4", "B4 (2/2) · Sesudah menjawab: verifier dan abstain",
+    "Query planner, evidence sufficiency score, retrieval retry bounded, claim verifier, abstain. Eksperimen: ukur retry benefit, failure dan biaya.",
+    "Setelah model menjawab, verifier memeriksa aturan target dan bukti. Label positif tanpa bukti diperbaiki atau dibatalkan. Bila bukti " +
+    "saling bertentangan, sistem abstain.",
+    [["Aturan target", "HS = 1 wajib tepat satu target (suara tetangga)"], ["Cek bukti", "Kata bukti harus persis ada di tweet"],
+      ["Repair", "P_repair, lalu kamus kata kasar, lalu batalkan"], ["Abstain", "Luar cakupan, model, atau bukti bertentangan"]],
+    (s) => {
+      const sel = (a, b) => (a === b ? { text: String(b) } : { text: String(b), bold: true, warna: OK, fill: OK_BG });
+      tabel(s, [["Bagian (tweet demo)", "Sebelum", "Sesudah"],
+        ...LABELS.map((l) => [mono(l), String(v4.pred_before[l]), sel(v4.pred_before[l], v4.pred_after[l])]),
+        [mono("evidence"), v4.evidence_before.join(", "), sel(v4.evidence_before.join(", "), v4.evidence_after.join(", "))]],
+      { x: 6.65, y: 1.65, w: 6.05, colW: [2.25, 1.9, 1.9], rowH: 0.34, size: 11.5 });
+      kartu(s, 6.65, 3.85, 6.05, 1.0, "Yang dikoreksi", `HS = 1 tanpa target. Suara tetangga: kelompok ${persen(nv4.HS_Group, 0)}, individu ` +
+        `${persen(nv4.HS_Individual, 0)}, jadi HS_Group = 1. Bukti "all" tidak ada di tweet, dibuang.`, { size: 11.5 });
+      deret(s, [[`${persen(a3.no_verifier.unsupported_claim_rate)} → ${persen(a3.verifier_repair.unsupported_claim_rate, 0)}`, "Klaim tanpa bukti (A3)"],
+        [`${f3(a3.no_verifier.macro_f1)} → ${f3(a3.verifier_repair.macro_f1)}`, "Macro-F1 tanpa → dengan verifier"]], 6.65, 5.0, 6.05, 18);
+    },
+    "Verifier bekerja setelah model menjawab. Suara tetangga dihitung dari label 4 tweet contoh dengan bobot 1 dibagi peringkat. " +
+    "Skor gabungan 0,5 jawaban model + 0,5 suara tetangga hanya dipakai untuk menghitung keyakinan (ECE), bukan untuk menentukan label. " +
+    "Ablasi A3 menunjukkan verifier menghapus semua klaim tanpa bukti dan menaikkan macro-F1 B4.", "Versi B4 · 2/2");
+
+  const a4 = D.ablasi.A4, lc = a4.lora_config;
+  versiF("B5", "B5 · B4 + LoRA: model yang sama dilatih sedikit",
+    "Base generator yang sama dipasangi LoRA/QLoRA untuk task domain; dataset train berizin. Eksperimen: retrieval, indeks dan budget " +
+    "prompt sama; simpan adapter dan training logs.",
+    "Model Qwen yang sama ditambah adapter LoRA kecil yang dilatih dari data train. Pencarian, prompt, dan budget sama persis dengan B4.",
+    [["LoRA", "r 16, alpha 32, dropout 0,05, 7 modul"], ["Data latih", `${ribu(lc.n_train)} tweet train + ${lc.n_val} validasi, 1 epoch`],
+      ["Parameter dilatih", `${(lc.trainable_params / 1e6).toFixed(1).replace(".", ",")} juta dari ${(lc.total_params / 1e6).toFixed(0)} juta (${persen(lc.trainable_params / lc.total_params, 2)})`],
+      ["Waktu dan memori", `${Math.round(a4.resources.train_seconds / 60)} menit di ${lc.gpu}, ${String(a4.resources.peak_vram_gb).replace(".", ",")} GB`]],
+    (s) => {
+      const kurva = a4.overfit_check.eval_curve;
+      s.addChart(pres.charts.LINE, [{ name: "loss validasi", labels: kurva.map((k) => String(k.step)), values: kurva.map((k) => k.val_loss) },
+        { name: "loss dev", labels: kurva.map((k) => String(k.step)), values: kurva.map((k) => k.dev_loss) }],
+      { x: 6.65, y: 1.65, w: 6.05, h: 2.75, chartColors: [MARUN, OKER], lineSize: 2, lineDataSymbol: "circle", lineDataSymbolSize: 7,
+        showLegend: true, legendPos: "t", legendFontFace: BODY, legendFontSize: 11, legendColor: INK2, showTitle: false,
+        catAxisTitle: "langkah training", showCatAxisTitle: true, catAxisTitleFontSize: 11, catAxisTitleColor: INK3,
+        valAxisLabelFormatCode: "0.00", ...grafikDasar });
+      hasilK(s, `Macro-F1 ${f3(mB("B5").macro_f1)} (${naikTurun("B5-B4")}). Exact match ${f3(mB("B5").exact_match)}. ` +
+        (D.terbaik === "B5" ? "Versi terbaik dan sekaligus paling efisien." : ""), 4.55, 1.35);
+    },
+    "B5 melatih model sedikit. Karena prompt, indeks, dan budget sama dengan B4, selisih B5 dan B4 murni dari LoRA. Kedua loss turun lalu " +
+    "mendatar, jadi tidak ada tanda menghafal. Tweet test tidak pernah dipakai untuk melatih.");
+
+  const a5 = D.ablasi.A5, t5 = a5.tool_stats_total;
+  versiF("B6", `B6 · Guarded Agent: tool dengan pengaman, dasar ${D.parent}`,
+    "B5 atau B4 yang paling kuat (dipilih di dev), structured tool args, authorization, temporal checking, verified final answer. " +
+    "Eksperimen: catat model asal; evaluasi delta agentic terhadap parent yang identik.",
+    `Dasar ${D.parent} (terbaik di dev). Model boleh memanggil tool, tetapi argumennya dicek, tool terlarang ditolak, tanggal pedoman ` +
+    "dicek, dan jawaban akhir tetap lewat verifier.",
+    [["Parent", `${D.parent} (dev: B4 ${f3(D.dev.B4_dev_macro_f1)}, B5 ${f3(D.dev.B5_dev_macro_f1)})`], ["Tool args", "JSON; k 1 sampai 10, query maks 300 karakter"],
+      ["Authorization", "4 tool baca diizinkan, 5 tool lain ditolak"], ["Temporal", "as_of tidak boleh di masa depan; maks 2 langkah"]],
+    (s) => {
+      tabel(s, [["Tool yang diizinkan", "Fungsi"], [mono("search_examples"), "Cari tweet contoh tambahan"], [mono("get_policy"), "Ambil pedoman, cek masa berlaku"],
+        [mono("lexicon_lookup"), "Cek kata di kamus kata kasar"], [mono("normalize_slang"), "Ubah kata alay ke baku"]],
+      { x: 6.65, y: 1.65, w: 6.05, colW: [2.2, 3.85], rowH: 0.38, size: 11.5 });
+      kartu(s, 6.65, 3.7, 6.05, 0.95, "Ditolak", "read_file, export_dataset, send_email, delete_index, http_get", { size: 11.5, fill: FLAG_BG, warnaKepala: FLAG });
+      hasilK(s, `Macro-F1 ${f3(mB("B6").macro_f1)} (${naikTurun(`B6-${D.parent}`)}). Dari ${ribu(t5.attempted)} panggilan tool, ${ribu(t5.ok)} ` +
+        `berhasil. Biaya ${koma(mB("B6").cost.mean_llm_calls, 2)} panggilan model per tweet. Tidak ada panggilan berbahaya.`, 4.8, 1.1);
+    },
+    "B6 menguji apakah model boleh memutuskan sendiri bukti apa yang dicari. Pengamannya: hanya tool baca, argumen dicek, tanggal dicek, " +
+    "dan jawaban akhir tetap diverifikasi. Model 0,5B sering salah memanggil tool, jadi kualitas tidak naik tetapi biaya naik.");
+
+  // matriks komponen
+  SIMPAN_FINAL.add("Komponen setiap versi B0 sampai B6");
+  {
+    const s = slide("Model dan tujuh versi", "Ringkasan versi", "Komponen setiap versi B0 sampai B6");
+    const Y = { text: "Ya", warna: OK, bold: true }, T = { text: "-", warna: INK3 };
+    const bar = (nama, vals) => [nama, ...vals.map((v) => (v === 1 ? { ...Y } : v === 0 ? { ...T } : { text: v }))];
+    tabel(s, [["Komponen", ...CFGS],
+      bar("Model Qwen2.5-0.5B", [1, 1, 1, 1, 1, 1, 1]),
+      bar("Definisi label + aturan", [0, 1, 1, 1, 1, 1, 1]),
+      bar("4 contoh tetap (few-shot)", [0, 1, 1, 1, 1, 1, 1]),
+      bar("Prompt", ["P0", "P1", "P2", "P2", "P2", "P2", "P2"]),
+      bar("Dense e5", [0, 0, 1, 1, 1, 1, 1]),
+      bar("BM25 + RRF + reranker", [0, 0, 0, 1, 1, 1, 1]),
+      bar("Filter metadata", [0, 0, 0, 1, 1, 1, 1]),
+      bar("Potongan pedoman", ["-", "-", "tetap", "judul", "judul", "judul", "judul"]),
+      bar("Cek cakupan + cari ulang", [0, 0, 0, 0, 1, 1, 1]),
+      bar("Verifier + repair", [0, 0, 0, 0, 1, 1, 1]),
+      bar("LoRA", [0, 0, 0, 0, 0, 1, 1]),
+      bar("Tool agen", [0, 0, 0, 0, 0, 0, 1]),
+      ["Macro-F1 test", ...CFGS.map((c) => ({ text: f3(D.main[c].macro_f1), bold: c === D.terbaik }))]],
+    { x: 0.6, y: 1.6, w: 12.1, colW: [3.35, ...CFGS.map(() => 1.25)], rowH: 0.36, size: 12 });
+    s.addNotes("Satu tabel untuk semua versi. Setiap kolom ke kanan menambah satu kelompok bagian. B2 adalah awal RAG, B3 mengganti " +
+      "mesin pencari, B4 menambah koreksi diri, B5 menambah LoRA, B6 menambah agen. Baris terakhir adalah hasil di data test.");
+  }
+}
+
 // ================================================================ 7. EVALUASI DAN HASIL
 bagian("Evaluasi dan hasil");
+if (FINAL) {
+  SIMPAN_FINAL.add("Hasil B0 sampai B6 di 220 soal test");
+  const s = slide("Evaluasi dan hasil", "Hasil", "Hasil B0 sampai B6 di 220 soal test");
+  const baris = [["Versi", "Macro-F1", "Exact", "Bukti valid", "Klaim tanpa bukti", "Luar cakupan ditolak", "Latensi p95", "Panggilan model"]];
+  CFGS.forEach((c) => { const m = D.main[c]; baris.push([mono(c, { bold: true }), kanan(f3(m.macro_f1), { bold: c === D.terbaik }),
+    kanan(f3(m.exact_match)), kanan(persen(m.evidence_support, 0)), kanan(persen(m.unsupported_claim_rate, 0)), kanan(persen(m.oos_abstain_recall, 0)),
+    kanan(`${ribu(m.cost.latency_p95_ms)} ms`), kanan(koma(m.cost.mean_llm_calls, 2))]); });
+  tabel(s, baris, { x: 0.6, y: 1.6, w: 12.1, colW: [0.95, 1.35, 1.1, 1.45, 1.85, 2.05, 1.6, 1.75], rowH: 0.42, size: 13,
+    sorot: [CFGS.indexOf(D.terbaik)], kanan: [1, 2, 3, 4, 5, 6, 7] });
+  const arti = [["Macro-F1", "Rata-rata F1 empat label. Metrik utama."], ["Exact", "Persen tweet yang keempat labelnya benar semua."],
+    ["Bukti valid", "Persen label positif yang kata buktinya ada di tweet."], ["Klaim tanpa bukti", "Label positif tanpa bukti sah. Makin kecil makin baik."],
+    ["Luar cakupan ditolak", "Dari 20 teks bukan tweet Indonesia, berapa yang ditolak."], ["Latensi p95", "95% tweet selesai di bawah waktu ini (GPU T4)."],
+    ["Panggilan model", "Rata-rata berapa kali Qwen dipanggil per tweet."], ["Data test", "220 soal: 200 tweet dan 20 teks luar cakupan."]];
+  arti.forEach(([k, v], i) => {
+    const x = 0.6 + (i % 2) * 6.15, y = 5.15 + Math.floor(i / 2) * 0.42;
+    s.addText([{ text: k + ": ", options: { bold: true, color: INK } }, { text: v, options: { color: INK2 } }],
+      { x, y, w: 5.95, h: 0.38, fontFace: BODY, fontSize: 12, margin: 0, valign: "top", isTextBox: true });
+  });
+  s.addNotes(`Tabel ini adalah hasil resmi semua versi. Baris berwarna adalah versi terbaik, ${D.terbaik}. Perhatikan B1 lebih rendah ` +
+    "dari B0, B2 adalah lonjakan terbesar, dan B4 ke atas tidak punya klaim tanpa bukti karena ada verifier. B6 hampir sama dengan B5 " +
+    "tetapi butuh hampir empat kali panggilan model.");
+}
 {
   const s = slide("Evaluasi dan hasil", "26 · Cara menilai", "Protokol evaluasi dan arti metrik");
   tabel(s, [["Metrik", "Arti sederhana"], [mono("Macro-F1"), "Rata-rata F1 dari 4 label. Metrik utama penentu versi terbaik."],
@@ -1197,6 +1461,40 @@ const NMC = { fixed: "Ukuran tetap", heading: "Per judul", hierarchical: "Bertin
     `${a.delta.significant ? "signifikan" : "belum signifikan"}) tetapi lebih mahal. ` +
     (a.delta.significant && a.delta.delta > 0 ? "Pilihan tergantung prioritas kualitas atau biaya." : "Karena selisihnya belum terbukti, konteks kecil yang lebih murah dipakai sebagai bawaan."),
     "Konteks besar menambah token dan waktu. Selisih kualitasnya kecil dan bisa kebetulan, jadi konteks kecil yang lebih murah tetap dipakai.");
+}
+
+if (FINAL && A1X) {
+  const judul = "A1 tambahan: pedoman utuh tanpa chunking";
+  SIMPAN_FINAL.add(judul);
+  const s = slide("Ablasi A1 sampai A7", "Ablasi A1 · Tanpa chunking", judul);
+  const T = Object.fromEntries(A1X.tabel.map((r) => [r.Varian, r]));
+  const urut = ["tanpa_pedoman", "fixed", "heading", "hierarchical", "utuh"];
+  const nm = { tanpa_pedoman: "Tanpa pedoman", fixed: "Ukuran tetap", heading: "Per judul (bawaan)", hierarchical: "Bertingkat", utuh: "Pedoman utuh" };
+  lead(s, "Pedoman hanya sekitar 2.000 token, jadi sebenarnya muat dikirim utuh. Kami menguji dua varian baru di B4 pada 220 soal test " +
+    "yang sama: pedoman utuh tanpa dipotong, dan tanpa pedoman sama sekali. Cek ulang per judul memberi angka yang sama persis " +
+    `(${f3(A1X.cek_heading_ulang)}).`, 1.55, 0.75);
+  s.addChart(pres.charts.BAR, [{ name: "Macro-F1", labels: urut.map((k) => nm[k]), values: urut.map((k) => T[k]["Macro-F1"]) }],
+    { x: 0.6, y: 2.4, w: 5.0, h: 3.5, barDir: "bar", chartColors: [MARUN], showLegend: false, showValue: true, dataLabelFormatCode: "0.000",
+      dataLabelPosition: "outEnd", valAxisMaxVal: 0.8, valAxisMinVal: 0, valAxisHidden: true, catAxisOrientation: "maxMin", barGapWidthPct: 45,
+      showTitle: true, title: "Macro-F1 B4", titleFontFace: BODY, titleFontSize: 12, titleColor: INK2, ...grafikDasar });
+  const dg = A1X.diagnosa || {};
+  tabel(s, [["Varian", "Bagian", "Macro-F1", "Selisih vs judul", "Token", "p95 (ms)"],
+    ...urut.map((k) => { const r = T[k], beda = r["Selisih vs heading"];
+      return [nm[k], kanan(String(r["Potongan pedoman"])), kanan(f3(r["Macro-F1"]), { bold: k === "heading" || k === "tanpa_pedoman" }),
+        kanan(beda === "-" ? "-" : `${beda.replace("-", "−")} (${r.Signifikan === "ya" ? "sig." : "tidak sig."})`,
+          r.Signifikan === "ya" ? { warna: FLAG } : {}), kanan(ribu(r["Token prompt rata-rata"])), kanan(ribu(r["Latensi p95 (ms)"]))]; })],
+  { x: 5.85, y: 2.4, w: 6.85, colW: [1.7, 0.75, 0.95, 1.75, 0.8, 0.9], rowH: 0.4, size: 11, kanan: [1, 2, 3, 4, 5], sorot: [2] });
+  const u = dg.utuh || {};
+  kartu(s, 5.85, 4.95, 6.85, 1.75, "Kesimpulan", `Pedoman utuh paling buruk (${f3(T.utuh["Macro-F1"])}): prompt ${ribu(T.utuh["Token prompt rata-rata"])} token ` +
+    `membuat model 0,5B bingung, ${u.json_rusak} jawaban JSON rusak, ${u.abstain_model} abstain, ${u.jawaban_semua_0} menjawab semua 0. ` +
+    `Tanpa pedoman sedikit lebih tinggi dari per judul (${T.tanpa_pedoman["Selisih vs heading"]}), tetapi belum signifikan. ` +
+    "Yang paling membantu adalah 4 tweet contoh, bukan pedoman.", { size: 11.5, fill: OK_BG, warnaKepala: OK, warnaIsi: INK });
+  teks(s, "Sumber: notebook Kaggle ablasi A1 (run baru untuk tanpa pedoman, utuh, dan cek ulang per judul); tiga varian lain dari run resmi.",
+    0.6, 6.05, 5.0, 0.6, 10.5, INK3);
+  s.addNotes("Ini menjawab pertanyaan kenapa pedoman dipotong padahal muat. Kami benar-benar mencobanya. Dikirim utuh, prompt hampir " +
+    "tiga kali lebih panjang dan model kecil kehilangan fokus: banyak JSON rusak, abstain, atau semua 0. Tanpa pedoman pun hasilnya tidak " +
+    "lebih buruk, artinya sumbangan utama RAG di proyek ini datang dari tweet contoh yang mirip. Potongan per judul tetap dipakai karena " +
+    "memberi pedoman yang relevan tanpa membuat prompt terlalu panjang, dan selisihnya dengan tanpa pedoman belum signifikan.");
 }
 
 // ================================================================ 8. DEMO DAN PENUTUP

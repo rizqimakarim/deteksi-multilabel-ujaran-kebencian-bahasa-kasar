@@ -1,0 +1,81 @@
+{
+ "run_id": "test_B4_a1_tanpa_pedoman",
+ "time": "2026-12-23 00:59:47",
+ "n_items": 220,
+ "items_sha256": "2bb987e924d91fd5",
+ "output_sha256": "383ec303586fbb6d",
+ "meta": {
+  "config": "B4",
+  "prompt_id": "P2_rag@1.0",
+  "prompt_hash": "cf40df54b59c",
+  "adapter": null,
+  "budget": {
+   "k_examples": 4,
+   "k_guides": 0,
+   "max_ctx_chars": 1400
+  },
+  "model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+  "temperature": 0.0,
+  "seed": null,
+  "as_of": "2026-11-20",
+  "parent": null,
+  "use_tools": null
+ },
+ "index_versions": {
+  "examples": "examples@f35ef74dca2ebae1",
+  "guide_heading": "guide_heading@91f1e6afa1374a80",
+  "guide_fixed": "guide_fixed@a8a25cffe2ff94dd"
+ },
+ "env": {
+  "python": "3.13.16",
+  "platform": "Linux-6.18.67+-x86_64-with-glibc2.39"
+ },
+ "metrics": {
+  "macro_f1": 0.6065,
+  "micro_f1": 0.6543,
+  "exact_match": 0.57,
+  "hamming_loss": 0.21,
+  "per_label": {
+   "HS": {
+    "P": 0.7683,
+    "R": 0.75,
+    "F1": 0.759,
+    "support": 84
+   },
+   "Abusive": {
+    "P": 0.6795,
+    "R": 0.6974,
+    "F1": 0.6883,
+    "support": 76
+   },
+   "HS_Individual": {
+    "P": 0.5424,
+    "R": 0.6038,
+    "F1": 0.5714,
+    "support": 53
+   },
+   "HS_Group": {
+    "P": 0.4783,
+    "R": 0.3548,
+    "F1": 0.4074,
+    "support": 31
+   }
+  },
+  "selective_macro_f1": 0.6065,
+  "coverage_in_scope": 0.995,
+  "false_refusal_rate": 0.005,
+  "oos_abstain_recall": 0.7,
+  "evidence_support": 1.0,
+  "unsupported_claim_rate": 0.0,
+  "parse_ok_rate": 0.9591,
+  "ece": 0.1214,
+  "cost": {
+   "mean_prompt_tokens": 972.2,
+   "mean_completion_tokens": 49.1,
+   "mean_llm_calls": 0.959,
+   "latency_mean_ms": 567.6,
+   "latency_p95_ms": 893.3,
+   "mean_retries": 0.386
+  }
+ }
+}

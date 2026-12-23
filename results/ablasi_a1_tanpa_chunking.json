@@ -1,0 +1,118 @@
+{
+ "waktu_run_menit": {
+  "heading_ulang": 2.8,
+  "tanpa_pedoman": 2.1,
+  "utuh": 2.9
+ },
+ "cek_heading_ulang": 0.5562,
+ "tabel": [
+  {
+   "Varian": "tanpa_pedoman",
+   "Potongan pedoman": 0,
+   "Macro-F1": 0.6065,
+   "Selisih vs heading": "+0.050",
+   "CI95": "[-0.005, +0.103]",
+   "Signifikan": "tidak",
+   "Bukti valid": 1.0,
+   "Klaim tanpa bukti": 0.0,
+   "Token prompt rata-rata": 972,
+   "Latensi p95 (ms)": 893,
+   "Sumber": "run baru"
+  },
+  {
+   "Varian": "fixed",
+   "Potongan pedoman": 16,
+   "Macro-F1": 0.4692,
+   "Selisih vs heading": "-0.087",
+   "CI95": "[-0.162, -0.012]",
+   "Signifikan": "ya",
+   "Bukti valid": 0.9895,
+   "Klaim tanpa bukti": 0.0112,
+   "Token prompt rata-rata": 1128,
+   "Latensi p95 (ms)": 858,
+   "Sumber": "run resmi"
+  },
+  {
+   "Varian": "heading",
+   "Potongan pedoman": 21,
+   "Macro-F1": 0.5562,
+   "Selisih vs heading": "-",
+   "CI95": "-",
+   "Signifikan": "-",
+   "Bukti valid": 1.0,
+   "Klaim tanpa bukti": 0.0,
+   "Token prompt rata-rata": 1043,
+   "Latensi p95 (ms)": 854,
+   "Sumber": "run resmi"
+  },
+  {
+   "Varian": "hierarchical",
+   "Potongan pedoman": 40,
+   "Macro-F1": 0.4714,
+   "Selisih vs heading": "-0.085",
+   "CI95": "[-0.162, -0.003]",
+   "Signifikan": "ya",
+   "Bukti valid": 1.0,
+   "Klaim tanpa bukti": 0.0,
+   "Token prompt rata-rata": 1165,
+   "Latensi p95 (ms)": 940,
+   "Sumber": "run resmi"
+  },
+  {
+   "Varian": "utuh",
+   "Potongan pedoman": 1,
+   "Macro-F1": 0.0341,
+   "Selisih vs heading": "-0.522",
+   "CI95": "[-0.596, -0.432]",
+   "Signifikan": "ya",
+   "Bukti valid": 1.0,
+   "Klaim tanpa bukti": 0.0,
+   "Token prompt rata-rata": 2784,
+   "Latensi p95 (ms)": 1065,
+   "Sumber": "run baru"
+  }
+ ],
+ "budget": {
+  "tanpa_pedoman": {
+   "k_examples": 4,
+   "k_guides": 0,
+   "max_ctx_chars": 1400
+  },
+  "heading": {
+   "k_examples": 4,
+   "k_guides": 1,
+   "max_ctx_chars": 1400
+  },
+  "utuh": {
+   "k_examples": 4,
+   "k_guides": 1,
+   "max_ctx_chars": 6417
+  }
+ },
+ "diagnosa": {
+  "heading_ulang": {
+   "n": 220,
+   "json_rusak": 12,
+   "abstain_model": 2,
+   "abstain_luar_cakupan": 14,
+   "abstain_bukti_bertentangan": 0,
+   "jawaban_semua_0": 87
+  },
+  "tanpa_pedoman": {
+   "n": 220,
+   "json_rusak": 9,
+   "abstain_model": 0,
+   "abstain_luar_cakupan": 14,
+   "abstain_bukti_bertentangan": 1,
+   "jawaban_semua_0": 88
+  },
+  "utuh": {
+   "n": 220,
+   "json_rusak": 46,
+   "abstain_model": 43,
+   "abstain_luar_cakupan": 14,
+   "abstain_bukti_bertentangan": 3,
+   "jawaban_semua_0": 148
+  }
+ }
+}
