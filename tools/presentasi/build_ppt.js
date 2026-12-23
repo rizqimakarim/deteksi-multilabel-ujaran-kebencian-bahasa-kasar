@@ -362,7 +362,7 @@ bagian("Dataset dan empat label");
   const isi = [["new_kamusalay.csv", "Kamus pasangan kata alay ke kata baku, misalnya gw ke gue dan bgt ke banget. Dipakai saat pencarian (BM25) dan pencarian ulang."],
     ["abusive.csv", "Daftar kata kasar dari penyedia dataset. Dipakai untuk kamus kata kasar (lexicon), bukti latihan LoRA, dan tool lexicon_lookup B6."],
     ["label_policy_v1.0.md", `Pedoman label buatan tim: definisi, aturan, dan contoh. Dipotong menjadi ${D.pedoman.n} bagian per judul agar bisa dicari. Berlaku mulai ${D.pedoman.contoh.valid_from}.`],
-    ["Data sumber lain (Alfina dkk. 2017)", "Tweet dari dataset lain dengan label HS. Tweet yang mirip dataset utama dibuang, lalu 200 tweet dipakai hanya untuk menguji generalisasi."]];
+    ["Data sumber lain (Alfina dkk. 2017)", "Hanya untuk uji OOD di ablasi A4: 200 tweet berlabel HS saja. Tidak dipakai untuk train, dev, test, atau pencarian."]];
   isi.forEach(([k, v], i) => kartu(s, 0.6 + (i % 2) * 6.15, 1.7 + Math.floor(i / 2) * 2.55, 5.95, 2.35, k, v));
   s.addNotes("Kamus alay membantu pencarian mengenali kata tidak baku. Daftar kata kasar membantu memberi bukti. Pedoman label adalah " +
     "aturan penandaan yang dicari sistem untuk setiap tweet. Data Alfina hanya untuk uji, tidak pernah dipakai untuk melatih, dan tidak " +
